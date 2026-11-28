@@ -1069,7 +1069,6 @@ hist.ducks,Ducks in your collection,Status & collections,
 hist.when,"Day {day}, {time}",Status & collections,"day = $0 — the day
 time = $1 — the time of day"
 guide.math.hardcoded,hardcoded (no variable or tuner),Guide,
-hover.duck,· duck,Hover read-outs,
 hover.crate,Crate,Hover read-outs,
 hover.cache,Cache,Hover read-outs,
 hover.case,Case,Hover read-outs,
@@ -1562,11 +1561,25 @@ ovl.a.pick,click: pick its flower,overlays,
 ovl.a.feed,fed from your trash bag,overlays,
 ovl.a.shop,click: go in,overlays,
 ovl.a.open,click: open,overlays,
-ovl.c.slot,{0} — {1},overlays,0 = the thing; 1 = its set
 ovl.r.none,none left,overlays,
 ovl.r.spent,spent as it is used,overlays,
 ovl.r.inert,inert,overlays,
-ovl.set,a set of the dock,overlays,
+ovl.g.set,dock set,overlays (Class: what kind of thing it is),
+ovl.g.ovl,overlay,overlays (Class: what kind of thing it is),
+ovl.g.commodity,commodity,overlays (Class: what kind of thing it is),a package still full
+ovl.g.trash,trash,overlays (Class: what kind of thing it is),a package emptied
+ovl.g.sign,sign,overlays (Class: what kind of thing it is),
+ovl.g.duck,duck,overlays (Class: what kind of thing it is),
+ovl.g.plant,plant,overlays (Class: what kind of thing it is),
+ovl.g.shop,shop,overlays (Class: what kind of thing it is),
+ovl.g.buoy,buoy,overlays (Class: what kind of thing it is),
+ovl.g.hex,hex,overlays (Class: what kind of thing it is),
+ovl.g.clear,clear,overlays (Class: what kind of thing it is),a captured hex
+ovl.g.void,void,overlays (Class: what kind of thing it is),
+ovl.g.cabin,below deck,overlays (Class: what kind of thing it is),
+ovl.g.container,container,overlays (Class: what kind of thing it is),"a Crate, Cache or Case"
+ovl.g.shape,shape,overlays (Class: what kind of thing it is),
+ovl.g.item,item,overlays (Class: what kind of thing it is),
 ovl.s.rest,at rest,overlays,
 map.unknown,Something you do not know yet,Surface Map feed (hover),
 map.unknown_d,"You have not witnessed what this is yet",Surface Map feed (hover),

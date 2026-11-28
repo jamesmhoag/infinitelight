@@ -4975,8 +4975,10 @@ let _aoe={t:0,r:0,x:-1,y:-1};
 function drawHoverExtras(ctx,now){ // the hover read-outs for what the point read-outs (drawTelemetry) do not cover: Class names a duck, a container (Crate, Cache, Case, Gate) or a shape under the cursor;
   // Effect radii (showRadii) show the cursor's own unseen reach: a dab's (click and collect: Touch rad, or the Neutron's Dynamism rad), what it would collect here, and a double click's (out to the farthest of the Max shining nearest it would take, so it changes as you move)
   if(!(mouse.x>0&&mouse.x<W&&mouse.y>0&&mouse.y<H)||overUI)return;const x=mouse.x,y=mouse.y,lab=(t,px,py,col)=>{ctx.save();ctx.font='10px monospace';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,0.7)';ctx.strokeText(t,px,py);ctx.fillStyle=col||'#cfe8ff';ctx.fillText(t,px,py);ctx.restore();};
-  if(classOn&&!_telHover){const d=duckAt(x,y);if(d){const t=DUCK_TYPES[d.type];lab((t&&t.name||d.type)+' '+txt('hover.duck'),d.x,d.y-24);}
-    else{const z=zoneAtPoint(x,y),sh=z&&z.sh;if(sh){const k=sh.cache?'cache':sh.case?'case':sh.crate?'crate':sh.gate?'gate':sh.glass?'glass':'shape';lab(txt('hover.'+k),x,y-26,'#ffd9a0');}}}
+  if(classOn){const d=duckAt(x,y),g=!d&&goodAt(x,y,1),R=T.goodSize*0.5; // Class beside a duck, a commodity (or its packaging: trash) or a shape under the cursor, as a point's: its name, then its class
+    if(d){const t=DUCK_TYPES[d.type];ovlDraw(ctx,{cls:[t&&t.name||d.type,txt('ovl.g.duck')]},d.x+22,d.y);}
+    else if(g)ovlDraw(ctx,{cls:[txt('good.'+g.kind,g.kind==='box'||g.kind==='sign'?(SHOPS[g.shop]||{}).n||'':''),txt(g.open?'ovl.g.trash':g.kind==='sign'?'ovl.g.sign':'ovl.g.commodity')]},g.x+R+6,g.y);
+    else if(!_telHover){const z=zoneAtPoint(x,y),sh=z&&z.sh;if(sh){const k=sh.cache?'cache':sh.case?'case':sh.crate?'crate':sh.gate?'gate':sh.glass?'glass':'shape';ovlDraw(ctx,{cls:[txt('hover.'+k),k==='shape'?null:txt(sh.cache||sh.case||sh.crate?'ovl.g.container':'ovl.g.shape')]},x+18,y);}}}
   if(!showRadii)return;ctx.save();ctx.setLineDash([3,4]);ctx.lineWidth=1;
   const dabR=armedInvItem&&armedInvItem.kind==='neutron'?T.dynamismR:T.touchR;ctx.strokeStyle='rgba(255,255,255,0.55)';ctx.beginPath();ctx.arc(x,y,dabR,0,6.2832);ctx.stroke();lab(txt('hover.dab'),x,y-dabR-2,'#ffffff');
   const c=!armedInvItem&&collectableAt(x,y);if(c){const R=Math.max(T.touchR,placedRadius(c.p)+2);ctx.setLineDash([]);ctx.strokeStyle='rgba(255,214,110,0.8)';ctx.beginPath();ctx.arc(c.p.x,c.p.y,R,0,6.2832);ctx.stroke();lab(txt('hover.collect'),c.p.x,c.p.y+R+12,'#ffd66e');}
@@ -9683,10 +9685,10 @@ function drawTelemetry(ctx,now){ // Telemetry = motion · Dynamics = mass/energy
     const rows=[],cols=[],G='#8a8f98',rk=riskOf(p);e.bar=undefined;
     if(telemetryOn){ // speed and spin share one line; a value at its limit just reads MAX
       const sp=Math.hypot(p.vx||0,p.vy||0),rot=-(p.rot||0)*57.29578,mx=sp>=T.maxSpeed*0.995,mr=Math.abs(p.rot||0)>=T.maxRotSpeed*0.995;
-      rows.push(`v ${mx?'MAX':(sp*60).toFixed(1)}  ω ${mr?'MAX':(rot>=0?'+':'')+rot.toFixed(1)+'°/f'}`);cols.push('#dfe8f5');
+      rows.push(`v ${mx?'MAX':(sp*60).toFixed(1)}  ω ${mr?'MAX':(rot>=0?'+':'')+rot.toFixed(1)+'°/f'}`);cols.push(OVL_COL.tel);
     }
-    if(dynamicsOn){rows.push(`m ${(p.mass||0).toFixed(1)}  E ${((p.energy||0)*10).toFixed(1)}`);cols.push('#dfe8f5');}
-    if(classOn){const c=objClass(p);rows.push(c.fx);cols.push('#f3e6a8');rows.push(e.px?'particle':c.type);cols.push('#f3e6a8');}
+    if(dynamicsOn){rows.push(`m ${(p.mass||0).toFixed(1)}  E ${((p.energy||0)*10).toFixed(1)}`);cols.push(OVL_COL.dyn);}
+    if(classOn){const c=objClass(p);rows.push(c.fx);cols.push(OVL_COL.cls);rows.push(e.px?'particle':c.type);cols.push(OVL_COL.cls);}
     if(risksOn){const blink=Math.floor(now/350)%2===0;
       if(rk===2){rows.push('[ !☠! DANGER !☠! ]');cols.push(blink?'#ff4a4a':'#a02020');}
       else if(rk===1){rows.push('[ WARNING ! ]');cols.push(blink?'#ffb040':'rgba(0,0,0,0)');}
@@ -11284,7 +11286,7 @@ function computeFeedWidth(){
   feedMaxCh=1;
   wrap.style.setProperty('--fn-ch',mx(N));wrap.style.setProperty('--fd-ch',mx(D));
 }
-function updateInfoAndStats(now,hoverObj){
+function updateInfoAndStats(now,hoverObj){if(!hoverInvKind||!(telemetryOn||dynamicsOn||classOn||showRadii||risksOn))ovlTip(null); // (a dock button's overlays: only while one is pointed at)
   // Bottom text: shows the currently hovered point, or — if nothing is
   // hovered — whatever was last activated by click, so the reading doesn't
   // just disappear once the cursor drifts away from an activated point.
@@ -11317,9 +11319,13 @@ function updateInfoAndStats(now,hoverObj){
   } else if(!hoverInvKind&&!overUI&&goodAt(mouse.x,mouse.y,1)){const g=goodAt(mouse.x,mouse.y,1); // a commodity, sign or its packaging (trash): named, and what it is for
     {const tm=trashMat(g);setFeed(goodName(g),tm?txt('good.trash_m',txt('trash.'+tm),txt(BUILD||trashNet(tm,k=>discSeen.has(k))?'good.trash_net':'good.trash_nonet',txt('trash.'+tm))):txt(g.kind==='sign'?'good.sign_d':g.open?'good.trash_d':g.kind==='chest'?'chest.need_key':'good.closed_d'),'rgba(255,255,255,0.92)');} // trash: what it is made of, and whether your net can scoop it
   } else if(hoverInvKind){
-    const pr=invHoverParts(hoverInvKind),k=hoverInvKind,it=INV_KINDS.includes(k),g=k.slice(0,4)==='grp_'?null:Object.keys(DOCK_SETS).find(x=>DOCK_SETS[x].includes(k))||(CREATE_KINDS.includes(k)||k.slice(0,5)==='cache'?'create':k.slice(0,4)==='ovl_'?'ovl':'home'), // a slot under the cursor: what it is, and what the overlays that are on say of it (its set; how many you have of how many; in hand or not; what it does; what uses it up)
-      ov=ovlText(g?{cls:txt('ovl.c.slot',pr[0],txt('dock.g.'+g)),dyn:it?txt('ovl.have',fmtCount(inventory[k]),fmtCount(invMaxFor(k))):null,tel:txt(invDisabled.has(k)?'ovl.s.off':(armedInvItem&&armedInvItem.kind===k)||dockFn===k||(conMode&&conItem(conKind)===k)||(g==='ovl'&&ovlGet(k.slice(4)))?(g==='ovl'?'ovl.s.on':'ovl.s.hand'):'ovl.s.rest'),rad:pr[1],risk:it?txt(inventory[k]>0?'ovl.r.spent':'ovl.r.none'):txt('ovl.r.inert')}:{cls:txt('ovl.c.slot',pr[0],txt('ovl.set')),rad:txt('dock.hint')});
-    setFeed(pr[0],ov?(showRadii||!pr[1]?ov:pr[1]+'  ·  '+ov):pr[1],'rgba(255,255,255,0.92)');
+    const pr=invHoverParts(hoverInvKind),k=hoverInvKind,it=INV_KINDS.includes(k),g=k.slice(0,4)==='grp_'?null:Object.keys(DOCK_SETS).find(x=>DOCK_SETS[x].includes(k))||(CREATE_KINDS.includes(k)||k.slice(0,5)==='cache'?'create':k.slice(0,4)==='ovl_'?'ovl':'home'),
+      nm=it||CREATE_KINDS.includes(k)?INV_LABEL[k]:pr[0],dabR=k==='neutron'?T.dynamismR:T.touchR; // a slot under the cursor: its name and set in the feed as ever; what the overlays that are on say of it, by the pointer (ovlTip): its name and set,
+      // how many you have of how many, in hand or not, what it does, what uses it up; Targets also rings what it reaches round the pointer (a click's dab with it, at its true size: Touch rad, or the Neutron's Dynamism rad)
+    ovlTip({cls:[nm,g?txt('dock.g.'+g):txt('ovl.g.set')],dyn:it?txt('ovl.have',fmtCount(inventory[k]),fmtCount(invMaxFor(k))):null,tel:g?txt(invDisabled.has(k)?'ovl.s.off':(armedInvItem&&armedInvItem.kind===k)||dockFn===k||(conMode&&conItem(conKind)===k)||(g==='ovl'&&ovlGet(k.slice(4)))?(g==='ovl'?'ovl.s.on':'ovl.s.hand'):'ovl.s.rest'):null,
+      rad:g?pr[1]:txt('dock.hint'),risk:it?txt(inventory[k]>0?'ovl.r.spent':'ovl.r.none'):g?txt('ovl.r.inert'):null,riskLv:it&&!(inventory[k]>0)?1:0},ovlPX+10,ovlPY-(it&&showRadii?dabR+16:22),
+      it?{x:ovlPX,y:ovlPY,L:[[dabR,txt('hover.dab'),'#ffffff']]}:null,true);
+    setFeed(pr[0],pr[1],'rgba(255,255,255,0.92)');
   } else if(conMode){
     let n=0;for(let i=0;i<active.length;i++){const p=active[i];if(isConTarget(p)&&conEligible(p))n++;}
     const kindWord=conKind==='knot'?'Knot':conKind==='prism'?'Prism':conKind==='gate'?'Gate':conKind==='lens'?'Lens':'Weave';
@@ -12754,7 +12760,7 @@ function draw(now){
   drawEarnFx(ctx,now);
   drawAchievementProgress(ctx);
   drawKeyFx(ctx,now);
-  const hoverObj=computeHoverAndCursor(now);_telHover=hoverObj;
+  const hoverObj=computeHoverAndCursor(now);_telHover=hoverObj&&!overUI&&(duckAt(mouse.x,mouse.y)||goodAt(mouse.x,mouse.y,1))?null:hoverObj; // (a duck or a commodity under the cursor is what is pointed at, as in the feed: its read-outs, not a particle's behind it)
   updateInfoAndStats(now,hoverObj);
   drawWouldBeTarget(now,hoverObj);
 }
