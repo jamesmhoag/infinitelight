@@ -117,7 +117,7 @@ button:hover{background:rgba(255,255,255,0.15);}
   <div id="dock" class="bottom"><div id="inventoryPanel"></div><div id="touch-info"></div></div>
   <canvas id="cur"></canvas>
 </div>
-<script src="content.js?v=20261129a"></script><script src="shared.js?v=20261129a"></script>
+<script src="content.js?v=20261129b"></script><script src="shared.js?v=20261129b"></script>
 <script>
 txtApply(); // the page's own labels (content/strings.csv)
 const _SRC=document.documentElement.outerHTML; // kept so the Encyclopedia can run live scenes as embedded copies of the game
@@ -6777,11 +6777,12 @@ function loadMapFile(input){
 window.loadMapFile=loadMapFile;
 
 // ── Audio (Orchestral) ──────────────────────────────────────────────────────
-let audioCtx=null,audioMuted=true,masterGain=null,surfWet=null,SND_PAN=0;
+let audioCtx=null,audioMuted=true,masterGain=null,surfWet=null,SND_PAN=0,SND_ENDS=[];
+const sndFull=()=>{const M=T.sndMaxSrc||220;if(!audioCtx||SND_ENDS.length<M)return false;const t=audioCtx.currentTime;SND_ENDS=SND_ENDS.filter(e=>e>t);return SND_ENDS.length>=M;}; // the surface's whole load (every oscillator and noise playing): past it, new sounds wait (the finale and collecting excepted), so a full scene never overloads the audio and crackles or drops out
 const surfVerbSet=()=>{if(surfWet)surfWet.gain.value=(T.surfVerb!=null?T.surfVerb:0.18)*(EDM_ON?0.3:1);};
 const sndAt=p=>{if(p&&p.x!=null&&W)SND_PAN=Math.max(-1,Math.min(1,p.x/W*2-1))*(T.sndPan!=null?T.sndPan:0.6);}; // where the next sounds happen: left or right with the thing that made them (each frame starts in the middle)
 function sndOut(){if(!SND_PAN||!audioCtx.createStereoPanner)return masterGain;const p=audioCtx.createStereoPanner();p.pan.value=SND_PAN;p.connect(masterGain);return p;} // a voice's way out: panned to SND_PAN
-function sndNoise(o,t,v,type,f,len,q){if(!_noiseBuf)return;const nz=_noiseSrc(),fl=audioCtx.createBiquadFilter(),g=audioCtx.createGain();fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;nz.connect(fl);fl.connect(g);g.connect(o);g.gain.setValueAtTime(Math.max(0.0001,v),t);g.gain.exponentialRampToValueAtTime(0.0001,t+len);nz.start(t);nz.stop(t+len+0.01);} // a short burst of noise: a beater's tick, a bow's catch, a hit's click
+function sndNoise(o,t,v,type,f,len,q){if(!_noiseBuf||sndFull())return;const nz=_noiseSrc(),fl=audioCtx.createBiquadFilter(),g=audioCtx.createGain();fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;nz.connect(fl);fl.connect(g);g.connect(o);g.gain.setValueAtTime(Math.max(0.0001,v),t);g.gain.exponentialRampToValueAtTime(0.0001,t+len);nz.start(t);nz.stop(t+len+0.01);} // a short burst of noise: a beater's tick, a bow's catch, a hit's click
 let activeNotes=0;const MAX_VOICES=36,_rv=[]; // _rv: start time of every live voice; a voice that never reports 'ended' is dropped after 12 s so it can never block the others
 const NOTE_FREQ=[130.81,155.56,196.00,233.08,261.63,311.13]; // per color-index (ci) base pitch class, C-minor-pentatonic
 // Each color is a small range of 3–6 closely related (same-scale) notes rather
@@ -6797,7 +6798,8 @@ function initAudio(){
   {const P=AudioParam.prototype,f=P.exponentialRampToValueAtTime;P.exponentialRampToValueAtTime=function(v,t){return f.call(this,Math.abs(v)<1e-4?(v<0?-1e-4:1e-4):v,t);};} // a volume tuner at 0 ramps to silence instead of throwing (and leaving a nova half-built)
   const comp=audioCtx.createDynamicsCompressor();
   comp.threshold.value=-10;comp.knee.value=4;comp.ratio.value=12;comp.attack.value=0.002;comp.release.value=0.1;
-  comp.connect(audioCtx.destination);
+  const lim=audioCtx.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=0.001;lim.release.value=0.08;comp.connect(lim);lim.connect(sfxClip(audioCtx,audioCtx.destination)); // a limiter, then the soft clip: a full scene never passes full scale
+  for(const k of ['createOscillator','createBufferSource']){const f=audioCtx[k].bind(audioCtx);audioCtx[k]=()=>{const n=f(),sp=n.stop.bind(n);n.stop=t=>{SND_ENDS.push(t==null?audioCtx.currentTime:t);return sp(t);};return n;};} // every sound source counted until it is due to stop (sndFull): by its own stop time, so nothing can leak if an 'ended' never comes
   masterGain=audioCtx.createGain();masterGain.gain.value=0;masterGain.connect(comp);
   const rv=audioCtx.createConvolver();rv.buffer=sfxIR(audioCtx,2.2,3);surfWet=audioCtx.createGain();masterGain.connect(rv);rv.connect(surfWet);surfWet.connect(comp);surfVerbSet(); // a room for the orchestra (the EDM bus has its own, so less of this under it)
   _noiseBuf=buildNoiseBuffer();
@@ -6838,8 +6840,8 @@ function buildNoiseBuffer(){
   const d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   return n;
 }
-function resetAudioState(){_batchSnd=false;_batchCis.clear();audioCallsThisFrame=0;for(const id of Array.from(activationSounds.keys()))stopActivationSound(id);_rv.length=0;activeNotes=0;} // a restart leaves no stale voice, chord or per-frame count behind
-function canPlay(){if(audioMuted||!audioCtx)return false;const t=audioCtx.currentTime;while(_rv.length&&t-_rv[0]>12)_rv.shift();activeNotes=_rv.length;return activeNotes<MAX_VOICES&&audioCallsThisFrame<AUDIO_CALLS_CAP;}
+function resetAudioState(){SND_ENDS=[];_batchSnd=false;_batchCis.clear();audioCallsThisFrame=0;for(const id of Array.from(activationSounds.keys()))stopActivationSound(id);_rv.length=0;activeNotes=0;} // a restart leaves no stale voice, chord or per-frame count behind
+function canPlay(){if(audioMuted||!audioCtx||sndFull())return false;const t=audioCtx.currentTime;while(_rv.length&&t-_rv[0]>12)_rv.shift();activeNotes=_rv.length;return activeNotes<MAX_VOICES&&audioCallsThisFrame<AUDIO_CALLS_CAP;}
 function reserveVoice(){_rv.push(audioCtx?audioCtx.currentTime:0);activeNotes=_rv.length;audioCallsThisFrame++;}
 function releaseVoiceOn(node,g){node.onended=()=>{_rv.shift();activeNotes=_rv.length;try{g.disconnect();}catch(e){}};}
 // Mass → volume: louder for bigger objects, logarithmic so it doesn't blow out on huge masses.
@@ -7043,7 +7045,7 @@ const CHIME_SCALE=[...Array(14)].map((_,i)=>noteLadder(i)); // the same scale ac
 // not a separate effect. Not voice-tracked: chimes fire in dense bursts and
 // must never starve other instruments (timpani, horn, etc.) of playback budget.
 function playChimeCollisionHit(freq,vol,delay,pitchRank){
-  if(!audioCtx||audioMuted)return;
+  if(!audioCtx||audioMuted||sndFull())return;
   const now=audioCtx.currentTime+Math.max(0,delay||0);
   const dur=(0.5+(pitchRank||0)*0.55)*(0.92+Math.random()*0.16)+durJitter(); // higher bars ring a little longer as things settle
   if(EDM_ON){edmNote('piano',freq,vol,delay,dur);return;} // (EDM sounds: the same note on a house instrument)
@@ -7105,7 +7107,7 @@ function playDescendingChimeCascade(mass,volMul){
 // three bars struck together as a resolving chord. Different from the nova's dense cluster and the finale's
 // descending cascade.
 function playSynthGliss(up,volMul){ // a real synth glissando: overlapping stepped notes up (or down) the chime scale
-  if(!audioCtx||audioMuted||T.glissVol<=0)return;
+  if(!audioCtx||audioMuted||T.glissVol<=0||sndFull())return;
   const gUp=T.glissWave==='scale up'?true:T.glissWave==='scale down'?false:up,n=Math.max(2,T.glissNotes|0),gap=T.glissGapMs/1000,ling=T.glissLingerMs/1000,vm=T.glissVol*(volMul==null?1:volMul),t0=audioCtx.currentTime,top=Math.min(CHIME_SCALE.length-1,Math.round((CHIME_SCALE.length-1)*0.85));
   for(let i=0;i<n;i++){
     const pr=i/(n-1),f=CHIME_SCALE[Math.round((gUp?pr:1-pr)*top)],t=t0+i*gap;
@@ -7246,7 +7248,7 @@ function playClarinet(ci,mass,volMul,oct){
 }
 // A warmer, longer bell tone used only for the finale's high shimmer voices.
 function playChimeNote(ci,mass,octMul,delay,volMul){
-  if(!audioCtx||audioMuted)return;
+  if(!audioCtx||audioMuted||sndFull())return;
   const now=audioCtx.currentTime+Math.max(0,delay||0);
   const freq=noteFreq(ci,octMul||2);
   const vol=massVol(mass,0.05,0.15)*(volMul==null?1:volMul);
@@ -7479,7 +7481,8 @@ function timpBus(){ // everything percussive goes through a limiter so stacked h
 function playTimpani(ci,mass,volMul,delay){
   const scheduled=delay!=null&&delay>0;
   if(!scheduled&&!canPlay())return;
-  if(scheduled&&(!audioCtx||audioMuted))return;
+  if(scheduled&&(!audioCtx||audioMuted||sndFull()))return;
+  if(!scheduled&&_timpVoices>=(T.timpMax||8))return; // (more at once only muddies: the drums already sounding carry it)
   if(!scheduled)reserveVoice();
   const now=audioCtx.currentTime+(scheduled?delay:0);
   const freq=noteFreq(ci==null?0:ci,0.25);
@@ -7499,7 +7502,7 @@ function playTimpani(ci,mass,volMul,delay){
   const nzG=audioCtx.createGain();nzG.gain.value=0;
   nz.connect(nzF);nzF.connect(nzG);nzG.connect(timpBus());
   nzG.gain.setValueAtTime(vol*0.22,now);nzG.gain.exponentialRampToValueAtTime(0.0001,now+0.05);
-  if(T.timpTone>0){ // the membrane's inharmonic overtones: tone and colour on top of the deep fundamental
+  if(T.timpTone>0&&_timpVoices<4){ // the membrane's inharmonic overtones (not in a pile-up: there they are only load): tone and colour on top of the deep fundamental
     for(const [rt,gn,df] of [[1.504,0.5,0.55],[2.0,0.34,0.42],[2.44,0.2,0.3],[2.9,0.12,0.22]]){
       const po=audioCtx.createOscillator();po.type='sine';po.frequency.setValueAtTime(freq*rt*1.3,now);po.frequency.exponentialRampToValueAtTime(freq*rt,now+0.12);
       const pg=audioCtx.createGain();pg.gain.setValueAtTime(0,now);pg.gain.linearRampToValueAtTime(vol*gn*T.timpTone,now+0.004);pg.gain.exponentialRampToValueAtTime(0.0001,now+dur*df);
@@ -13197,7 +13200,7 @@ const evRecFor=id=>{const r=id&&_evRecs[id];return r&&!r.frames?r:null;}, /* (ne
 if(!window.__SCENE)IDB.keys().then(ks=>{const P=IDB.key('evrec:');for(const k of ks)if(typeof k==='string'&&k.startsWith(P))IDB.get(k.slice(k.indexOf('evrec:'))).then(r=>{if(r&&r.id)_evRecs[r.id]=r;}).catch(()=>{});}).catch(()=>{}); // (your recordings, back from the last time you played)
 function evReplayMount(h,rec){if(!h||h.firstChild)return;
   if(rec.hub){const f=document.createElement('iframe'),aw=h.clientWidth||300,ah=h.clientHeight||190,w=rec.w||aw,hh=rec.h||ah,F=rec.fr||[0,0,w,hh],k=Math.min(1,Math.max(aw/w,ah/hh,Math.min(aw/F[2],ah/F[3]))),fit=(c,v,full)=>full*k<=v?(v-full*k)/2:Math.min(0,Math.max(v-full*k,v/2-c*k)); // the copy runs at the size yours was (so the cursor is where it was), and the page shows the part round the event (fr), never enlarged and never past the view's edge
-    f.style.cssText=`border:0;pointer-events:none;position:absolute;left:0;top:0;width:${w}px;height:${hh}px;transform-origin:0 0;transform:translate(${fit(F[0]+F[2]/2,aw,w).toFixed(1)}px,${fit(F[1]+F[3]/2,ah,hh).toFixed(1)}px) scale(${k.toFixed(4)});background:#000`;if(getComputedStyle(h).position==='static')h.style.position='relative';h.style.overflow='hidden';f.src='Surface_Map_HUB.html?v=20261129a&scene=replay&ev='+encodeURIComponent(rec.id)+(h.dataset.hold?'&hold=1':'');h.appendChild(f);return;} // an event recorded on the Surface Map, below deck or in a shop (mapRec): played again live by a copy of the map itself, every layer as it was
+    f.style.cssText=`border:0;pointer-events:none;position:absolute;left:0;top:0;width:${w}px;height:${hh}px;transform-origin:0 0;transform:translate(${fit(F[0]+F[2]/2,aw,w).toFixed(1)}px,${fit(F[1]+F[3]/2,ah,hh).toFixed(1)}px) scale(${k.toFixed(4)});background:#000`;if(getComputedStyle(h).position==='static')h.style.position='relative';h.style.overflow='hidden';f.src='Surface_Map_HUB.html?v=20261129b&scene=replay&ev='+encodeURIComponent(rec.id)+(h.dataset.hold?'&hold=1':'');h.appendChild(f);return;} // an event recorded on the Surface Map, below deck or in a shop (mapRec): played again live by a copy of the map itself, every layer as it was
   const f=document.createElement('iframe'),v=document.createElement('canvas'),g=v.getContext('2d'),aw=h.clientWidth||300,ah=h.clientHeight||190,dp=Math.min(2,window.devicePixelRatio||1),k=Math.max(aw/(rec.fw||rec.w),ah/(rec.fh||rec.h)),P=(rec.path||[[0,0,0]])[0],c={sz:EV_FRAME[rec.id]||'l',t0:rec.cap0||0};let X=0,Y=0,last=null;
   // your moment, played again live: a copy of the game at the size it happened plays it out of sight (its frame scaled to fill the card), and this canvas is the view of it. It keeps on the subject wherever it goes (the copy follows it as play did, and says where), the surface joined round it across its edges and corners: a subject at an edge sits in the middle like any other, and one that crosses an edge is never lost
   f.style.cssText=`border:0;pointer-events:none;position:absolute;left:0;top:0;width:${rec.w}px;height:${rec.h}px;opacity:0`;v.width=Math.round(aw*dp);v.height=Math.round(ah*dp);v.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%';if(getComputedStyle(h).position==='static')h.style.position='relative';h.style.overflow='hidden';h.style.background=rec.inv?'#fff':'#000'; // (a page's picture layer stays where it is laid: absolute, over the whole picture)
@@ -13222,7 +13225,7 @@ function cardHTML(ev,mini,pg){ // the one card format: name bar, art box, type l
 function mountScene(h,w,hh){if(!h||h.firstChild||document.querySelectorAll('.rl-live iframe:not(.held),.mtg .art iframe:not(.held)').length>=5)return; /* (a page's picture holding on its last frame does not count) */{const R=(h.dataset.ev||'').split(',').map(evRecFor).find(Boolean);if(R&&!w){evReplayMount(h,R);return;}} /* something you witnessed: your own recording of it, live (a demo only for what you have not) */const f=document.createElement('iframe'),nm=h.dataset.s||h.dataset.scene;f.style.cssText='border:0;max-width:100%;pointer-events:none;background:#000;border-radius:6px;'+(w?`width:${w}px;height:${hh}px`:'width:100%;height:100%');
   Object.assign(f,sceneSrc(nm,h.dataset.hold));if(h.dataset.hold&&nm.slice(0,4)!=='hub:')f.className='held';h.appendChild(f);}
 function sceneSrc(nm,hold){if(nm.slice(0,4)!=='hub:')return{srcdoc:liveSrc(nm,null,hold)};const[sn,dk]=nm.slice(4).split(':'); // a demo's page (a Surface Map demo is played by the map itself): mountScene's, and a shop shelf card's
-  return{src:'Surface_Map_HUB.html?v=20261129a&scene='+sn+(sn==='shop'?'&k='+encodeURIComponent(dk||''):'')+'&T='+encodeURIComponent(JSON.stringify(mapSceneT()))+'&D='+encodeURIComponent(JSON.stringify(dk&&DUCK_TYPES[dk]?{[dk]:DUCK_TYPES[dk]}:Object.fromEntries(Object.entries(DUCK_TYPES).slice(0,4))))};}
+  return{src:'Surface_Map_HUB.html?v=20261129b&scene='+sn+(sn==='shop'?'&k='+encodeURIComponent(dk||''):'')+'&T='+encodeURIComponent(JSON.stringify(mapSceneT()))+'&D='+encodeURIComponent(JSON.stringify(dk&&DUCK_TYPES[dk]?{[dk]:DUCK_TYPES[dk]}:Object.fromEntries(Object.entries(DUCK_TYPES).slice(0,4))))};}
 function mapSceneT(){const o={};for(const k in T)if(/^(map|bh|duck|wake|glass|metal|dimGlow|glowHalo|maxSpeed)/.test(k))o[k]=T[k];return o;} // what a map demo needs of the tuners
 function showCardHTML(html){ // a Guide card (an entry or a shop) opened over the Guide, where an event card shows
   guideCSS();if(!_evOpen)_evPausedIt=false;_evOpen=true;_evReview=true;const ov=evOverlayEl();ov.innerHTML=`<div class="ev-box">${html}<button id="evOk">${txt('card.close')}</button></div>`;ov.style.display='flex';wrap.classList.add('ev-open');

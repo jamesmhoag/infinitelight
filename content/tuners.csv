@@ -567,6 +567,8 @@ volEdm,1,EDM sounds,0,3,0.05,Master volume,sounds,,,,"How loud the surface's EDM
 edmVerb,0.2,EDM room,0,1,0.02,Master volume,sounds,,,,"How much room (reverb) the EDM sounds have",
 surfVerb,0.18,Surface room,0,1,0.02,Master volume,sounds,,,,"How much room (reverb) the surface's orchestra has (less under the EDM sounds, which have their own)",
 sndPan,0.6,Stereo spread,0,1,0.05,Master volume,sounds,,,,"How far left or right a surface's sound sits, with where it happens (0: all in the middle)",
+sndMaxSrc,220,Sound load limit,60,600,10,Master volume,sounds,,,,"The most sound sources a surface plays at once; past it new sounds wait (the finale and collecting excepted), so a full scene never overloads and crackles or cuts out",
+timpMax,8,Timpani at once,1,30,1,Master volume,sounds,,,,"The most timpani ringing at once (a Dark Remnant eating, points dying); more only muddies",
 edmVoices,18,EDM voices,4,48,1,Master volume,sounds,,,,"The most EDM notes sounding at once: past it, new ones are let go (those sounding carry it), so a flood never crackles",
 duckChance,0.25,Duck chance,0,1,0.01,Ducks,gameplay,,,,Chance a Dark Remnant comes out as a duck instead (the surface then carries on),
 duckExoticChance,0.2,Exotic chance,0,1,0.01,Ducks,gameplay,,,,"Chance a duck is an exotic (one colour, size or material change)",
