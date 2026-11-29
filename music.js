@@ -1,11 +1,11 @@
 // ═════════════════════════ MUSIC (the map page: your buoy's record player) ═════════════════════════
-// The records (content/records.csv) are made as they play, by Web Audio: nothing to download. Each is a seed for its genre's arranger:
+// The records (content/records.csv) are made as they play, by Web Audio: nothing to download. Each is a seed for its genre's arranger, or a score (a public-domain piece, note by note) played on that genre's instruments:
 //  hybrid   (strings and a horn line over EDM drums, bass and an arpeggio when it drops)
 //  edm      (the PULSE): four on the floor, off-beat bass, a plucked arpeggio, a pad that ducks under the kick; builds, drops and breaks
 //  symphony (CUSTOM HULLS): strings, cellos, a horn melody, pizzicato and timpani; it swells and settles
 // A record plays 48 bars, then the next one you own. Also: a souvenir copy from the GIFT SHOP (kept through its wipe), and Dim's Carnival's record prize. The record player is a starting item on the deck mount (START_ITEMS, shared.js);
 // its dock slot (♪) lists your records. A record: owned as up:<id> (the gramophone's own album, records.csv album=1, comes with it)
-const RECORDS=csvRead('records').map(r=>({id:r.id,n:r.name,g:r.genre,album:r.album==='1',tape:r.tape==='1',bpm:+r.bpm||120,root:+r.root||45,minor:r.scale!=='major',prog:String(r.prog||'0 5 3 4').split(/\s+/).map(Number),seed:+r.seed||1}));
+const RECORDS=csvRead('records').map(r=>({id:r.id,n:r.name,g:r.genre,album:r.album==='1',tape:r.tape==='1',bpm:+r.bpm||120,root:+r.root||45,minor:r.scale!=='major',prog:String(r.prog||'0 5 3 4').split(/\s+/).map(x=>isNaN(x)?x:+x),seed:+r.seed||1,score:r.score||''})); // (scored: prog is its chords by name, a bar each, "D,A" splitting a bar)
 const MUSIC={ctx:null,cur:null,bar:0,step:0,at:0,timer:null,out:null,rev:null,duck:null,pref:(()=>{try{return JSON.parse(localStorage.getItem('il_music_v1')||'null')||{on:true,id:null};}catch(e){return{on:true,id:null};}})()};
 const recOwned=(r,has)=>r.album?has('up:record'):has('up:'+r.id)||SHOP_ITEMS.some(i=>i.fx.rec===r.id&&(souvenirs()[i.id]||0)>0); // (or a souvenir copy from the Gift Shop: yours whatever comes next)
 function musicUnder(on){MUSIC.under=!!on;const c=MUSIC.ctx;if(!c||!MUSIC.lp)return;const t=c.currentTime,f=on?(T.musicUnderHz||650):20000,g=on?(T.musicUnderGain!=null?T.musicUnderGain:0.45):1; // down in a surface the record plays on above you: muffled and quieter, under the surface's own sounds
@@ -28,28 +28,36 @@ function mNoise(t,dur,g,type,f,q=1,rev=0.1){const c=MUSIC.ctx,s=c.createBufferSo
 function mKick(t){const c=MUSIC.ctx,o=c.createOscillator(),v=c.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+0.12);v.gain.setValueAtTime(0.7,t);v.gain.exponentialRampToValueAtTime(0.001,t+0.4);o.connect(v);v.connect(MUSIC.out);o.start(t);o.stop(t+0.42);
   const d=MUSIC.duck.gain;d.cancelScheduledValues(t);d.setValueAtTime(0.35,t);d.linearRampToValueAtTime(1,t+0.22);}
 function mTimp(t,f){mVoice(t,0.05,{f,type:'sine',g:0.35,a:0.005,r:1.2,rev:0.4});mNoise(t,0.25,0.15,'lowpass',300,1,0.3);}
-function musicArrange(r){ // a record's parts, from its seed: the scale, a melody motif (two bars), an arpeggio pattern, where its sections fall
-  const R=musicRng(r.seed),sc=r.minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],deg=d=>{const o=Math.floor(d/7);return r.root+12*o+sc[((d%7)+7)%7];};
-  const mel=[];let s=0,d=7+((R()*5)|0);while(s<32){const L=[2,4,4,6,8][(R()*5)|0];if(R()<0.82)mel.push({s,L,d});d+=[-2,-1,-1,1,1,2,0,3,-3][(R()*9)|0];d=Math.max(4,Math.min(13,d));s+=L;}
-  const arp=[...Array(16)].map((_,i)=>i%4===0?0:R()<0.78?((R()*4)|0):-1),gate=0.4+R()*0.4;
-  return{R,deg,mel,arp,gate,chord:b=>{const c=r.prog[Math.floor(b/(r.g==='symphony'?1:2))%r.prog.length];return[c,c+2,c+4];}};}
+const mPc=x=>{const m=/^([A-G])([#b]?)(.*)$/.exec(x);return[[9,11,0,2,4,5,7]['ABCDEFG'.indexOf(m[1])]+(m[2]==='#'?1:m[2]==='b'?-1:0),m[3]];}; // a note's name (F#4, Bb3) or a chord's (Bm, A7, F#dim): its pitch class and the rest (its octave, or its kind)
+function musicArrange(r){ // a record's parts (notes as MIDI numbers): from its score, or from its seed (the scale, a melody motif of two bars, an arpeggio pattern); len: bars before it repeats, spb: steps (16ths) a bar, end: the bar it ends on
+  const R=musicRng(r.seed),sc=r.minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],deg=d=>{const o=Math.floor(d/7);return r.root+12*o+sc[((d%7)+7)%7];},sym=r.g==='symphony';
+  const A={R,mel:[],len:2,spb:16};
+  if(r.score){const tk=r.score.split(/[\s|]+/).filter(Boolean);if(tk[0].includes('/')){const[n,d]=tk.shift().split('/');A.spb=n*16/d;} // the score: an optional meter (3/4), then note:length in 16ths (the length carries on till changed), r a rest, | between bars (only to read by)
+    let s=0,L=4;for(const t of tk){const[p,l]=t.split(':');if(l)L=+l;if(p!=='r'){const[pc,o]=mPc(p);A.mel.push({s,L,n:pc+12*(+o+1)});}s+=L;}
+    const bars=r.prog.map(x=>String(x).split(',').map(c=>{const[pc,k]=mPc(c),n=r.root+((pc-r.root)%12+12)%12;return[0,/^(m(?!aj)|dim)/.test(k)?3:/^sus/.test(k)?5:4,/dim/.test(k)?6:/aug/.test(k)?8:7].concat(/maj7/.test(k)?[11]:/7/.test(k)?[/dim/.test(k)?9:10]:[]).map(i=>n+i);}));
+    A.len=Math.max(bars.length,Math.ceil(s/A.spb));const bar=b=>bars[b%A.len%bars.length];
+    A.chord=(b,s)=>{const p=bar(b);return p[Math.floor(s*p.length/A.spb)];};A.cue=(b,s)=>{const w=A.spb/bar(b).length;return s%w===0?w:0;};}
+  else{let s=0,d=7+((R()*5)|0);while(s<32){const L=[2,4,4,6,8][(R()*5)|0];if(R()<0.82)A.mel.push({s,L,n:deg(d)});d+=[-2,-1,-1,1,1,2,0,3,-3][(R()*9)|0];d=Math.max(4,Math.min(13,d));s+=L;}
+    A.chord=b=>{const c=r.prog[Math.floor(b/(sym?1:2))%r.prog.length];return[c,c+2,c+4].map(deg);};A.cue=(b,s)=>s===0&&(sym||b%2===0)?16*(sym?1:2):0;}
+  A.arp=[...Array(16)].map((_,i)=>i%4===0?0:R()<0.78?((R()*4)|0):-1);A.gate=0.4+R()*0.4; // (after the melody: a seed's record sounds as it always has)
+  A.end=A.len*Math.max(1,Math.round(48/A.len));return A;} // (about 48 bars, in whole passes)
 function musicSection(r,b){const k=Math.floor(b/8)%8;return r.g==='symphony'?['calm','swell','full','calm','swell','full','full','calm'][k]:['intro','build','drop','drop','break','build','drop','drop'][k];}
-function musicStep(t){const r=MUSIC.cur,A=MUSIC.arr,b=MUSIC.bar,s=MUSIC.step,sec=musicSection(r,b),sd=60/r.bpm/4,ch=A.chord(b),sym=r.g==='symphony',edm=r.g==='edm',hyb=r.g==='hybrid';
+function musicStep(t){const r=MUSIC.cur,A=MUSIC.arr,b=MUSIC.bar,s=MUSIC.step,sec=musicSection(r,b),sd=60/r.bpm/4,ch=A.chord(b,s),sym=r.g==='symphony',edm=r.g==='edm',hyb=r.g==='hybrid';
   const drums=!sym&&(sec==='build'||sec==='drop'),drop=sec==='drop'||sec==='full';if(!drums)MUSIC.duck.gain.setValueAtTime(1,t);
-  const chordStart=s===0&&(sym||b%2===0),bars=sym?1:2,chordLen=sd*16*bars;
-  if(chordStart){const pad=edm?{type:'sawtooth',n:3,det:14,lp:sec==='break'?700:1400,a:0.3,r:0.6,g:0.05,rev:0.35}:{type:'sawtooth',n:3,det:9,lp:sym&&sec==='calm'?900:1700,a:sym?0.6:0.4,r:1.2,g:sym&&sec==='calm'?0.05:0.07,rev:0.5,vib:6};
-    for(const d of ch)mVoice(t,chordLen-0.1,Object.assign({f:mHz(A.deg(d)+12),bus:MUSIC.duck},pad));
-    if(sym||hyb)mVoice(t,chordLen-0.1,{f:mHz(A.deg(ch[0])-12),type:'sawtooth',n:2,det:6,lp:500,a:0.3,r:0.8,g:sec==='calm'?0.07:0.1,rev:0.3,bus:MUSIC.duck});} // the cellos
+  const chordLen=sd*A.cue(b,s);
+  if(chordLen){const pad=edm?{type:'sawtooth',n:3,det:14,lp:sec==='break'?700:1400,a:0.3,r:0.6,g:0.05,rev:0.35}:{type:'sawtooth',n:3,det:9,lp:sym&&sec==='calm'?900:1700,a:sym?0.6:0.4,r:1.2,g:sym&&sec==='calm'?0.05:0.07,rev:0.5,vib:6};
+    for(const n of ch)mVoice(t,chordLen-0.1,Object.assign({f:mHz(n+12),bus:MUSIC.duck},pad));
+    if(sym||hyb)mVoice(t,chordLen-0.1,{f:mHz(ch[0]-12),type:'sawtooth',n:2,det:6,lp:500,a:0.3,r:0.8,g:sec==='calm'?0.07:0.1,rev:0.3,bus:MUSIC.duck});} // the cellos
   if(drums){if(s%4===0&&(sec==='drop'||s<8||b%8>=4))mKick(t);if(sec==='drop'&&(s===4||s===12))mNoise(t,0.18,0.3,'bandpass',1800,0.8,0.25);
     if(s%4===2)mNoise(t,0.05,0.18,'highpass',8000);else if(sec==='drop'&&s%2===1)mNoise(t,0.03,0.06,'highpass',9000);
     if(sec==='build'&&b%8===7)mNoise(t,sd*1.1,0.05+0.012*s,'bandpass',800+s*400,2,0.3);} // a riser into the drop
-  if((edm||hyb)&&(sec==='drop'||sec==='build')&&s%4===2)mVoice(t,sd*1.6,{f:mHz(A.deg(ch[0])-12),type:'sawtooth',lp:900,lpEnd:200,q:6,g:0.16,a:0.005,r:0.05,rev:0}); // the off-beat bass
-  if((edm&&(sec==='drop'||sec==='break'))||(hyb&&sec==='drop')){const i=A.arp[s];if(i>=0){const d=i===3?ch[0]+7:ch[i];mVoice(t,sd*A.gate,{f:mHz(A.deg(d)+12),type:edm?'square':'triangle',lp:3200,lpEnd:900,q:4,g:edm?0.05:0.06,a:0.004,r:0.08,rev:0.3});}}
-  if(sym||hyb&&sec!=='intro'){const ss=(b%2)*16+s;for(const m of A.mel)if(m.s===ss&&!(sym&&sec==='calm'&&b%4>1)){ /* the horn line (symphony: resting half the calm) */const hi=sec==='full'||sec==='drop';mVoice(t,m.L*sd*0.95,{f:mHz(A.deg(m.d)+(hi?12:0)),type:'triangle',n:2,det:5,lp:hi?2600:1800,a:0.06,r:0.35,g:0.11,rev:0.45,vib:12});}}
-  if(edm&&sec==='break'&&s===0&&b%2===0)for(const m of A.mel.filter(m=>m.s<16))mVoice(t+m.s*sd,m.L*sd*0.9,{f:mHz(A.deg(m.d)+12),type:'sawtooth',n:2,det:10,lp:2200,a:0.02,r:0.3,g:0.05,rev:0.4}); // a lead line in the break
-  if(sym&&sec!=='calm'&&s%4===0&&b%4!==3)mVoice(t,sd*0.5,{f:mHz(A.deg(ch[(s/4)%3])+12),type:'triangle',g:0.06,a:0.003,r:0.25,rev:0.4}); // pizzicato
-  if((sym||hyb)&&(sec==='full'||sec==='drop')&&s===0&&b%2===0)mTimp(t,mHz(A.deg(ch[0])-24));
-  if(++MUSIC.step>=16){MUSIC.step=0;if(++MUSIC.bar>=48&&MUSIC.next)MUSIC.next();}}
+  if((edm||hyb)&&(sec==='drop'||sec==='build')&&s%4===2)mVoice(t,sd*1.6,{f:mHz(ch[0]-12),type:'sawtooth',lp:900,lpEnd:200,q:6,g:0.16,a:0.005,r:0.05,rev:0}); // the off-beat bass
+  if((edm&&(sec==='drop'||sec==='break'))||(hyb&&sec==='drop')){const i=A.arp[s];if(i>=0){const n=i===3?ch[0]+12:ch[i];mVoice(t,sd*A.gate,{f:mHz(n+12),type:edm?'square':'triangle',lp:3200,lpEnd:900,q:4,g:edm?0.05:0.06,a:0.004,r:0.08,rev:0.3});}}
+  if(sym||hyb&&sec!=='intro'){const ss=(b%A.len)*A.spb+s;for(const m of A.mel)if(m.s===ss&&!(sym&&!r.score&&sec==='calm'&&b%4>1)){ /* the horn line (a made-up symphony: resting half the calm) */const hi=sec==='full'||sec==='drop';mVoice(t,m.L*sd*0.95,{f:mHz(m.n+(hi?12:0)),type:'triangle',n:2,det:5,lp:hi?2600:1800,a:0.06,r:0.35,g:0.11,rev:0.45,vib:12});}}
+  if(edm&&sec==='break'&&s===0&&b%2===0)for(const m of A.mel.filter(m=>m.s<16))mVoice(t+m.s*sd,m.L*sd*0.9,{f:mHz(m.n+12),type:'sawtooth',n:2,det:10,lp:2200,a:0.02,r:0.3,g:0.05,rev:0.4}); // a lead line in the break
+  if(sym&&sec!=='calm'&&s%4===0&&b%4!==3)mVoice(t,sd*0.5,{f:mHz(ch[(s/4)%ch.length]+12),type:'triangle',g:0.06,a:0.003,r:0.25,rev:0.4}); // pizzicato
+  if((sym||hyb)&&(sec==='full'||sec==='drop')&&s===0&&b%2===0)mTimp(t,mHz(ch[0]-24));
+  if(++MUSIC.step>=A.spb){MUSIC.step=0;if(++MUSIC.bar>=A.end&&MUSIC.next)MUSIC.next();}}
 function musicTick(){const c=MUSIC.ctx;if(!c||!MUSIC.cur)return;while(MUSIC.at<c.currentTime+0.15){musicStep(MUSIC.at);MUSIC.at+=60/MUSIC.cur.bpm/4;}}
 function musicPlay(id){const r=RECORDS.find(x=>x.id===id),c=musicInit();if(!r||!c)return;if(c.state==='suspended')c.resume().catch(()=>{});
   MUSIC.cur=r;MUSIC.arr=musicArrange(r);MUSIC.bar=0;MUSIC.step=0;MUSIC.at=c.currentTime+0.1;MUSIC.pref={on:true,id};musicSave();const g=MUSIC.out.gain,v=(typeof T!=='undefined'&&T.musicVol!=null?T.musicVol:0.8);g.cancelScheduledValues(c.currentTime);g.setValueAtTime(g.value,c.currentTime);g.linearRampToValueAtTime(v,c.currentTime+1.2);
