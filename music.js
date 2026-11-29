@@ -74,7 +74,7 @@ function ambInit(){const c=musicInit();if(!c)return null;if(AMB.bus)return c;AMB
   const loop=(kind,type,f,q)=>{const s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=sfxNoise(c,kind);s.loop=true;fl.type=type;fl.frequency.value=f;fl.Q.value=q||0.7;g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(AMB.mf);s.start(0,Math.random()*3);return{g,fl};};
   const hum=(fs,type,lp)=>{const g=c.createGain(),fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp||8000;g.gain.value=0;const os=fs.map(f=>{const o=c.createOscillator();o.type=type||'sine';o.frequency.value=f;o.connect(fl);o.start();return o;});fl.connect(g);g.connect(AMB.mf);return{g,fl,os};};
   Object.assign(AMB.ch,{sea:loop('brown','lowpass',420),surf:loop('white','bandpass',2200,0.5),wind:loop('white','bandpass',600,1.4),rain:loop('white','highpass',5000),lap:loop('brown','lowpass',220),flame:loop('brown','bandpass',180,0.8),
-    bright:hum([880,1320.5,1761.2]),dark:hum([55,55.35,82.4],'triangle',300),rift:hum([110,166.4],'sawtooth',1400)});return c;}
+    bright:hum([880,1320.5,1761.2]),dark:hum([55,55.35,82.4],'triangle',300),rift:hum([55,82.4,55.4],'sawtooth',320)});return c;}
 const ambSet=(k,v,tc)=>{const ch=AMB.ch[k];if(ch)ch.g.gain.setTargetAtTime(Math.max(0,v),MUSIC.ctx.currentTime,tc||0.4);};
 function ambTick(o){const c=MUSIC.ctx;if(!c||c.state!=='running'||!ambInit())return;const now=c.currentTime,V=o.on?(T.masterVol!=null?T.masterVol:0.7)*(T.ambVol!=null?T.ambVol:0.7):0,out=o.where!=='cabin',map=o.where==='map'; // o: where you are (map, level, cabin), the weather, how near Bright, Dark and a Rift are (0…1)
   AMB.bus.gain.setTargetAtTime(V*(o.where==='level'?0.35:1),now,0.4);AMB.mf.frequency.setTargetAtTime(o.where==='level'?450:o.snow?1800:o.where==='cabin'?5000:16000,now,0.5);
@@ -85,5 +85,5 @@ function ambTick(o){const c=MUSIC.ctx;if(!c||c.state!=='running'||!ambInit())ret
   ambSet('lap',out?0:0.22*(0.55+0.45*Math.sin(now*1.25)));if(!out&&at('knock',4,0.6))fx('knock',0.7);ambSet('flame',out?0:0.05);if(!out&&Math.random()<0.18)fx('crackle',0.5);
   const tn=T.ambTones!=null?T.ambTones:1,rf=map?o.rift||0:0,gl=rf>0&&Math.random()<0.35*rf; // the hexes' tones (only on the map; near a Rift they stutter, and it glitches)
   ambSet('bright',map?0.01*tn*(o.bright||0)*(gl?0.2:1):0,gl?0.01:0.5);ambSet('dark',map?0.035*tn*(o.dark||0)*(gl?0.3:1):0,gl?0.01:0.5);
-  if(rf>0){const on=Math.random()<0.55;ambSet('rift',on?0.025*tn*rf:0,0.008);if(on)AMB.ch.rift.os.forEach((x,i)=>x.frequency.setValueAtTime([110,98,123.5,82.4,146.8][(Math.random()*5)|0]*(i?1.51:1)*(Math.random()<0.2?2:1),now));AMB.ch.rift.fl.frequency.setValueAtTime(400+Math.random()*2400,now);}else ambSet('rift',0,0.2);}
+  if(rf>0){const on=Math.random()<0.55;ambSet('rift',on?0.04*tn*rf:0,0.008);}else ambSet('rift',0,0.2);} // (near a Rift: a low, torn drone that cuts in and out — its pitch never wanders: no notes)
 function sfx(k,v){if(typeof SCENE!=='undefined'&&SCENE||!T.soundOn)return;const c=ambInit();if(!c)return;AMB.fx.gain.value=(T.masterVol!=null?T.masterVol:0.7)*(T.sfxVol!=null?T.sfxVol:0.8);sfxPlay(c,AMB.fx,k,v);} // a sound of something you did
