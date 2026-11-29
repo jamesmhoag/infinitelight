@@ -1335,10 +1335,7 @@ map.water.filled_clear,"A bright clear: fresh water, {water} drinks",Surface Map
 map.water.filled_near,"Beside the light: fresh water, {water} drinks",Surface Map (water),water = $0 — drinks
 map.water.out,Out of water,Surface Map (water),
 map.water.out_d,"Rest: the tide carries you toward the Point, where there is water. Or buy a bottle.",Surface Map (water),
-map.water.tide,You rest; the tide carries you in,Surface Map (water),
-map.water.tide_d,A hex nearer the Point,Surface Map (water),
-map.water.rest,You rest,Surface Map (water),
-map.water.rest_d,"The tide cannot carry you in from here: time passes",Surface Map (water),
+map.water.tide,the tide carries you a hex nearer the Point,Surface Map (water),
 map.water.bottle,A bottle of water,Surface Map (water),
 map.water.bottle_d,"Drunk: your next move is on it, not the barrel",Surface Map (water),
 map.water.one_a_time,One drink a time of day,Surface Map (water),
@@ -1443,7 +1440,6 @@ map.anchor.down,"The anchor is down: resting, the tide cannot carry you. Click t
 map.anchor.up,"The anchor is up: resting, the tide carries you in. Click to drop it.",Surface Map (anchor),
 map.anchor.down_s,down,Surface Map (anchor),
 map.anchor.up_s,up,Surface Map (anchor),
-map.anchor.held,Anchored,Surface Map (anchor),
 map.anchor.held_d,"The tide cannot carry you: raise the anchor to drift in",Surface Map (anchor),
 map.anchor.raised,Anchor up,Surface Map (anchor),
 map.anchor.raised_d,Moving raises it,Surface Map (anchor),
@@ -1593,7 +1589,6 @@ map.water.frozen,"The barrel is frozen ({water} of {max} as ice)",Surface Map (w
 max = $1 — what it holds"
 map.water.frozen_d,"Snow (cold and rain) has frozen your barrel: none of it can be drunk, and no light can fill it, until the snow lets up. Rest to wait it out, or drink a bottle.",Surface Map (water),
 map.water.frozen_alt,"Snow has frozen your barrel: you are drinking from a bottle until it thaws",Surface Map (water),
-map.water.frozen_rest,"The barrel is still frozen: time passes while the snow lasts",Surface Map (water),
 map.water.out_lit,"You are beside the light: rest and the barrel fills",Surface Map (water),
 map.water.out_anchor,"Anchored, the tide cannot carry you in: raise the anchor and rest, or buy a bottle",Surface Map (water),
 status.empty,"Nothing yet: what you find, collect and buy shows here",Status,

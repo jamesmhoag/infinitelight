@@ -325,19 +325,21 @@ function iceForm(){ // in the cold, new ice forms each time of day (after the sp
   for(let i=cnt((T.iceAny!=null?T.iceAny:0.35)*S*(morn?(T.iceMorning!=null?T.iceMorning:2):1));i>0&&tw>0;i--){let u=Math.random()*tw,j=0;while(j<C.length-1&&(u-=W[j])>0)j++;if(!ok(C[j])){tw-=W[j];W[j]=0;continue;}
     clump(C[j],1+cnt((T.iceClump!=null?T.iceClump:0.8)*(S-1)));tw-=W[j];W[j]=0;}}
 const canRest=()=>!asleep&&(MP.on?mpMine():(tired()||clock<24&&(phase==='move'||phase==='captured')))&&currentView==='map'&&!menuOpen&&!shopUI&&phase!=='collapse'&&phase!=='ended'&&phase!=='gameover'; // Midnight, on the map: the day can be ended (Rest is the only way: no moves at Midnight)
-function rest(){if(!canRest())return;if(!tired()&&dry()&&MP.role!=='guest'){restTide();return;}if(!tired()&&!MP.on){sleepUntil(hasAlarm()?Math.min(24,clock+(T.mapNapSteps||2)*STEP_H):24+wakeH());return;}/* resting before Midnight: asleep through to the next Morning (the day goes on without you, its collapse too); the alarm clock: a nap of Nap length times of day */if(tired()){buoy.dunk={t0:performance.now(),d:1,ms:900};buoy.rested=true;}if(MP.role==='guest'){mpSend('rest');return;}advanceTurn();updateHint();saveMap();} // (at Midnight it sinks to sleep, and bobs up in the morning) // Rest: the day ends at Midnight without a move, after any last thing (a shop, an item) you wanted to do
+function rest(){if(!canRest())return; // Rest, whenever and however you come to it (any time of day, at Midnight, out of water): asleep through to the next day's Morning (Wake at; a wake-up call's
+  // Dawn), the day going on without you, its collapse too (sleepUntil) — with the Alarm clock, before Midnight, a nap of Nap length times of day. Out of water, the tide first carries you a hex in (restTide)
+  if(MP.on){if(tired()){buoy.dunk={t0:performance.now(),d:1,ms:900};buoy.rested=true;}if(MP.role==='guest'){mpSend('rest');return;}advanceTurn();updateHint();saveMap();return;} // (playing together the times of day are shared: Rest passes one)
+  const note=dry()?restTide():null;sleepUntil(hasAlarm()&&clock<24?Math.min(24,clock+(T.mapNapSteps||2)*STEP_H):24+wakeH(),note);}
 const clockStr=(h=clock)=>(h>24&&(h-=24),TIMES[h])||TIMES[Math.max(3,Math.floor(h/3)*3)]||TIMES[3];
 function showTurn(){neb({cmd:'clock',clock,day});mapHistKeep();if(buoy.rested&&clock<24&&!asleep){buoy.rested=false;buoy.under=false;buoy.dunk={t0:performance.now()+400,d:-1,ms:900};} // morning: up again // (the surface's run: a Daily Wonder ends at its time)
   const el=document.getElementById('turn-label');turnLabel(el);el.classList.add('show');clearTimeout(turnTimer);turnTimer=setTimeout(()=>el.classList.remove('show'),1200);} // (always shown; it glows when the time changes)
 
 function anchored(){return !!(buoyKit&&buoyKit.anchor&&buoyKit.slots.hull.slice(0,kitCounts(buoyKit).hull).some(id=>{const it=shopItem(id);return it&&it.fx.anchor;}));} // an anchor on the hull mount, and down
 function anchorSet(down){if(!buoyKit)return;buoyKit.anchor=down;kitSave(buoyKit);syncDock();}
-function restTide(){ // resting with the barrel dry:
-  if(wxSnow()||waterLit()){feed(txt('map.water.rest'),wxSnow()?txt('map.water.frozen_rest'):txt('map.water.out_lit'));advanceTurn();waterNear();updateHint();saveMap();return;} // (frozen: no tide brings water; beside the light already: it fills as time passes) a time of day passes and the tide carries you a hex toward the Point (if a hex that way can be entered), where you can drink again
-  if(anchored()){feed(txt('map.anchor.held'),txt('map.anchor.held_d'));advanceTurn();waterNear();updateHint();saveMap();return;} // anchored: the tide cannot carry you; a time of day passes where you are
+function restTide(){ // resting with the barrel dry, the tide carries you a hex in toward the Point (if a hex that way can be entered), where you can drink again (you wake beside the light: waterNear) —
+  // not frozen in, not beside the light already, not anchored. What it did, for the feed (null: nothing)
+  if(wxSnow()||waterLit())return null;if(anchored())return txt('map.anchor.held_d');
   const r0=cellRing(pQ,pR);let best=null;for(const m of getMoves()){if(!cells[K(m.q,m.r)]||cells[K(m.q,m.r)].isVoid)continue;const r=cellRing(m.q,m.r);if(r<r0&&(!best||r<best.r))best={q:m.q,r:m.r,rr:r};}
-  if(best){buoyTo(best.q,best.r,'sail');feed(txt('map.water.tide'),txt('map.water.tide_d'));}else feed(txt('map.water.rest'),txt('map.water.rest_d'));
-  advanceTurn();waterNear();updateHint();saveMap();}
+  if(!best)return null;buoyTo(best.q,best.r,'sail');return txt('map.water.tide');}
 // Crossing (Crossing needs gear on): a move across cleared hexes to the open hex past them needs apparel hung on your riser mounts — Diamond-soled shoes for bright clears, a
 // Black Heart bow tie for Dark Remnants (not one a recycling plant grows on), Rift waders for Rifts (THE PULSE, once you have the Armoire). Gear off: bright and dark as before
 const crossOK=c=>c.rift?kitOn(f=>f.cross==='rift'):!(T.mapCrossGear!=null?T.mapCrossGear:1)?true:c.kind==='dark'?!plants[K(c.q,c.r)]&&kitOn(f=>f.cross==='dark'):kitOn(f=>f.cross==='bright');
@@ -485,9 +487,9 @@ const tired=()=>clock===24&&!SCENE; // Midnight: no more moves (Rest ends the da
 // a Rest before Midnight is a nap of Nap length times of day instead. Asleep, the day goes on without you (the spill spreads a ring each time of day) and nothing can be done
 let asleep=null,wakeFor=-1; // asleep: {until: the clock you wake at (past 24: that time the next day)}; wakeFor: the day a wake-up call is for
 const wakeH=()=>wakeFor===day?(T.mapCallH||6):(T.mapWakeH||9); // when you wake: Morning (Wake at), or the wake-up call's (Wake-up call at)
-function sleepUntil(h){jot('sleep',{until:h});asleep={until:h};buoy.rested=true;buoy.dunk={t0:performance.now(),d:1,ms:900};feed(txt('map.sleep.asleep'),txt('map.sleep.until',clockStr(h)));updateHint();saveMap();setTimeout(sleepStep,T.mapSleepStepMs||900);}
+function sleepUntil(h,note){jot('sleep',{until:h});asleep={until:h};buoy.rested=true;buoy.dunk={t0:performance.now(),d:1,ms:900};feed(txt('map.sleep.asleep'),txt('map.sleep.until',clockStr(h))+(note?' · '+note:''));updateHint();saveMap();setTimeout(sleepStep,T.mapSleepStepMs||900);}
 function sleepStep(){if(!asleep)return;if(phase==='collapse'||pendingEnd)return; // (Midnight's collapse wakes into the new day's sleep: finishDay)
-  if(clock>=asleep.until){asleep=null;buoy.rested=false;buoy.under=false;buoy.dunk={t0:performance.now(),d:-1,ms:900};feed(txt('map.sleep.woke',clockStr()),txt('map.sleep.woke_d'));updateHint();saveMap();return;}
+  if(clock>=asleep.until){asleep=null;buoy.rested=false;buoy.under=false;buoy.dunk={t0:performance.now(),d:-1,ms:900};feed(txt('map.sleep.woke',clockStr()),txt('map.sleep.woke_d'));waterNear();updateHint();saveMap();return;} // (waking beside the light: the barrel is filled)
   advanceTurn();if(asleep&&phase!=='collapse'&&!pendingEnd)setTimeout(sleepStep,T.mapSleepStepMs||900);updateHint();saveMap();}
 // Batteries: gear that runs on them is paid for at the start of each day (Twilight), in order (BATT_GEAR: the Alarm clock 1, the Walkman 2); what your batteries do not
 // cover does not work that day (powered). Batteries are bought by the pack (fx.battery) at the Corner Store, BRiGHT IDEAS, Magnets & Stuff, THE PULSE and Premium Neutrinos
@@ -1466,7 +1468,7 @@ function enterNebula(cellKey){sfx('dive');hubLearn('hubcell');jot('dive');if(wxO
 }
 let _enter=null; // going into a surface (the dunk and the camera's move), and how to come back out
 function exitNebula(){sfx('surface');riftFxStart(performance.now()+500); // (a Rift made in there opens as the map comes back)
-  if(_enter&&_enter.back&&cam){const now=performance.now(),ms=T.mapEnterMs||3000,cl=cells[_enter.key],thrown=_enter.key!==K(pQ,pR),gone=!thrown&&cl&&(cl.cap||cl.rift||cl.isVoid); /* (thrown: the Rift you tore wrecked you outward — you come up where it threw you) */diveStart(_enter.key,-1,null,_enter.back);buoy.under=!!gone;buoy.dunk=gone?{t0:now,d:1,ms:1}:{t0:now+ms*0.62,d:-1,ms:ms*0.33};}_enter=null; // back out: the same, backwards (the buoy bobs up at the end; a surface you cleared leaves it under until you pick the hex to move to: buoyGo)
+  if(_enter&&_enter.back&&cam){const now=performance.now(),ms=T.mapEnterMs||3000,cl=cells[_enter.key],thrown=_enter.key!==K(pQ,pR),gone=!thrown&&cl&&(cl.cap||cl.rift||cl.isVoid); /* (thrown: the Rift you tore wrecked you outward — you come up where it threw you) */{const[ux,uy]=a2w(pQ,pR);diveStart(_enter.key,-1,null,{..._enter.back,x:ux,y:uy});}buoy.under=!!gone;buoy.dunk=gone?{t0:now,d:1,ms:1}:{t0:now+ms*0.62,d:-1,ms:ms*0.33};}_enter=null; // back out: the same, backwards (the buoy bobs up at the end; a surface you cleared leaves it under until you pick the hex to move to: buoyGo)
   if(MP.on&&MP.surf&&MP.surf.owner===MP.me){netOut({t:'surf',owner:MP.me,on:false});MP.surf=null;neb({cmd:'remoteClear'});neb({cmd:'mpShare',on:false});}
   currentView='map';_loadAt=performance.now();loading('back',true);const t=performance.now();for(const k in clearFx)if(clearFx[k].t0==null)clearFx[k].t0=t+250;showNeb(false);mapResize();pondSpawn();startMapLoop();updateHint();evPump();
   if(wreckNote){const w=wreckNote;wreckNote=null;setTimeout(()=>{focusCam(true,1);feed(w[0],w[1],'no');},(T.mapEnterMs||3000)*0.7);}} // (wrecked outward while you were down there: the camera follows you to where you came up, and says so)
