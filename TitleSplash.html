@@ -176,9 +176,9 @@ body{
   </div>
   <div id="veil"></div>
   <!-- The game, loaded hidden: it holds the Guide, the sound setting, the items and the discoveries -->
-  <iframe id="neb" src="chromatic_nebula.html?hub=1&v=20261127g" title="Guide"></iframe>
+  <iframe id="neb" src="chromatic_nebula.html?hub=1&v=20261129a" title="Guide"></iframe>
 
-<script src="content.js?v=20261127g"></script><script src="shared.js?v=20261127g"></script>
+<script src="content.js?v=20261129a"></script><script src="shared.js?v=20261129a"></script><script src="music.js?v=20261129a"></script>
 <script>
 txtApply();gameCursor({hide:()=>document.getElementById('neb').classList.contains('show')}); // the game's cursor (the Guide over it draws its own)
 // The game's state the title reads (its tuners, purse and discoveries)
@@ -247,7 +247,8 @@ const wv=document.getElementById('water'),wc=wv.getContext('2d'),splash=document
 const rip=[],DM=document.createElement('canvas');DM.width=128;DM.height=96;const dmc=DM.getContext('2d'),dmI=dmc.createImageData(128,96);let twOn=false,_twAt=0,pX=-1,pY=-1,dn=null;
 const tun=(k,d)=>T&&T[k]!=null?T[k]:d,hexT=()=>tun('titleDuckSize',56)/0.62; // the title's rings are the Surface Map's (shared.js rippleAt, the Ripple tuners), at the size its duck makes a hex (a lake duck is 0.62 of a hex)
 const tiltDeg=()=>tun('mapTilt',32),tiltK=()=>Math.cos(tiltDeg()*Math.PI/180); // the water seen at the Surface Map's tilt: a ring on it is this much flatter than round
-function ripple(x,y,big){ const t=performance.now(); for(let i=0;i<(big?3:1);i++) rip.push({x,y,t:t+i*130,big:!!big}); }
+let titleAmb=0;addEventListener('pointerdown',()=>{ let on=false;try{on=localStorage.getItem('il_sound_v1')==='1';}catch(e){} if(titleAmb||!on) return; T.soundOn=1;const c=ambInit();if(!c) return;if(c.state==='suspended') c.resume().catch(()=>{}); titleAmb=setInterval(()=>ambTick({on:true,where:nebEl.classList.contains('show')?'level':'map'}),150); },true); // the sea round the title's water (the map's own, ambTick), from your first click, if your sound was last on
+function ripple(x,y,big){ if(titleAmb) sfx('plip',big?1:0.6); const t=performance.now(); for(let i=0;i<(big?3:1);i++) rip.push({x,y,t:t+i*130,big:!!big}); }
 const onMenu=e=>!!(e.target.closest&&e.target.closest('button,.main-menu,#neb,input'));
 addEventListener('pointerdown',e=>{ if(e.button!==0||onMenu(e)) return; dn={x:e.clientX,y:e.clientY,moved:false}; if(duckHit(e.clientX,e.clientY)){ dn.duck=tdk; return; } ripple(e.clientX,e.clientY,false); });
 addEventListener('pointermove',e=>{ duckBrush(e.clientX,e.clientY); pX=e.clientX; pY=e.clientY; if(dn&&(e.buttons&1)){ if(dn.duck){ duckCarry(e.clientX,e.clientY); return; } if(Math.hypot(e.clientX-dn.x,e.clientY-dn.y)>28){ dn.x=e.clientX; dn.y=e.clientY; dn.moved=true; rip.push({x:e.clientX,y:e.clientY,t:performance.now(),sm:1}); } } else dn=null; });

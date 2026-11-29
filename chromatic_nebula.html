@@ -117,7 +117,7 @@ button:hover{background:rgba(255,255,255,0.15);}
   <div id="dock" class="bottom"><div id="inventoryPanel"></div><div id="touch-info"></div></div>
   <canvas id="cur"></canvas>
 </div>
-<script src="content.js?v=20261127g"></script><script src="shared.js?v=20261127g"></script>
+<script src="content.js?v=20261129a"></script><script src="shared.js?v=20261129a"></script>
 <script>
 txtApply(); // the page's own labels (content/strings.csv)
 const _SRC=document.documentElement.outerHTML; // kept so the Encyclopedia can run live scenes as embedded copies of the game
@@ -1077,11 +1077,11 @@ function tryCollapse(p,triggerR){
     p.collapseBirth=performance.now();
     const birthR=Math.max(PIXEL_SIZE*2,p.collapsedRadius*3);
     flashes.push({x:p.x,y:p.y,r:birthR,born:p.collapseBirth,dur:T.whiteFormMs,cr:255,cg:255,cb:255,follow:p,birth:true,glowR:birthR*T.birthGlowMult,glowColor:{r:rgb.r,g:rgb.g,b:rgb.b}});
-    fireEvent('point',p);playFrenchHorn(p.ci,p.mass,'proud'); // white point formation — long and proud
+    fireEvent('point',p);sndAt(p);playFrenchHorn(p.ci,p.mass,'proud'); // white point formation — long and proud
   } else {
     p.blackFx=false;p.whiteFx=false; // dimming turns it into an ordinary dim remnant
     dimFlash(p);p.collapsed=false;p.failedCollapse=true;p.r=FAILED_R;p.g=FAILED_G;p.b=FAILED_B;p.collapsedRadius=massToRadius(p.mass,T.brownMinR,T.brownMaxR,T.dimMassMin,T.dimMassMax);
-    playTubaBlast(p.mass,p.ci,T.volTubaFormation); // brown remnant formation — low tuba
+    sndAt(p);playTubaBlast(p.mass,p.ci,T.volTubaFormation); // brown remnant formation — low tuba
     // Browns can't be activated at all (see activateAt) — if this point
     // happened to be pressed right as it failed to collapse, deactivate it
     // immediately rather than leaving it stuck showing as activated with no
@@ -1793,7 +1793,7 @@ function bounceRemnants(a,b,ra,rb){
   b.rot=Math.max(-T.maxRotSpeed,Math.min(T.maxRotSpeed,(b.rot||0)+spinKick*invB));
   // Collision sound: lighter dynamism for a slower/gentler hit (item 14) — the
   // impact speed itself (not the objects' pre-existing motion score) sets it.
-  if(canPlay()){
+  if(canPlay()){sndAt(a);
     reserveVoice();
     const now=audioCtx.currentTime;
     const impactFrac=Math.max(0,Math.min(1,Math.abs(velAlongNormal)/Math.max(0.0001,T.maxSpeed)));
@@ -1801,7 +1801,7 @@ function bounceRemnants(a,b,ra,rb){
     const freq=noteFreq(a.ci!=null?a.ci:0,0.6+0.5*impactFrac);
     const dur=0.35+durJitter();
     const o=audioCtx.createOscillator();o.type='triangle';o.frequency.value=freq;
-    const g=audioCtx.createGain();g.gain.value=0;o.connect(g);g.connect(masterGain);
+    const g=audioCtx.createGain(),out=sndOut();g.gain.value=0;o.connect(g);g.connect(out);sndNoise(out,now,vol*0.5,'highpass',3000,0.015); // (and the click of the hit)
     g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(vol,now+0.01);g.gain.exponentialRampToValueAtTime(0.0001,now+dur);
     o.start(now);o.stop(now+dur+0.05);releaseVoiceOn(o,g);
   }
@@ -4429,7 +4429,7 @@ function armInventoryItem(kind){dockFn=null; // (an item taken: Home's function,
 // A short, neutral Timpani tap — the same instrument as the Key and the Dark Remnant, but its own
 // tunable event — fired whenever an inventory item is selected/armed, whether by clicking its dock
 // icon or by mid-mouse-button cycling (cycleStandardInvItem / the Create-mode step).
-function playItemSelectSound(){playTimpani(2,180,0.55*T.volItemSelect);}
+function playItemSelectSound(){playClarinet(2,180,0.55*T.volItemSelect,3);} // a light woodwind blip: a choice, not a blow
 function adjustArmedItemEffect(delta){
   if(!armedInvItem)return;
   if(armedInvItem.kind==='dial'){
@@ -4629,7 +4629,7 @@ function knotConsume(cap,now){
     const rgb=compositeRGB(cap.masses);cap.r=rgb.r;cap.g=rgb.g;cap.b=rgb.b;if(cap.whiteFx||cap.blackFx)enforceFx(cap); // consumed something: same as a merge (statuses stay, the colour takes in what it consumed)
     updateCached(cap);cap.fillDirty=true;
     refreshLifespan(cap,now);
-    playFlute(cap.ci,cap.mass);
+    sndAt(cap);playFlute(cap.ci,cap.mass);
   }
   return n;
 }
@@ -5087,7 +5087,7 @@ function keySeqClick(mx,my){
       else{ks.phase='solved';ks.until=now+400;} // the pie shows full for a moment, then the key works
     }
   } else { // one chance: the key is spent, a deactivate timpani sounds; the whole gate flashes 3× / the formed key blinks 3× and breaks
-    playTimpani(0,300,1.1*T.volKeySeq);flashSaveStatus(txt('surf.wrong_the_key_is'));logEv('key sequence failed');
+    playTubaBlast(300,0,1.1*T.volKeySeq,true);flashSaveStatus(txt('surf.wrong_the_key_is'));logEv('key sequence failed');
     ks.phase='failed';ks.flash=0;ks.flashAt=now;ks.failAt=now;ks.breakAt=now+800;ks.until=now+1300;
   }
 }
@@ -6297,6 +6297,7 @@ function triggerRemnantCollisionNova(a,b,now,forceR,kind){
   const synth={x:cx,y:cy,vx:(a.vx*a.mass+b.vx*b.mass)/tmB,vy:(a.vy*a.mass+b.vy*b.mass)/tmB,rot:((a.rot||0)*a.mass+(b.rot||0)*b.mass)/tmB,rotation:0,pvx:0,pvy:0,mass:combinedMass,energy:combinedEnergy,
     masses:combinedMasses,sigR:rgb.r,sigG:rgb.g,sigB:rgb.b,peakEffectR:0};
   // Two white remnants crashing = a cymbal crash; two browns = a tuba blast.
+  sndAt({x:(a.x+b.x)*0.5});
   if(kind==='white')playCymbalCrash(combinedMass,T.volCymbal);
   else if(kind==='brown')playTubaBlast(combinedMass,dominantCI(combinedMasses),T.volTubaMerge);
   const debris=triggerNova(synth,now,forceR);
@@ -6359,7 +6360,7 @@ function makeMaxBrightPoint(x,y,vx,vy,now){
   flashes.push({x:np.x,y:np.y,r:birthR,born:np.collapseBirth,dur:T.whiteFormMs,cr:255,cg:255,cb:255,follow:np,birth:true,glowR:birthR*T.birthGlowMult,glowColor:{r:rgb.r,g:rgb.g,b:rgb.b}});
   updateCached(np);np.fillDirty=true;
   refreshLifespan(np,now);
-  playFrenchHorn(np.ci,np.mass,'proud');
+  sndAt(np);playFrenchHorn(np.ci,np.mass,'proud');
   return np;
 }
 function triggerMaxBrightFusion(a,b,now){
@@ -6369,7 +6370,7 @@ function triggerMaxBrightFusion(a,b,now){
   const sm=[0,0,0,0,0,0];
   for(let k=0;k<6;k++)sm[k]=(a.masses?a.masses[k]:0)+(b.masses?b.masses[k]:0);
   const synth={x:cx,y:cy,vx,vy,rot:0,pvx:0,pvy:0,mass:a.mass+b.mass,energy:a.energy+b.energy,masses:sm,sigR:255,sigG:255,sigB:255,peakEffectR:0};
-  playCymbalCrash(synth.mass,T.volCymbal);
+  sndAt(synth);playCymbalCrash(synth.mass,T.volCymbal);
   const debris=triggerNova(synth,now,T.whiteEffMax); // the nova always fires
   const star=blackHole?null:makeMaxBrightPoint(cx,cy,vx,vy,now);
   return {debris,star};
@@ -6385,7 +6386,7 @@ function triggerActiveRemnantNova(a,b,now,forceR){
   const synth={x:cx,y:cy,vx:(a.vx*a.mass+b.vx*b.mass)/tmA,vy:(a.vy*a.mass+b.vy*b.mass)/tmA,rot:((a.rot||0)*a.mass+(b.rot||0)*b.mass)/tmA,rotation:0,
     pvx:0,pvy:0,mass:combinedMass,energy:combinedEnergy,
     masses:combinedMasses,sigR:rgb.r,sigG:rgb.g,sigB:rgb.b,peakEffectR:0};
-  playCymbalCrash(combinedMass,T.volCymbal); // same crash used for the plain white-white collision
+  sndAt({x:cx});playCymbalCrash(combinedMass,T.volCymbal); // same crash used for the plain white-white collision
   const debris=triggerNova(synth,now,forceR); // novas are always generated in Exotic Remnant creation scenarios
   let leftover=null;
   if(checkBlackRemnantByMass(combinedMass)){
@@ -6776,21 +6777,18 @@ function loadMapFile(input){
 window.loadMapFile=loadMapFile;
 
 // ── Audio (Orchestral) ──────────────────────────────────────────────────────
-let audioCtx=null,audioMuted=true,masterGain=null;
+let audioCtx=null,audioMuted=true,masterGain=null,surfWet=null,SND_PAN=0;
+const surfVerbSet=()=>{if(surfWet)surfWet.gain.value=(T.surfVerb!=null?T.surfVerb:0.18)*(EDM_ON?0.3:1);};
+const sndAt=p=>{if(p&&p.x!=null&&W)SND_PAN=Math.max(-1,Math.min(1,p.x/W*2-1))*(T.sndPan!=null?T.sndPan:0.6);}; // where the next sounds happen: left or right with the thing that made them (each frame starts in the middle)
+function sndOut(){if(!SND_PAN||!audioCtx.createStereoPanner)return masterGain;const p=audioCtx.createStereoPanner();p.pan.value=SND_PAN;p.connect(masterGain);return p;} // a voice's way out: panned to SND_PAN
+function sndNoise(o,t,v,type,f,len,q){if(!_noiseBuf)return;const nz=_noiseSrc(),fl=audioCtx.createBiquadFilter(),g=audioCtx.createGain();fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;nz.connect(fl);fl.connect(g);g.connect(o);g.gain.setValueAtTime(Math.max(0.0001,v),t);g.gain.exponentialRampToValueAtTime(0.0001,t+len);nz.start(t);nz.stop(t+len+0.01);} // a short burst of noise: a beater's tick, a bow's catch, a hit's click
 let activeNotes=0;const MAX_VOICES=36,_rv=[]; // _rv: start time of every live voice; a voice that never reports 'ended' is dropped after 12 s so it can never block the others
 const NOTE_FREQ=[130.81,155.56,196.00,233.08,261.63,311.13]; // per color-index (ci) base pitch class, C-minor-pentatonic
 // Each color is a small range of 3–6 closely related (same-scale) notes rather
 // than one fixed pitch, so several of "the same sound" going off together
 // reads as a loose chord instead of a robotic unison repeat.
-const NOTE_SETS=NOTE_FREQ.map((_,ci)=>{
-  const count=3+(ci%4); // 3..6, varies by color
-  const set=[];
-  for(let k=0;k<count;k++){
-    const idx=(ci+k)%6,octBump=Math.floor((ci+k)/6);
-    set.push(NOTE_FREQ[idx]*Math.pow(2,octBump));
-  }
-  return set;
-});
+const noteLadder=i=>NOTE_FREQ[i%4]*Math.pow(2,Math.floor(i/4)); // the colours' scale climbing without repeats: C Eb G Bb, then the same an octave up (NOTE_FREQ's 5th and 6th, C4 and Eb4, are its next two rungs)
+const NOTE_SETS=NOTE_FREQ.map((_,ci)=>[...Array(3+(ci%4))].map((_,k)=>noteLadder(ci+k))); // 3..6 notes, varies by colour
 function pickBaseFreq(ci){const set=NOTE_SETS[((ci%6)+6)%6];return set[(Math.random()*set.length)|0];}
 function noteFreq(ci,octMul){return pickBaseFreq(ci)*octMul;}
 
@@ -6798,15 +6796,16 @@ function initAudio(){
   if(audioCtx)return;audioCtx=new(window.AudioContext||window.webkitAudioContext)();
   {const P=AudioParam.prototype,f=P.exponentialRampToValueAtTime;P.exponentialRampToValueAtTime=function(v,t){return f.call(this,Math.abs(v)<1e-4?(v<0?-1e-4:1e-4):v,t);};} // a volume tuner at 0 ramps to silence instead of throwing (and leaving a nova half-built)
   const comp=audioCtx.createDynamicsCompressor();
-  comp.threshold.value=-10;comp.knee.value=6;comp.knee.value=4;comp.ratio.value=12;comp.attack.value=0.002;comp.release.value=0.1;
+  comp.threshold.value=-10;comp.knee.value=4;comp.ratio.value=12;comp.attack.value=0.002;comp.release.value=0.1;
   comp.connect(audioCtx.destination);
   masterGain=audioCtx.createGain();masterGain.gain.value=0;masterGain.connect(comp);
+  const rv=audioCtx.createConvolver();rv.buffer=sfxIR(audioCtx,2.2,3);surfWet=audioCtx.createGain();masterGain.connect(rv);rv.connect(surfWet);surfWet.connect(comp);surfVerbSet(); // a room for the orchestra (the EDM bus has its own, so less of this under it)
   _noiseBuf=buildNoiseBuffer();
 }
 function setSound(on,vol,quiet){
-  audioMuted=!on;if(vol!=null)T.masterVol=Math.max(0,Math.min(1,+vol));T.soundOn=on?1:0;
+  audioMuted=!on;if(vol!=null)T.masterVol=Math.max(0,Math.min(1,+vol));T.soundOn=on?1:0;try{localStorage.setItem('il_sound_v1',on?'1':'0');}catch(e){}
   try{updateInventoryUI();}catch(e){}const mb=document.getElementById('mb');if(mb)mb.textContent=txt('surf.sound',(audioMuted?txt('surf.off_2'):txt('surf.on_2')));syncGameMenu();
-  if(!audioMuted){initAudio();if(audioCtx.state==='suspended')audioCtx.resume();masterGain.gain.setTargetAtTime(T.masterVol,audioCtx.currentTime,0.2);}else if(audioCtx){masterGain.gain.setTargetAtTime(0,audioCtx.currentTime,0.2);}
+  if(!audioMuted){initAudio();surfVerbSet();if(audioCtx.state==='suspended')audioCtx.resume();masterGain.gain.setTargetAtTime(T.masterVol,audioCtx.currentTime,0.2);}else if(audioCtx){masterGain.gain.setTargetAtTime(0,audioCtx.currentTime,0.2);}
   if(!quiet)debounceSave();
 }
 function toggleMute(){setSound(audioMuted);}
@@ -6917,6 +6916,7 @@ function playViolin(ci,mass,up,ownerId){
   if(EDM_ON){const d=up?1.4:1.1;for(const fr of freqs)edmNote('strings',fr,vol,0,d);return;} // (EDM sounds: the same note on a house instrument)
   const dur=up?(1.4+durJitter()):(1.1+durJitter()*0.5);
   const attack=up?0.5:0.06; // long building swell vs. a soft quick onset that then releases
+  if(up)sndNoise(sndOut(),now,vol*0.6,'bandpass',freqs[0]*3,0.14,1.4); // the bow catching the string: heard the moment you press, under the swell
   freqs.forEach((freq,idx)=>{
     if(!canPlay())return;
     reserveVoice();
@@ -6924,7 +6924,7 @@ function playViolin(ci,mass,up,ownerId){
     const o2=audioCtx.createOscillator();o2.type='triangle';o2.frequency.value=freq*1.004;
     const filt=audioCtx.createBiquadFilter();filt.type='lowpass';filt.frequency.value=freq*2.6;filt.Q.value=0.6;
     const g=audioCtx.createGain();g.gain.value=0;
-    o1.connect(filt);o2.connect(filt);filt.connect(g);g.connect(masterGain);
+    o1.connect(filt);o2.connect(filt);filt.connect(g);g.connect(sndOut());
     if(up){
       shapeEnvelope(g,vol,now,attack,now+dur*0.6,now+dur);
       attachVibratoAndDrift([o1,o2],freq,now+attack,dur-attack,5,0.006,9);
@@ -7026,7 +7026,7 @@ function playFlute(ci,mass){
   filt.frequency.setValueAtTime(freq*3.4,now+dur*0.5);
   filt.frequency.exponentialRampToValueAtTime(freq*1.8,now+dur);
   const g=audioCtx.createGain();g.gain.value=0;
-  o.connect(filt);o2.connect(o2g);o2g.connect(filt);filt.connect(g);g.connect(masterGain);
+  o.connect(filt);o2.connect(o2g);o2g.connect(filt);filt.connect(g);g.connect(sndOut());
   shapeEnvelope(g,vol,now,attack,now+dur*0.5,now+dur);
   attachVibratoAndDrift([o,o2],freq,now+attack,dur-attack,5.2,0.0045,8);
   attachDynamism(g,vol,now+attack,dur-attack);
@@ -7037,11 +7037,7 @@ function playFlute(ci,mass){
 
 // ── Bar chime: a struck cluster of metal bars, not a metronomic scale run ──
 // Used for nova particle-creation bursts and the black remnant's opening stab.
-const CHIME_SCALE=(()=>{ // extend the base 6-note pentatonic across 3 octaves, ascending
-  const out=[];
-  for(let oct=0;oct<3;oct++)for(let i=0;i<6;i++)out.push(NOTE_FREQ[i]*Math.pow(2,oct));
-  return out.sort((a,b)=>a-b);
-})();
+const CHIME_SCALE=[...Array(14)].map((_,i)=>noteLadder(i)); // the same scale across 3 octaves, ascending: C3 to Eb6, each bar once
 // One bar's strike, plus the dim metallic "clack" of it catching a
 // neighbouring bar in passing — the collision texture is part of the sound,
 // not a separate effect. Not voice-tracked: chimes fire in dense bursts and
@@ -7052,7 +7048,7 @@ function playChimeCollisionHit(freq,vol,delay,pitchRank){
   const dur=(0.5+(pitchRank||0)*0.55)*(0.92+Math.random()*0.16)+durJitter(); // higher bars ring a little longer as things settle
   if(EDM_ON){edmNote('piano',freq,vol,delay,dur);return;} // (EDM sounds: the same note on a house instrument)
   const cg=T.glissClang,partials=[[1,1.0],[2+1.93*cg,0.26],[3+6.2*cg,0.08]]; // bar overtones: harmonic (cg 0) .. struck-metal inharmonic (cg 1)
-  const g=audioCtx.createGain();g.gain.value=0;g.connect(masterGain);
+  const g=audioCtx.createGain();g.gain.value=0;g.connect(sndOut());
   g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(vol,now+0.005);
   g.gain.exponentialRampToValueAtTime(0.0001,now+dur);
   for(let i=0;i<partials.length;i++){
@@ -7061,12 +7057,7 @@ function playChimeCollisionHit(freq,vol,delay,pitchRank){
     o.connect(pg);pg.connect(g);
     o.start(now);o.stop(now+dur+0.05);
   }
-  const nz=_noiseSrc();
-  const nzF=audioCtx.createBiquadFilter();nzF.type='highpass';nzF.frequency.value=6500;
-  const nzG=audioCtx.createGain();nzG.gain.value=0;
-  nz.connect(nzF);nzF.connect(nzG);nzG.connect(masterGain);
-  nzG.gain.setValueAtTime(vol*0.22*T.glissClang,now);nzG.gain.exponentialRampToValueAtTime(0.0001,now+0.02);
-  nz.start(now);nz.stop(now+0.025);
+  sndNoise(sndOut(),now,vol*0.22*T.glissClang,'highpass',6500,0.02); // the clack of a neighbouring bar
 }
 // A dense, overlapping cluster — many bars caught nearly at once, biased
 // toward the higher/shorter bars as it settles ("escalates in pitch"),
@@ -7122,7 +7113,7 @@ function playSynthGliss(up,volMul){ // a real synth glissando: overlapping stepp
     const o=audioCtx.createOscillator();o.type=T.glissWave.slice(0,5)==='scale'?'sine':T.glissWave;o.frequency.value=f*2;
     const fl=audioCtx.createBiquadFilter();fl.type='lowpass';fl.frequency.value=f*5;
     const g=audioCtx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vm*0.05,t+Math.min(0.02,gap));g.gain.exponentialRampToValueAtTime(0.0001,t+gap+ling);
-    o.connect(fl);fl.connect(g);g.connect(masterGain);o.start(t);o.stop(t+gap+ling+0.05);
+    o.connect(fl);fl.connect(g);g.connect(sndOut());o.start(t);o.stop(t+gap+ling+0.05);
   }
 }
 function playGateRestoreChimes(){
@@ -7148,7 +7139,7 @@ function playTriangleNote(ci,step,seal,delay,volOverride){
   if(EDM_ON){edmNote('rhodes',freq/4,(volOverride!==undefined?volOverride*(seal?1.25:1):(seal?0.05:0.04))*1.5,delay,seal?1.5:1,true);return;} // (EDM sounds: the same note on a house instrument)
   const vol=volOverride!==undefined?volOverride*(seal?1.25:1):(seal?0.05:0.04);
   const dur=(seal?1.5:1.0)+durJitter();
-  const g=audioCtx.createGain();g.gain.value=0;g.connect(masterGain);
+  const g=audioCtx.createGain();g.gain.value=0;g.connect(sndOut());
   g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(vol,now+0.002);
   g.gain.exponentialRampToValueAtTime(0.0001,now+dur);
   const partials=[[1,1.0],[2.76,0.5],[5.4,0.28],[8.93,0.14]]; // free-bar inharmonic partials
@@ -7159,13 +7150,7 @@ function playTriangleNote(ci,step,seal,delay,volOverride){
     o.connect(pg);pg.connect(g);o.start(now);o.stop(now+dur+0.05);
     if(!first)first=o;
   }
-  if(_noiseBuf){ // the beater's tick
-    const nz=_noiseSrc();
-    const nf=audioCtx.createBiquadFilter();nf.type='highpass';nf.frequency.value=7000;
-    const ng=audioCtx.createGain();nz.connect(nf);nf.connect(ng);ng.connect(masterGain);
-    ng.gain.setValueAtTime(vol*0.5,now);ng.gain.exponentialRampToValueAtTime(0.0001,now+0.02);
-    nz.start(now);nz.stop(now+0.03);
-  }
+  sndNoise(sndOut(),now,vol*0.5,'highpass',7000,0.02); // the beater's tick
   releaseVoiceOn(first,g);
 }
 // Achievement fanfare: a short ASCENDING run up the same free-bar Triangle timbre used for Pattern chimes,
@@ -7188,13 +7173,13 @@ let lastGlassTap=0;
 // the cymbal as a ride, the glass as a shaker; through a room's reverb and a gentle glue. A Dark Remnant or a Rift arriving: the next note lands as the drop (the kick
 // and a sub boom), the filter opening over it. Notes that come too thick and fast (a Dark Remnant eating a crowd) are thinned: the ones sounding carry it (edmNote) ──
 let EDM_ON=(()=>{try{return localStorage.getItem('il_edm_v1')==='1';}catch(e){return false;}})();
-function toggleEdm(){EDM_ON=!EDM_ON;try{localStorage.setItem('il_edm_v1',EDM_ON?'1':'0');}catch(e){}syncEdmBtn();}
+function toggleEdm(){EDM_ON=!EDM_ON;surfVerbSet();try{localStorage.setItem('il_edm_v1',EDM_ON?'1':'0');}catch(e){}syncEdmBtn();}
 function syncEdmBtn(){const b=document.getElementById('edb');if(b)b.textContent=txt('surf.edm',txt(EDM_ON?'surf.on_2':'surf.off_2'));}setTimeout(syncEdmBtn,0);
 const EDM_BEAT=60/124,EDM_GAP={kick:EDM_BEAT/4,drop:EDM_BEAT,ride:0.12,shaker:0.04,piano:0.022,rhodes:0.03,strings:0.02,organ:0.03,bass:0.06,brass:0.05}; // (124 bpm; the closest two of a kind may come)
 const EDM_LVL={strings:3,brass:2.5,organ:2.4,piano:1.6,rhodes:1.8,ride:8,kick:3,bass:1.1,shaker:3,drop:1.6}; // (each instrument as loud as the orchestra's it stands in for)
 let _edmBus=null;function edmBus(){const ac=audioCtx;if(!_edmBus||_edmBus.ctx!==ac){const inp=ac.createGain(),duck=ac.createGain(),lp=ac.createBiquadFilter(),comp=ac.createDynamicsCompressor(),rv=ac.createConvolver(),wet=ac.createGain(); // its own bus: the kick's pump, a filter (the drop opens it), a room, a gentle compressor
     lp.type='lowpass';lp.frequency.value=18000;lp.Q.value=0.7;comp.threshold.value=-10;comp.knee.value=6;comp.ratio.value=3;comp.attack.value=0.006;comp.release.value=0.25;
-    const N=Math.floor(ac.sampleRate*1.6),ir=ac.createBuffer(2,N,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<N;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/N,3.2);}rv.buffer=ir;wet.gain.value=T.edmVerb!=null?T.edmVerb:0.2;
+    rv.buffer=sfxIR(ac,1.6,3.2);wet.gain.value=T.edmVerb!=null?T.edmVerb:0.2;
     inp.connect(duck);duck.connect(lp);inp.connect(rv);rv.connect(wet);wet.connect(lp);lp.connect(comp);comp.connect(masterGain);_edmBus={ctx:ac,node:inp,duck,lp,last:{},n:0,impact:0,pump:-9};}return _edmBus;}
 function edmImpact(){if(EDM_ON&&audioCtx)edmBus().impact=audioCtx.currentTime+0.45;} // a Dark Remnant or a Rift arriving: its next note is the drop
 function edmNote(k,f,A,dl,dur,r){const rel=()=>{if(r){_rv.shift();activeNotes=_rv.length;}}; // one note (the orchestra's own note, its loudness A and length): k the instrument; r: it holds one of the voices (released as it ends)
@@ -7240,7 +7225,7 @@ function playClarinet(ci,mass,volMul,oct){
   filt.frequency.setValueAtTime(freq*3,now);filt.frequency.linearRampToValueAtTime(freq*7,now+attack*2);
   filt.frequency.exponentialRampToValueAtTime(freq*3.5,now+dur);
   const g=audioCtx.createGain();g.gain.value=0;
-  filt.connect(g);g.connect(masterGain);
+  filt.connect(g);g.connect(sndOut());
   const oscs=[];
   for(const [h,amp] of [[1,1.0],[3,0.45],[5,0.22],[7,0.1],[9,0.05]]){
     const o=audioCtx.createOscillator();o.type='sine';o.frequency.value=freq*h;
@@ -7250,7 +7235,7 @@ function playClarinet(ci,mass,volMul,oct){
   if(_noiseBuf){ // a breath of air at the front of the note
     const nz=_noiseSrc();
     const nf=audioCtx.createBiquadFilter();nf.type='bandpass';nf.frequency.value=freq*4;nf.Q.value=0.8;
-    const ng=audioCtx.createGain();nz.connect(nf);nf.connect(ng);ng.connect(masterGain);
+    const ng=audioCtx.createGain();nz.connect(nf);nf.connect(ng);ng.connect(sndOut());
     ng.gain.setValueAtTime(0,now);ng.gain.linearRampToValueAtTime(vol*0.18,now+attack);ng.gain.exponentialRampToValueAtTime(0.0001,now+attack+0.12);
     nz.start(now);nz.stop(now+attack+0.15);
   }
@@ -7268,7 +7253,7 @@ function playChimeNote(ci,mass,octMul,delay,volMul){
   if(EDM_ON){edmNote('piano',freq,vol,delay,1.1);return;} // (EDM sounds: the same note on a house instrument)
   const dur=1.1+durJitter();
   const partials=[[1,1.0],[2.0,0.5],[3.4,0.25]];
-  const g=audioCtx.createGain();g.gain.value=0;g.connect(masterGain);
+  const g=audioCtx.createGain();g.gain.value=0;g.connect(sndOut());
   g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(vol,now+0.008);
   g.gain.exponentialRampToValueAtTime(0.0001,now+dur);
   for(let i=0;i<partials.length;i++){
@@ -7291,7 +7276,7 @@ function playCymbalCrash(mass,volMul){
   const vol=massVol(mass,0.07,0.25)*(volMul==null?1:volMul);
   if(EDM_ON){edmNote('ride',0,vol,0,3,true);return;} // (EDM sounds: the same note on a house instrument)
   const dur=3.0+durJitter();
-  const hp=audioCtx.createBiquadFilter();hp.type='highpass';hp.frequency.value=1300;hp.connect(masterGain);
+  const hp=audioCtx.createBiquadFilter();hp.type='highpass';hp.frequency.value=1300;hp.connect(sndOut());
   // slow tremolo/warble across the whole resonance — the two rings beating together
   const warbleDepthGain=audioCtx.createGain();warbleDepthGain.gain.value=0;
   const warble=audioCtx.createOscillator();warble.type='sine';warble.frequency.value=2.6+Math.random()*1.4;
@@ -7311,7 +7296,7 @@ function playCymbalCrash(mass,volMul){
     g.gain.exponentialRampToValueAtTime(lvol*0.35,t0+0.32);
     g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
     for(let i=0;i<layer.ratios.length;i++){
-      const o=audioCtx.createOscillator();o.type='square';o.frequency.value=layer.base*layer.ratios[i];
+      const o=audioCtx.createOscillator();o.type='triangle';o.frequency.value=layer.base*layer.ratios[i];
       o.connect(g);o.start(t0);o.stop(t0+dur+0.05);
       if(li===0&&i===0)releaseVoiceOn(o,g);
     }
@@ -7325,33 +7310,32 @@ function playCymbalCrash(mass,volMul){
   const nz=_noiseSrc();
   const nzF=audioCtx.createBiquadFilter();nzF.type='bandpass';nzF.frequency.value=4000;nzF.Q.value=0.5;
   const nzG=audioCtx.createGain();nzG.gain.value=0;
-  nz.connect(nzF);nzF.connect(nzG);nzG.connect(masterGain);
+  nz.connect(nzF);nzF.connect(nzG);nzG.connect(sndOut());
   nzG.gain.setValueAtTime(vol*0.8,now);nzG.gain.exponentialRampToValueAtTime(0.0001,now+0.9);
   nz.start(now);nz.stop(now+0.95);
   // low "clack" of the two discs meeting
   const clack=audioCtx.createOscillator();clack.type='sine';clack.frequency.setValueAtTime(220,now);clack.frequency.exponentialRampToValueAtTime(80,now+0.07);
-  const cg=audioCtx.createGain();cg.gain.value=0;clack.connect(cg);cg.connect(masterGain);
+  const cg=audioCtx.createGain();cg.gain.value=0;clack.connect(cg);cg.connect(sndOut());
   cg.gain.setValueAtTime(vol*0.6,now);cg.gain.exponentialRampToValueAtTime(0.0001,now+0.1);
   clack.start(now);clack.stop(now+0.12);
 }
-function playTubaBlast(mass,ci,volMul){
+function playTubaBlast(mass,ci,volMul,fall){ // fall: a failure, a falling semitone (wah-wah) on the lowest C
   if(!canPlay())return;
   const now=audioCtx.currentTime;
   reserveVoice();
-  const freq=noteFreq(ci==null?0:ci,0.5);
+  const freq=fall?NOTE_FREQ[0]*0.5:noteFreq(ci==null?0:ci,0.5);
   const vol=massVol(mass,0.07,0.24)*(volMul===undefined?1:volMul);
   if(EDM_ON){edmNote('bass',freq,vol,0,0.75,true);return;} // (EDM sounds: the same note on a house instrument)
-  const dur=0.75+durJitter();
+  const dur=(fall?0.95:0.75)+durJitter();
   const attack=0.04;
-  const o=audioCtx.createOscillator();o.type='sawtooth';
-  o.frequency.setValueAtTime(freq*1.15,now);
-  o.frequency.exponentialRampToValueAtTime(freq,now+0.09);
-  const filt=audioCtx.createBiquadFilter();filt.type='lowpass';filt.frequency.value=freq*3.2;filt.Q.value=2.5;
-  const g=audioCtx.createGain();g.gain.value=0;
-  o.connect(filt);filt.connect(g);g.connect(masterGain);
+  const filt=audioCtx.createBiquadFilter();filt.type='lowpass';filt.frequency.value=freq*3.2;filt.Q.value=1.2;
+  const g=audioCtx.createGain();g.gain.value=0;filt.connect(g);g.connect(sndOut());
+  const os=[[1,'sawtooth',1],[2,'triangle',0.3]].map(([m,ty,a])=>{const o=audioCtx.createOscillator(),og=audioCtx.createGain();o.type=ty;og.gain.value=a;o.connect(og);og.connect(filt); // the note, and its octave (heard on small speakers)
+    if(fall){o.frequency.setValueAtTime(freq*m*1.0595,now);o.frequency.setValueAtTime(freq*m*1.0595,now+dur*0.4);o.frequency.exponentialRampToValueAtTime(freq*m,now+dur*0.55);}
+    else{o.frequency.setValueAtTime(freq*m*1.15,now);o.frequency.exponentialRampToValueAtTime(freq*m,now+0.09);}
+    o.start(now);o.stop(now+dur+0.12);return o;});
   shapeEnvelope(g,vol,now,attack,now+dur*0.42,now+dur);
-  o.start(now);o.stop(now+dur+0.12);
-  releaseVoiceOn(o,g);
+  releaseVoiceOn(os[0],g);
 }
 // ── Remnant place / pickup sounds ────────────────────────────────────────────
 // One small instrument voice per remnant kind, distinct for placing it (drop)
@@ -7374,13 +7358,12 @@ function playDimRemnantSound(p,isPlace,dyn){
   o.frequency.setValueAtTime(freq*(isPlace?1.2:0.85),now);
   o.frequency.exponentialRampToValueAtTime(freq,now+(isPlace?0.1:0.16));
   const filt=audioCtx.createBiquadFilter();filt.type='lowpass';filt.frequency.value=freq*3;filt.Q.value=2;
-  const g=audioCtx.createGain();g.gain.value=0;o.connect(filt);filt.connect(g);g.connect(masterGain);
+  const g=audioCtx.createGain();g.gain.value=0;o.connect(filt);filt.connect(g);g.connect(sndOut());
   shapeEnvelope(g,vol,now,0.045,now+dur*0.45,now+dur);
   attachDynamism(g,vol*dynDepth,now,dur);
   o.start(now);o.stop(now+dur+0.1);releaseVoiceOn(o,g);
 }
 function playBrightRemnantSound(p,isPlace,dyn){
-  if(!isPlace){playClarinet(p.ci!=null?p.ci:0,p.mass||1,(T.volBrightPickup/0.06)*Math.max(0.15,dyn==null?1:dyn),2);return;}
   if(!canPlay())return;
   const ci=p.ci!=null?p.ci:0,mass=p.mass||1;
   const vol=(isPlace?T.volBrightPlace:T.volBrightPickup)*Math.max(0.15,dyn==null?1:dyn);
@@ -7396,11 +7379,11 @@ function playNeutronRemnantSound(p,isPlace,dyn){
   const vol=(isPlace?T.volNeutronPlace:T.volNeutronPickup)*Math.max(0.15,dyn==null?1:dyn);
   if(EDM_ON){edmNote('rhodes',freq/2,vol,0,1,true);return;} // (EDM sounds: the same note on a house instrument)
   const dur=1.0+durJitter();
-  const g=audioCtx.createGain();g.gain.value=0;g.connect(masterGain);
-  // Neutron's own articulation: place swells soft→loud, pickup falls loud→soft.
+  const g=audioCtx.createGain();g.gain.value=0;g.connect(sndOut());
+  // Neutron's own articulation: place swells soft→loud, pickup falls loud→soft; near-harmonic, glassy partials (the Triangle has the free bar's).
   if(isPlace){g.gain.setValueAtTime(0.0001,now);g.gain.exponentialRampToValueAtTime(vol,now+dur*0.85);g.gain.exponentialRampToValueAtTime(0.0001,now+dur);}
   else{g.gain.setValueAtTime(vol,now);g.gain.exponentialRampToValueAtTime(0.0001,now+dur);}
-  const partials=[[1,1.0],[2.76,0.5],[5.4,0.28],[8.93,0.14]];
+  const partials=[[1,1.0],[2,0.45],[3,0.22],[4.2,0.1]];
   let first=null;
   for(const [ratio,amp] of partials){
     const o=audioCtx.createOscillator();o.type='sine';o.frequency.value=freq*ratio;
@@ -7423,7 +7406,7 @@ function playMagneticRemnantSound(p,isPlace,dyn){
   if(EDM_ON){edmNote('strings',freq,vol,0,0.9,true);return;} // (EDM sounds: the same note on a house instrument)
     const dur=0.9+durJitter();
     const o=audioCtx.createOscillator();o.type=T.sndMagWave;o.frequency.value=freq;
-    const g=audioCtx.createGain();g.gain.value=0;o.connect(g);g.connect(masterGain);
+    const g=audioCtx.createGain();g.gain.value=0;o.connect(g);g.connect(sndOut());
     shapeEnvelope(g,vol,now,0.03,now+dur*0.5,now+dur);
     attachDynamism(g,vol*(isPlace?T.dynMagPlace:T.dynMagPickup),now,dur);
     o.start(now);o.stop(now+dur+0.1);releaseVoiceOn(o,g);
@@ -7434,17 +7417,16 @@ function playPulsingRemnantSound(p,isPlace,dyn){
   const ci=p.ci!=null?p.ci:0;
   const octMul=isPlace?3:1; // high note for place, low for pickup
   const baseVol=(isPlace?T.volPulsePlace:T.volPulsePickup)*Math.max(0.15,dyn==null?1:dyn);
-  const taps=4,gapMs=110,decay=0.55; // simple multi-tap echo, decaying each repeat
+  const taps=4,gapMs=110,decay=0.55,freq=noteFreq(ci,octMul); // simple multi-tap echo of one note, decaying each repeat
   for(let i=0;i<taps;i++){
     if(!canPlay())continue;
     reserveVoice();
     const now=audioCtx.currentTime+i*(gapMs/1000);
-    const freq=noteFreq(ci,octMul);
     const vol=baseVol*Math.pow(decay,i);
   if(EDM_ON){edmNote('rhodes',freq,vol,i*(gapMs/1000),0.5,true);continue;} // (EDM sounds: the same note on a house instrument)
     const dur=0.5+durJitter();
     const o=audioCtx.createOscillator();o.type='sine';o.frequency.value=freq;
-    const g=audioCtx.createGain();g.gain.value=0;o.connect(g);g.connect(masterGain);
+    const g=audioCtx.createGain();g.gain.value=0;o.connect(g);g.connect(sndOut());
     g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(vol,now+0.02);g.gain.exponentialRampToValueAtTime(0.0001,now+dur);
     o.start(now);o.stop(now+dur+0.08);releaseVoiceOn(o,g);
   }
@@ -7457,7 +7439,7 @@ function _noiseSrc(){ // noise bursts are dropped while a pickup sound is being 
   const n=audioCtx.createBufferSource();n.buffer=_noiseBuf;return n;
 }
 function playRemnantActionSound(p,isPlace,dyn){
-  if(!p||!p.remKind)return;
+  if(!p||!p.remKind)return;sndAt(p);
   _quietNoise=!isPlace;try{_playRemnantActionSoundInner(p,isPlace,dyn);}finally{_quietNoise=false;}
 }
 function _playRemnantActionSoundInner(p,isPlace,dyn){
@@ -7474,7 +7456,7 @@ function playRemnantPickupSound(p){playRemnantActionSound(p,false,1);}
 let _colBus=null;
 function playCollectNote(c,got){
   if(!audioCtx||audioMuted)return;
-  const ac=audioCtx;if(!_colBus||_colBus.ctx!==ac){const g=ac.createGain();g.gain.value=1;g.connect(masterGain);_colBus={ctx:ac,node:g};}
+  const ac=audioCtx;sndAt(c.p);if(!_colBus||_colBus.ctx!==ac){const g=ac.createGain();g.gain.value=1;g.connect(masterGain);_colBus={ctx:ac,node:g};}
   const tier=Math.min(1,Math.log2(Math.max(1,got)+1)/7),ci=(c.p&&c.p.ci!=null)?c.p.ci:0;
   let f=pickBaseFreq(ci);while(f<330)f*=2;while(f>660)f/=2;f*=Math.pow(2,Math.min(2,tier*2)); // 1 energy ≈ mid register, big hauls ring two octaves up
   const t0=ac.currentTime,dur=0.45+tier*1.9,vol=0.16+tier*0.30;
@@ -7482,7 +7464,7 @@ function playCollectNote(c,got){
   const partials=[[1,1],[2.0,0.35],[2.76,0.22*(0.4+tier)]];if(tier>0.35)partials.push([1.5,0.4*tier],[3.0,0.18*tier]); // a fifth and a high octave join as the haul grows
   for(const [m,a] of partials){const o=ac.createOscillator();o.type='sine';o.frequency.value=f*m;
     const g=ac.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol*a,t0+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur/(0.7+m*0.3));
-    o.connect(g);g.connect(_colBus.node);o.start(t0);o.stop(t0+dur+0.05);}
+    o.connect(g);g.connect(SND_PAN&&ac.createStereoPanner?sndOut():_colBus.node);o.start(t0);o.stop(t0+dur+0.05);}
 }
 
 // delay>0 schedules ahead for ensemble moments (the finale's stab) and always
@@ -7553,10 +7535,10 @@ function playFrenchHorn(ci,mass,mood){
   voices.forEach((mul,vi)=>{
     const o1=audioCtx.createOscillator();o1.type='sawtooth';o1.frequency.value=freq*mul;
     const o2=audioCtx.createOscillator();o2.type='triangle';o2.frequency.value=freq*mul*1.005;
-    const filt=audioCtx.createBiquadFilter();filt.type='bandpass';
-    filt.frequency.value=freq*mul*(proud?2.2:loud?2.1:1.7);filt.Q.value=proud||loud?1.1:1.4;
+    const filt=audioCtx.createBiquadFilter();filt.type='lowpass';
+    filt.frequency.value=freq*mul*(proud?4:loud?3.6:2.8);filt.Q.value=0.7;
     const g=audioCtx.createGain();g.gain.value=0;
-    o1.connect(filt);o2.connect(filt);filt.connect(g);g.connect(masterGain);
+    o1.connect(filt);o2.connect(filt);filt.connect(g);g.connect(sndOut());
     const vv=vi===0?vol:vol*0.55;
     const holdFrac=proud?0.5:somber?0.45:loud?0.42:0.38;
     shapeEnvelope(g,vv,now,attack,now+dur*holdFrac,now+dur);
@@ -7608,7 +7590,7 @@ function playFinaleVoice(freq,type,vol,onset,dur){
 function playOrchestraFinale(mass,energy){
   if(!audioCtx||audioMuted)return;
   const root=4; // fixed root pitch-class for the finale, regardless of what was absorbed
-  const rootFreq=pickBaseFreq(root); // chosen once so every voice below is truly the same harmonized chord
+  const rootFreq=NOTE_SETS[root][0]; // C4, every time, so the finale is always the same harmonized chord
   const longDur=Math.min(5.8,3.3+Math.log10(Math.max(1,mass))*0.4)+durJitter();
   const vol=massVol(mass,0.06,0.22)*T.volFinale;
   // ── the stab: cymbal + a cluster of differently-pitched timpani + a chime
@@ -7626,6 +7608,7 @@ function playOrchestraFinale(mass,energy){
   playFinaleVoice(rootFreq*0.5, 'tuba',vol*0.9, 0.03+Math.random()*0.05,longDur);
   playFinaleVoice(rootFreq*1,   'horn',vol*0.85,0.06+Math.random()*0.07,longDur*0.97);
   playFinaleVoice(rootFreq*1.5, 'horn',vol*0.6, 0.14+Math.random()*0.09,longDur*0.9);
+  playFinaleVoice(rootFreq*2*1.1892,'violin',vol*0.42,0.12+Math.random()*0.07,longDur*0.92); // the minor third (Eb): a minor chord, not an open fifth
   playFinaleVoice(rootFreq*2,   'violin',vol*0.55,0.09+Math.random()*0.06,longDur*0.95);
   playFinaleVoice(rootFreq*3,   'violin',vol*0.4, 0.17+Math.random()*0.08,longDur*0.85);
   playFinaleVoice(rootFreq*4,   'flute',vol*0.35,0.22+Math.random()*0.1, longDur*0.8);
@@ -8793,7 +8776,7 @@ function enforceMaxActivePoints(){
     if(oldestId===undefined)break;
     pressedIDs.delete(oldestId);
     if(lastActivatedId===oldestId)lastActivatedId=-1;
-    for(let i=0;i<active.length;i++){const p=active[i];if(p.id===oldestId){p.touchStart=-1;playViolin(p.ci,p.mass,false);break;}}
+    for(let i=0;i<active.length;i++){const p=active[i];if(p.id===oldestId){p.touchStart=-1;sndAt(p);playViolin(p.ci,p.mass,false);break;}}
   }
 }
 // Shared hit-test + activation, used by both a plain click (toggle on
@@ -8995,7 +8978,7 @@ function activateAt(mx,my,now,allowToggleOff,exact){
     pressedIDs.add(bestP.id);ruleLearn(dragMode?'wipe':'dab');if(!bestP.isRemnant)ruleLearn(pointFxName(bestP),bestP);
     lastActivatedId=bestP.id;
     totalActivations++;
-    playViolin(bestP.ci,bestP.mass,true,bestP.id); // activate: violin note
+    sndAt(bestP);playViolin(bestP.ci,bestP.mass,true,bestP.id); // activate: violin note
     enforceMaxActivePoints();
   }
 }
@@ -9017,7 +9000,7 @@ function boostPoint(p,now){
   updateCached(p);p.fillDirty=true;
   refreshLifespan(p,now);
   if(!p.collapsed&&isCollapseEligible(p))tryCollapse(p,1);
-  playViolin(p.ci,p.mass,true); // audible feedback, same note as activating
+  sndAt(p);playViolin(p.ci,p.mass,true); // audible feedback, same note as activating
 }
 // ── Creation: places new, inactive material at (mx,my) ──────────────────────
 // Grid particle: lands directly in dormant[] at the clicked cell, exactly like
@@ -9738,7 +9721,7 @@ function step(now,timeScale){
   const rawDt=Math.min(lastNow>0?now-lastNow:16.67,50);lastNow=now;frameCount++;
   const dt=rawDt*timeScale;_effDt=dt; // scaling dt (forces, lifespans) to 0 as the pause ramp completes
   pulsingClock+=dt;
-  audioCallsThisFrame=0;
+  audioCallsThisFrame=0;SND_PAN=0;
   if(timeScale>0)riftCheck(now);
   prefabTick(now,dt);
   if(blackHole&&!blackHole.complete&&timeScale>0)processBlackRemnant(now,dt);
@@ -10185,9 +10168,9 @@ _pm('point-update');
       // white point, and everything else, stays the flute.
       const captiveWhite=captive.collapsed&&!captive.failedCollapse;
       if(captor.collapsed&&!captor.failedCollapse&&captiveWhite){
-        playFrenchHorn(captor.ci,captor.mass,'consumeLoud');
+        sndAt(captor);playFrenchHorn(captor.ci,captor.mass,'consumeLoud');
       }
-      else playFlute(captor.ci,captor.mass);
+      else{sndAt(captor);playFlute(captor.ci,captor.mass);}
       // Mark captive: animated pull-in, physics nullified
       captive.captured=true;
       captive.capturedBy=captor;
@@ -10259,7 +10242,7 @@ _pm('collisions');
           // (see triggerBlackRemnant), so the two transitions play together.
           const fxDie=p.whiteFx?'white':p.blackFx?'brown':null; // CRYSTALIZE / ECLIPSE points dim their own way (below)
           if(p.collapsed&&!p.failedCollapse&&!p.novaFired){
-            playFrenchHorn(p.ci,p.mass,'somber'); // white point demise into nova
+            sndAt(p);playFrenchHorn(p.ci,p.mass,'somber'); // white point demise into nova
             const debris=triggerNova(p,now);
             for(let di=0;di<debris.length;di++)newRemnants.push(debris[di]); // (the particles the blast woke are carried on as usual)
             p.novaFired=true;
@@ -12809,7 +12792,7 @@ function stepDilation(now){ // each nova's own slow (5–50% by its size) is hel
   for(let i=dilations.length-1;i>=0;i--){const d=dilations[i];d.age+=adv;const x=d.age<=g?1:Math.max(0,1-(d.age-g)/fd);if(x<=0){dilations.splice(i,1);continue;}sum+=d.a*x;}sum+=evs;
   dilSlow=Math.min(1-T.dilFloor,sum);return 1-dilSlow;
 }
-function bhConsumeSound(p){if(frameCount===_bhSF){if(++_bhSN>8)return;}else{_bhSF=frameCount;_bhSN=1;}playTimpani(p.ci,p.mass,2.4*T.volConsume,0.001);} // scheduled, so the voice cap never swallows a consumption note
+function bhConsumeSound(p){if(frameCount===_bhSF){if(++_bhSN>8)return;}else{_bhSF=frameCount;_bhSN=1;}sndAt(p);playTimpani(p.ci,p.mass,2.4*T.volConsume);} // (within the voice limit: no more than 8 a frame, and never past MAX_VOICES)
 function playItemGestureSound(kind,g,now){if(!(g.dbl||g.moved)||now-(g._snd||0)<260)return;g._snd=now;const rk={magnetic:'magnetic',pulsing:'pulsing',neutron:'neutron'}[kind];if(!rk)return;playRemnantActionSound({remKind:rk,ci:g.ci,mass:20,magPrimaryCI:g.ci,magOppositeCI:(g.ci+3)%6},true,1);}
 function playScaleStep(){const n=performance.now();if(n-_scAt>700)_scStep=0;_scAt=n;if(!audioCtx||audioMuted)return;const L=CHIME_SCALE.length,idx=Math.min(L-1,3+_scStep%12);_scStep++;playChimeCollisionHit(CHIME_SCALE[idx],0.1,0,idx/L);}
 function flushBatchChord(){const m=[..._batchCis];_batchCis.clear();m.slice(0,3).forEach(([ci,mass],i)=>setTimeout(()=>playViolin(ci,mass,true),i*70));}
@@ -13214,7 +13197,7 @@ const evRecFor=id=>{const r=id&&_evRecs[id];return r&&!r.frames?r:null;}, /* (ne
 if(!window.__SCENE)IDB.keys().then(ks=>{const P=IDB.key('evrec:');for(const k of ks)if(typeof k==='string'&&k.startsWith(P))IDB.get(k.slice(k.indexOf('evrec:'))).then(r=>{if(r&&r.id)_evRecs[r.id]=r;}).catch(()=>{});}).catch(()=>{}); // (your recordings, back from the last time you played)
 function evReplayMount(h,rec){if(!h||h.firstChild)return;
   if(rec.hub){const f=document.createElement('iframe'),aw=h.clientWidth||300,ah=h.clientHeight||190,w=rec.w||aw,hh=rec.h||ah,F=rec.fr||[0,0,w,hh],k=Math.min(1,Math.max(aw/w,ah/hh,Math.min(aw/F[2],ah/F[3]))),fit=(c,v,full)=>full*k<=v?(v-full*k)/2:Math.min(0,Math.max(v-full*k,v/2-c*k)); // the copy runs at the size yours was (so the cursor is where it was), and the page shows the part round the event (fr), never enlarged and never past the view's edge
-    f.style.cssText=`border:0;pointer-events:none;position:absolute;left:0;top:0;width:${w}px;height:${hh}px;transform-origin:0 0;transform:translate(${fit(F[0]+F[2]/2,aw,w).toFixed(1)}px,${fit(F[1]+F[3]/2,ah,hh).toFixed(1)}px) scale(${k.toFixed(4)});background:#000`;if(getComputedStyle(h).position==='static')h.style.position='relative';h.style.overflow='hidden';f.src='Surface_Map_HUB.html?v=20261127g&scene=replay&ev='+encodeURIComponent(rec.id)+(h.dataset.hold?'&hold=1':'');h.appendChild(f);return;} // an event recorded on the Surface Map, below deck or in a shop (mapRec): played again live by a copy of the map itself, every layer as it was
+    f.style.cssText=`border:0;pointer-events:none;position:absolute;left:0;top:0;width:${w}px;height:${hh}px;transform-origin:0 0;transform:translate(${fit(F[0]+F[2]/2,aw,w).toFixed(1)}px,${fit(F[1]+F[3]/2,ah,hh).toFixed(1)}px) scale(${k.toFixed(4)});background:#000`;if(getComputedStyle(h).position==='static')h.style.position='relative';h.style.overflow='hidden';f.src='Surface_Map_HUB.html?v=20261129a&scene=replay&ev='+encodeURIComponent(rec.id)+(h.dataset.hold?'&hold=1':'');h.appendChild(f);return;} // an event recorded on the Surface Map, below deck or in a shop (mapRec): played again live by a copy of the map itself, every layer as it was
   const f=document.createElement('iframe'),v=document.createElement('canvas'),g=v.getContext('2d'),aw=h.clientWidth||300,ah=h.clientHeight||190,dp=Math.min(2,window.devicePixelRatio||1),k=Math.max(aw/(rec.fw||rec.w),ah/(rec.fh||rec.h)),P=(rec.path||[[0,0,0]])[0],c={sz:EV_FRAME[rec.id]||'l',t0:rec.cap0||0};let X=0,Y=0,last=null;
   // your moment, played again live: a copy of the game at the size it happened plays it out of sight (its frame scaled to fill the card), and this canvas is the view of it. It keeps on the subject wherever it goes (the copy follows it as play did, and says where), the surface joined round it across its edges and corners: a subject at an edge sits in the middle like any other, and one that crosses an edge is never lost
   f.style.cssText=`border:0;pointer-events:none;position:absolute;left:0;top:0;width:${rec.w}px;height:${rec.h}px;opacity:0`;v.width=Math.round(aw*dp);v.height=Math.round(ah*dp);v.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%';if(getComputedStyle(h).position==='static')h.style.position='relative';h.style.overflow='hidden';h.style.background=rec.inv?'#fff':'#000'; // (a page's picture layer stays where it is laid: absolute, over the whole picture)
@@ -13239,7 +13222,7 @@ function cardHTML(ev,mini,pg){ // the one card format: name bar, art box, type l
 function mountScene(h,w,hh){if(!h||h.firstChild||document.querySelectorAll('.rl-live iframe:not(.held),.mtg .art iframe:not(.held)').length>=5)return; /* (a page's picture holding on its last frame does not count) */{const R=(h.dataset.ev||'').split(',').map(evRecFor).find(Boolean);if(R&&!w){evReplayMount(h,R);return;}} /* something you witnessed: your own recording of it, live (a demo only for what you have not) */const f=document.createElement('iframe'),nm=h.dataset.s||h.dataset.scene;f.style.cssText='border:0;max-width:100%;pointer-events:none;background:#000;border-radius:6px;'+(w?`width:${w}px;height:${hh}px`:'width:100%;height:100%');
   Object.assign(f,sceneSrc(nm,h.dataset.hold));if(h.dataset.hold&&nm.slice(0,4)!=='hub:')f.className='held';h.appendChild(f);}
 function sceneSrc(nm,hold){if(nm.slice(0,4)!=='hub:')return{srcdoc:liveSrc(nm,null,hold)};const[sn,dk]=nm.slice(4).split(':'); // a demo's page (a Surface Map demo is played by the map itself): mountScene's, and a shop shelf card's
-  return{src:'Surface_Map_HUB.html?v=20261127g&scene='+sn+(sn==='shop'?'&k='+encodeURIComponent(dk||''):'')+'&T='+encodeURIComponent(JSON.stringify(mapSceneT()))+'&D='+encodeURIComponent(JSON.stringify(dk&&DUCK_TYPES[dk]?{[dk]:DUCK_TYPES[dk]}:Object.fromEntries(Object.entries(DUCK_TYPES).slice(0,4))))};}
+  return{src:'Surface_Map_HUB.html?v=20261129a&scene='+sn+(sn==='shop'?'&k='+encodeURIComponent(dk||''):'')+'&T='+encodeURIComponent(JSON.stringify(mapSceneT()))+'&D='+encodeURIComponent(JSON.stringify(dk&&DUCK_TYPES[dk]?{[dk]:DUCK_TYPES[dk]}:Object.fromEntries(Object.entries(DUCK_TYPES).slice(0,4))))};}
 function mapSceneT(){const o={};for(const k in T)if(/^(map|bh|duck|wake|glass|metal|dimGlow|glowHalo|maxSpeed)/.test(k))o[k]=T[k];return o;} // what a map demo needs of the tuners
 function showCardHTML(html){ // a Guide card (an entry or a shop) opened over the Guide, where an event card shows
   guideCSS();if(!_evOpen)_evPausedIt=false;_evOpen=true;_evReview=true;const ov=evOverlayEl();ov.innerHTML=`<div class="ev-box">${html}<button id="evOk">${txt('card.close')}</button></div>`;ov.style.display='flex';wrap.classList.add('ev-open');
@@ -14222,12 +14205,12 @@ let goods=[];
 function spawnGood(x,y,now,g,keep){const a=Math.random()*6.2832,sp=T.duckDrift/60,yaw=Math.random()*6.2832,o={x,y,vx:keep&&g.vx!=null?g.vx:Math.cos(a)*sp,vy:keep&&g.vy!=null?g.vy:Math.sin(a)*sp,q:g.q||quatTurn([0,0,0,1],0.3,yaw,0),spin:g.spin||(Math.random()<0.5?-1:1)*(0.4+Math.random()*0.6),born:now,kind:g.kind,shop:g.shop||'',open:!!g.open,give:g.give||null,ph:Math.random()*6.2832};goods.push(o);return o;}
 function goodAt(mx,my,all){let best=null,bd=1e9;for(const g of goods){if(!all&&g.open)continue;const d=Math.hypot(_wrapD(mx-g.x,W),_wrapD(my-g.y,H));if(d<T.goodSize*0.55&&d<bd){bd=d;best=g;}}return best;}
 function openGood(g){if(g.open)return;stat('good:'+g.kind);const now=performance.now();
-  if(g.kind==='sign'){if(!SHOPS[g.shop])return;g.open=true;discSeen.add('up:sign_'+g.shop);discSeen.add('cat:'+g.shop);saveInventory();applyDisc();if(HUB)hubState();earnFx.push({kind:'plus',x:g.x,y:g.y-T.goodSize*0.6,text:txt('kit.sign',SHOPS[g.shop].n),born:now,dur:1800});flashSaveStatus(txt('sign.got',SHOPS[g.shop].n));playGlassTap();g.burn=now+600;return;} // a shop's sign: yours to mount (its shop 10% cheaper while it is up), and its catalogue
+  if(g.kind==='sign'){if(!SHOPS[g.shop])return;g.open=true;discSeen.add('up:sign_'+g.shop);discSeen.add('cat:'+g.shop);saveInventory();applyDisc();if(HUB)hubState();earnFx.push({kind:'plus',x:g.x,y:g.y-T.goodSize*0.6,text:txt('kit.sign',SHOPS[g.shop].n),born:now,dur:1800});flashSaveStatus(txt('sign.got',SHOPS[g.shop].n));playChimeNote(1,40,2,0,1);g.burn=now+600;return;} // a shop's sign: yours to mount (its shop 10% cheaper while it is up), and its catalogue
   if(g.kind==='chest'){const r=chestOpen();if(!r.ok){flashSaveStatus(r.msg);return;}g.open=true;const L=Object.entries(r.got);let i=0;for(const[k,n]of L){earnFx.push({kind:'plus',x:g.x,y:g.y-T.goodSize*0.6-16*i++,text:INV_ICON[k]+' +'+fmtCount(n),born:now,dur:1600});for(let j=0;j<Math.min(8,Math.ceil(n/50));j++)spawnCollectSparks({x:g.x+(Math.random()-0.5)*30,y:g.y+(Math.random()-0.5)*20,remKind:GOOD_REM[k]||'white',isRemnant:true,mass:20,energy:1,r:255,g:240,b:200});} // the lid cracks open, glowing at its seam: its hoard collected as if every gem were clicked
-    flashSaveStatus(txt('chest.opened')+': '+L.map(([k,n])=>fmtCount(n)+' '+(INV_LABEL[k]||k)).join(', '));playGlassTap();g.burn=now+(T.mapChestOpenMs||1600);return;} // then it burns away, as a crate does
+    flashSaveStatus(txt('chest.opened')+': '+L.map(([k,n])=>fmtCount(n)+' '+(INV_LABEL[k]||k)).join(', '));playChimeNote(1,40,2,0,1);g.burn=now+(T.mapChestOpenMs||1600);return;} // then it burns away, as a crate does
   if(g.kind==='box'&&!g.give){const r=Math.random(),pi=T.boxItemChance!=null?T.boxItemChance:0.3,it=r<pi?boxItem(g.shop):null; // a box off the lake can hold anything: something its shop sells, or another commodity (full, or trash), else its remnants
     if(it){g.open=true;if(it.fx.give)for(const k in it.fx.give)addInventory(k,it.fx.give[k],true);if(shopOnce(it))discSeen.add('up:'+it.id);if(it.fx.disc)discSeen.add(it.fx.disc);discSeen.add('si_'+it.id);saveInventory();applyDisc();updateInventoryUI();if(HUB)hubState();
-      earnFx.push({kind:'plus',x:g.x,y:g.y-T.goodSize*0.6,text:it.n,born:now,dur:1800});flashSaveStatus(txt('good.box_item',goodName(Object.assign({},g,{open:false})),it.n,''));playGlassTap();boxCard(it);return;} // (its card shows what you got)
+      earnFx.push({kind:'plus',x:g.x,y:g.y-T.goodSize*0.6,text:it.n,born:now,dur:1800});flashSaveStatus(txt('good.box_item',goodName(Object.assign({},g,{open:false})),it.n,''));playChimeNote(1,40,2,0,1);boxCard(it);return;} // (its card shows what you got)
     if(r<pi+(T.boxGoodChance!=null?T.boxGoodChance:0.25)){g.open=true;const k=['soda','coffee','can','box','chest','soda','coffee'][(Math.random()*7)|0],o=spawnGood(g.x,g.y,now,{kind:k,shop:k==='box'?GOOD_SHOPS[(Math.random()*GOOD_SHOPS.length)|0]:'',open:k!=='chest'&&Math.random()<0.35});
       flashSaveStatus(txt('good.box_good',goodName(Object.assign({},g,{open:false})),goodName(o)));playGlassTap();return;}}
   const H=goodHolds(g);g.open=true;

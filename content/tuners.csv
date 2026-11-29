@@ -365,7 +365,7 @@ keySeqPosts,5,Key targets,0,8,1,Exotic Remnant,gameplay,,,,"Key sequence: how ma
 keySeqRounds,1,Key rounds,1,5,1,Exotic Remnant,gameplay,,,,Key sequence: how many full patterns must be played back correctly to unlock,Key sequence: how many full patterns must be played back to unlock
 keySeqStepMs,875,Key note gap ms,200,2000,25,Exotic Remnant,gameplay,,,,Key sequence: time between the demonstrated notes,Key sequence: time between demonstrated notes
 keySeqBgR,120,Key area radius,40,300,5,Exotic Remnant,gameplay,,,,Key sequence on the background: the radius the coloured targets are laid out within (a full Dark Remnant centre),Key sequence: radius (px) the background targets are laid out within (a full Dark Remnant centre)
-volKeySeq,1,Key sequence vol,0,3,0.05,Exotic Remnant,gameplay,,,"playXylo(2,1)",Key sequence: the demonstrated / played notes and the failure timpani,Key sequence notes + the failure timpani
+volKeySeq,1,Key sequence vol,0,3,0.05,Exotic Remnant,gameplay,,,"playXylo(2,1)",Key sequence: the demonstrated / played notes and the failure tuba (a falling semitone),Key sequence notes + the failure tuba
 fadeBusyMs,1.5,Fade budget busy,0.5,10,0.5,Exotic Remnant,gameplay,,,,Fade budget ms while the simulation is running behind (Sim busy ms),…the same budget while the simulation is running behind (Sim busy ms)
 fadeBudgetMs,4,Fade budget ms,0,20,0.5,Exotic Remnant,gameplay,,,,"Fading, gliding and fading-in particles share this much time each frame (0 = unlimited). Fades not reached this frame keep their last look and are updated first next frame","ms: fades, glides and fade-ins share this much time per frame (0 = unlimited); any not reached keep their last look and go first next frame"
 maxDimFields,1,Max DEPTHS,1,20,1,Exotic Remnant,gameplay,,,,How many Dim DEPTHS can stand at once; the oldest is removed only when this is exceeded. A new one removes whatever it overlaps,how many Dim DEPTHS can stand at once (the oldest is removed only when this is exceeded)
@@ -541,7 +541,7 @@ volPrismUse,1,Use vol,0,3,0.05,Item Usage — Prism (Clarinet),sounds,,,"playCla
 volKnotUse,1,Use vol,0,3,0.05,Item Usage — Knot (Clarinet),sounds,,,"playClarinet(3,40,1)",The Knot is used on a Point (consumes everything in its radius),playClarinet — the Knot is used on a Point (radius consume)
 volGatePost,1.95,Gate post vol,0,3,0.05,Item Usage — Key (Timpani),sounds,,,"playTimpani(2,300,0.9)",Clicking a Gate post,playTimpani — a Gate post is clicked
 volKeyUse,3,Use vol,0,3,0.05,Item Usage — Key (Timpani),sounds,,,"playTimpani(4,300,0.9)","The Key is used, turning the lock",playTimpani — the Key is used (turns the lock)
-volItemSelect,3,Select vol,0,3,0.05,Item Select (Timpani),sounds,,,playItemSelectSound(),An inventory item is selected/armed — dock icon click or mid-mouse-button cycling,playTimpani — an inventory item is selected/armed (icon click or mid-mouse cycle)
+volItemSelect,3,Select vol,0,3,0.05,Item Select (Clarinet),sounds,,,playItemSelectSound(),An inventory item is selected/armed — dock icon click or mid-mouse-button cycling,playClarinet — an inventory item is selected/armed (icon click or mid-mouse cycle)
 conChimeStaggerMs,90,Chime gap ms,0,400,10,Pattern Building (Triangle),sounds,,,,Delay between the triangle chimes of a completed Pattern's points (0 = all at once),
 volChainStep,1.4,Chain-step vol,0,3,0.05,Pattern Building (Triangle),sounds,,,"playTriangleNote(1,0,false,0,T.volChainStep*0.04)",Each point clicked onto a Spindle/Knot chain-in-progress (before it's submitted),playTriangleNote — each point clicked onto a Spindle/Knot chain-in-progress
 volChainBreak,1,Chain break vol,0,3,0.05,Pattern Building (Triangle),sounds,,,"playClarinet(1,40,T.volChainBreak)",A clarinet note when a Prism / Knot / Spindle connection breaks,playClarinet — a Prism / Knot / Spindle connection breaks
@@ -565,6 +565,8 @@ ambTones,1,Hex tones,0,3,0.05,Master volume,sounds,,,,"How loud the hexes near y
 volPage,0.8,Page turns,0,2,0.05,Master volume,sounds,,,,"The Journal opening and its pages turning",
 volEdm,1,EDM sounds,0,3,0.05,Master volume,sounds,,,,"How loud the surface's EDM sounds are (Modes → EDM sounds: every instrument as a house track's, and a Dark Remnant or Rift landing as a drop)",
 edmVerb,0.2,EDM room,0,1,0.02,Master volume,sounds,,,,"How much room (reverb) the EDM sounds have",
+surfVerb,0.18,Surface room,0,1,0.02,Master volume,sounds,,,,"How much room (reverb) the surface's orchestra has (less under the EDM sounds, which have their own)",
+sndPan,0.6,Stereo spread,0,1,0.05,Master volume,sounds,,,,"How far left or right a surface's sound sits, with where it happens (0: all in the middle)",
 edmVoices,18,EDM voices,4,48,1,Master volume,sounds,,,,"The most EDM notes sounding at once: past it, new ones are let go (those sounding carry it), so a flood never crackles",
 duckChance,0.25,Duck chance,0,1,0.01,Ducks,gameplay,,,,Chance a Dark Remnant comes out as a duck instead (the surface then carries on),
 duckExoticChance,0.2,Exotic chance,0,1,0.01,Ducks,gameplay,,,,"Chance a duck is an exotic (one colour, size or material change)",
@@ -690,8 +692,8 @@ mapBuoySway,0.09,Buoy sway,0,0.4,0.01,Surface Map — your buoy,map,,,,How far y
 mapEnterMs,3000,Enter a surface ms,0,6000,50,Surface Map — your buoy,map,,,,How long your buoy takes to dunk and the camera to go down into the hex before its surface fades in,
 mapBottleMs,90000,Bottle every ms,5000,600000,5000,Surface Map — lake and bottles,map,,,,About how long between messages in a bottle floating onto the lake (one at a time),
 mapWaterMax,3,Water max,1,30,1,Surface Map — water,map,,,,How many drinks the fresh water barrel holds (every move drinks one); the Water cooler (Magnets & Stuff) holds 6,
-musicUnderHz,650,Music under a surface Hz,100,20000,50,Sound & music,sounds,,,,"In a surface, the record plays on above you: its sound cut above this (a lowpass)",
-musicUnderGain,0.45,Music under a surface level,0,1,0.05,Sound & music,sounds,,,,"In a surface, how loud the record is (× its level above)",
+musicUnderHz,400,Music under a surface Hz,100,20000,50,Sound & music,sounds,,,,"In a surface, the record plays on above you, in the surface's key: its sound cut above this (a lowpass)",
+musicUnderGain,0.3,Music under a surface level,0,1,0.05,Sound & music,sounds,,,,"In a surface, how loud the record is (× its level above)",
 mapBottleDuck,0.25,Bottle duck chance,0,1,0.05,Surface Map — lake and bottles,map,,,,Chance a message in a bottle holds a duck instead of a letter (opening it adds the duck to your collection),
 mapStreetSize,0.75,Shop size,0.15,1.5,0.01,Surface Map — shops,map,,,,"Width of a main street shop (× hex size); every shop, pop-ups too, is drawn at this scale",
 mapStreetRing,0.8,Main street ring,0,2,0.05,Surface Map — shops,map,,,,"How far from the centre of the Point the main street shops stand (× hex size): two behind it, two in front",

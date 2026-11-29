@@ -173,7 +173,7 @@ body.shop-open #hdock{z-index:59}#hinv .slot.wal::before{border-color:rgba(255,2
 <div id="veil"></div>
 <div id="bfx"></div>
 <iframe id="neb" data-tt="map.ui.surface"></iframe>
-<script src="content.js?v=20261127g"></script><script src="shared.js?v=20261127g"></script><script src="cabin.js?v=20261127g"></script><script src="music.js?v=20261127g"></script>
+<script src="content.js?v=20261129a"></script><script src="shared.js?v=20261129a"></script><script src="cabin.js?v=20261129a"></script><script src="music.js?v=20261129a"></script>
 <script>
 // ╔══════════════════════════════════════════════════════════════════════════════╗
 // ║  MAP ENGINE                                                                 ║
@@ -369,7 +369,7 @@ function wxTick(){if(SCENE||MP.on)return;if(day<=1){wx={};wxLeft={};tornado=null
       if(to&&!cells[to]){delete c.ice;continue;}if(to&&ok(to)){cells[to].ice=c.ice;delete c.ice;}}}
   if(wxStorm()){if(!tornado){const k=wxOpenHex();if(k){const[q,r]=parseK(k);tornado={q,r};feed(txt('wx.tornado'),txt('wx.tornado_d'));}}
     else{const d=DIRS[(wxDir+[-1,0,0,1][(Math.random()*4)|0]+6)%6];tornado.q+=d[0];tornado.r+=d[1];const k=K(tornado.q,tornado.r);if(!cells[k]||cells[k].isVoid&&!(tornado.q===0&&tornado.r===0))tornado=null;else{wxShopHit(k,'tornado');if(tornado.q===pQ&&tornado.r===pR)wxFling();}}
-    if(Math.random()<(T.wxLightning!=null?T.wxLightning:0.5)){wxFlash=performance.now();setTimeout(()=>sfx('thunder'),300+Math.random()*900);if(Math.random()<0.25){wxStun=1;const lost=wreckCheck('rift');feed(txt('wx.struck'),txt('wx.struck_d')+(lost.length?' '+txt('map.wreck.lost',lost.map(id=>(shopItem(id)||{}).n||id).join(', ')):''),'no');}
+    if(Math.random()<(T.wxLightning!=null?T.wxLightning:0.5)){wxFlash=performance.now();{const ms=300+Math.random()*900;setTimeout(()=>sfx('thunder',1,(ms-300)/900),ms);}if(Math.random()<0.25){wxStun=1;const lost=wreckCheck('rift');feed(txt('wx.struck'),txt('wx.struck_d')+(lost.length?' '+txt('map.wreck.lost',lost.map(id=>(shopItem(id)||{}).n||id).join(', ')):''),'no');}
       else{const L=Object.keys(SHOPS).filter(id=>shopIsOpen(id,clock,run));if(L.length){const id=L[(Math.random()*L.length)|0];wxDown[id]=day;feed(txt('wx.bolt',SHOPS[id].n),txt('wx.bolt_d'));}}}}
   else tornado=null;
   const now=wxName();if(now!==was){feed(txt('wx.now',now),txt(wxStorm()?'wx.storm_d':wxBliz()?'wx.blizzard_d':wxSnow()?'wx.snow_d':'wx.change_d'));jot('wx',{n:now});}syncDock();}
@@ -1599,7 +1599,7 @@ document.getElementById('hfeed').addEventListener('click',e=>{if(e.target.closes
 function turnLabel(el){const k=clockStr()+'|'+day;if(el._k===k)return;el._k=k;el.innerHTML=`<span>${clockStr()}</span><small>${txt('map.dayn',day)}</small>`;} // the time of day, and under it (smaller) the day
 function toggleMenu(){menuOpen=!menuOpen;if(menuOpen)hubLearn('menu');document.getElementById('menu').classList.toggle('show',menuOpen);syncMenu();if(!menuOpen)evPump();}
 const soundOn=()=>!!T.soundOn;
-function setSound(on,vol){T.soundOn=on?1:0;if(vol!=null)T.masterVol=+vol;neb({cmd:'sound',on,vol:vol!=null?+vol:null});syncMenu();}
+function setSound(on,vol){T.soundOn=on?1:0;try{localStorage.setItem('il_sound_v1',on?'1':'0');}catch(e){} /* (the title page plays its sea only if your sound was last on) */if(vol!=null)T.masterVol=+vol;neb({cmd:'sound',on,vol:vol!=null?+vol:null});syncMenu();}
 function syncMenu(){syncModes();
   document.getElementById('mMus').textContent=musicNone()?txt('menu.music.none'):txt('map.music',txt(MUSIC.cur&&MUSIC.pref.on?'map.on':'map.off'));
 

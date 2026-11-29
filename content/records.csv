@@ -1,19 +1,19 @@
-id,name,genre,bpm,root,scale,prog,seed,note,album,tape,score
-rec_h1,Ode to Joy (Beethoven),symphony,112,50,major,"D A7 D D,A D A7 D A,D A,D A,D A D,A D A7 D A,D",,"The gramophone's own album: public-domain classics played on the symphony's instruments. Beethoven, Symphony No. 9 (1824)",1,,F#4:4 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 | F#4:6 E4:2 E4:8 | F#4:4 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 | E4:6 D4:2 D4:8 | E4:4 E4 F#4 D4 | E4 F#4:2 G4 F#4:4 D4 | E4 F#4:2 G4 F#4:4 E4 | D4 E4 A3:8 | F#4:4 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 | E4:6 D4:2 D4:8
-rec_h2,"Largo, New World (Dvořák)",symphony,50,49,major,"Db Db,Gb Ab,Db Ab Db Db,Gb Ab,Db Db",,"Dvořák, Symphony No. 9 ""From the New World"" (1893)",1,,F4:6 Ab4:2 Ab4:8 | F4:6 Eb4:2 Db4:8 | Eb4:4 F4 Ab4 F4 | Eb4:16 | F4:6 Ab4:2 Ab4:8 | F4:6 Eb4:2 Db4:8 | Eb4:4 F4 Eb4 Db4 | Db4:16
-rec_h3,Canon in D (Pachelbel),symphony,66,50,major,"D,A Bm,F#m G,D G,A",,"Pachelbel, Canon in D (c. 1680)",1,,F#4:8 E4 | D4 C#4 | B3 A3 | B3 C#4
-rec_h4,Swan Lake (Tchaikovsky),symphony,76,47,minor,"Bm D,Bm Bm,G Bm",,"Tchaikovsky, Swan Lake (1876)",1,,F#4:8 B3:2 C#4 D4 E4 | F#4:6 D4:2 F#4:6 D4:2 | F#4:6 B3:2 D4 B3 G3 D4 | B3:16
-rec_h5,Hall of the Mountain King (Grieg),symphony,104,47,minor,"Bm C#,C Bm D",,"Grieg, Peer Gynt (1875)",1,,B3:2 C#4 D4 E4 F#4 D4 F#4:4 | F4:2 C#4 F4:4 E4:2 C4 E4:4 | B3:2 C#4 D4 E4 F#4 D4 F#4 B4 | A4 F#4 D4 F#4 A4:8
-rec_e1,Pulse Width,edm,128,45,minor,0 5 2 6,611,Sold at the PULSE,,,
-rec_e2,Neutron Drop,edm,126,40,minor,0 0 5 6,722,,,,
-rec_e3,Magnetic North,edm,124,47,minor,0 3 4 4,833,,,,
-rec_e4,Strobe Lake,edm,130,42,major,0 4 5 3,944,,,,
-rec_e5,Duck Bass,edm,122,38,minor,0 6 3 4,1055,,,,
-rec_s1,Nocturne for a Buoy,symphony,72,50,minor,0 3 4 0,1166,Sold at CUSTOM HULLS,,,
-rec_s2,Lantern Waltz,symphony,84,55,major,0 3 4 0 5 1 4 0,1277,,,,
-rec_s3,Adagio of the Spill,symphony,60,45,minor,0 5 3 4,1388,,,,
-rec_s4,Hull Overture,symphony,96,48,major,0 4 5 3 1 4 0 0,1499,,,,
-rec_s5,Dim Carnival Suite,symphony,90,52,minor,0 5 6 4,1510,,,,
-tape_1,Pocket Spill,edm,128,45,minor,0 5 3 4,901,A tape (the Walkman): rare,,1,
-tape_2,Tide on Side B,hybrid,116,47,minor,0 3 5 4,902,A tape (the Walkman): rare,,1,
-tape_3,"Overture, Dubbed",symphony,96,43,major,0 4 5 3,903,A tape (the Walkman): rare,,1,
+id,name,genre,bpm,root,scale,prog,seed,note,album,tape,score,meter,accel,form,canon
+rec_h1,Ode to Joy (Beethoven),symphony,112,50,major,"D A7 D D,A D A7 D A,D A,D A,D A D,A D A7 D A,D",,"The gramophone's own album: public-domain classics played on the symphony's instruments. Beethoven, Symphony No. 9 (1824)",1,,F#4:4 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 | F#4:6 E4:2 E4:8 | F#4:4 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 | E4:6 D4:2 D4:8 | E4:4 E4 F#4 D4 | E4 F#4:2 G4 F#4:4 D4 | E4 F#4:2 G4 F#4:4 E4 | D4 E4 A3:8 | F#4:4 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 | E4:6 D4:2 D4:8,,,,
+rec_h2,"Largo, New World (Dvořák)",symphony,50,49,major,"Db Db,Gb Ab,Db Ab Db Db,Gb Ab,Db Db",,"Dvořák, Symphony No. 9 ""From the New World"" (1893)",1,,F4:6 Ab4:2 Ab4:8 | F4:6 Eb4:2 Db4:8 | Eb4:4 F4 Ab4 F4 | Eb4:16 | F4:6 Ab4:2 Ab4:8 | F4:6 Eb4:2 Db4:8 | Eb4:4 F4 Eb4 Db4 | Db4:16,,,,
+rec_h3,Canon in D (Pachelbel),symphony,66,50,major,"D,A Bm,F#m G,D G,A",,"Pachelbel, Canon in D (c. 1680)",1,,F#4:8 E4 | D4 C#4 | B3 A3 | B3 C#4 | D4 C#4 | B3 A3 | G3 F#3 | G3 E3,,,,2 4
+rec_h4,Swan Lake (Tchaikovsky),symphony,76,47,minor,"Bm D,Bm Bm,G Bm",,"Tchaikovsky, Swan Lake (1876)",1,,F#4:8 B3:2 C#4 D4 E4 | F#4:6 D4:2 F#4:6 D4:2 | F#4:6 B3:2 D4 B3 G3 D4 | B3:16,,,,
+rec_h5,Hall of the Mountain King (Grieg),symphony,104,47,minor,"Bm C#,C Bm D",,"Grieg, Peer Gynt (1875)",1,,B3:2 C#4 D4 E4 F#4 D4 F#4:4 | F4:2 C#4 F4:4 E4:2 C4 E4:4 | B3:2 C#4 D4 E4 F#4 D4 F#4 B4 | A4 F#4 D4 F#4 A4:8,,0.6,calm swell swell full full full,
+rec_e1,Pulse Width,edm,128,45,minor,0 5 2 6,611,Sold at the PULSE,,,,,,,
+rec_e2,Neutron Drop,edm,126,40,minor,0 0 5 6,722,,,,,,,,
+rec_e3,Magnetic North,edm,124,47,minor,0 3 4 4,833,,,,,,,,
+rec_e4,Strobe Lake,edm,130,42,major,0 4 5 3,944,,,,,,,,
+rec_e5,Duck Bass,edm,122,38,minor,0 6 3 4,1055,,,,,,,,
+rec_s1,Nocturne for a Buoy,symphony,72,50,minor,0 3 4 0,1166,Sold at CUSTOM HULLS,,,,,,,
+rec_s2,Lantern Waltz,symphony,84,55,major,0 3 4 0 5 1 4 0,1277,,,,,3/4,,,
+rec_s3,Adagio of the Spill,symphony,60,45,minor,0 5 3 4,1388,,,,,,,,
+rec_s4,Hull Overture,symphony,96,48,major,0 4 5 3 1 4 0 0,1499,,,,,,,full calm swell full swell full,
+rec_s5,Dim Carnival Suite,symphony,90,52,minor,0 5 6 4,1510,,,,,,,,
+tape_1,Pocket Spill,edm,128,45,minor,0 5 3 4,901,A tape (the Walkman): rare,,1,,,,,
+tape_2,Tide on Side B,hybrid,116,47,minor,0 3 5 4,902,A tape (the Walkman): rare,,1,,,,,
+tape_3,"Overture, Dubbed",symphony,96,43,major,0 4 5 3,903,A tape (the Walkman): rare,,1,,,,full calm swell full swell full,
