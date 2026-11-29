@@ -25,7 +25,7 @@ body.dock-min:not(.shop-open) #hinv .slot:not(.up):not(:hover)>*,body.dock-min:n
 #hinv .slot.todo::before{border-color:rgba(160,215,255,.9);box-shadow:0 0 8px rgba(140,200,255,.55)}#hinv .slot.todo b{color:#bfe4ff}
 #hinv .slot.armed::before{background:rgba(255,220,120,0.28);border-color:rgba(255,220,120,0.8)}#hinv .slot.empty{opacity:0.4}
 #hinv .slot svg{width:18px;height:18px;color:#fff}#hinv .slot b{font-weight:400;margin-top:1px}#hinv .sep{width:6px}
-#hfeed.flash{animation:feedFlash .6s ease-out}@keyframes feedFlash{0%{background:rgba(255,255,255,.35)}100%{background:rgba(0,0,0,.6)}} /* the feed flashes: why that click did nothing */
+#hfeed.flash{animation:feedFlash .6s ease-out}#hfeed.isnew{background:rgba(196,140,36,.78);color:#fff7dc;animation:feedNew .7s ease-out}#hfeed.isnew .fd{opacity:.85}@keyframes feedNew{0%{background:rgba(255,236,170,.95)}100%{background:rgba(196,140,36,.78)}} /* something new pointed at (below deck): the feed lit gold while it is */@keyframes feedFlash{0%{background:rgba(255,255,255,.35)}100%{background:rgba(0,0,0,.6)}} /* the feed flashes: why that click did nothing */
 
 #hfeed{font:12px monospace;text-align:center;min-width:420px;height:30px;color:#fff;background:rgba(0,0,0,0.6);padding:3px 14px;display:flex;flex-direction:column;justify-content:center}
 #hfeed .fn{line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hfeed .fd{font-size:9px;line-height:11px;opacity:0.62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2195,6 +2195,7 @@ function ovlTargets(now){if(!showRadii||SCENE||currentView!=='map')return;const 
   try{for(const k in cells){const h=cells[k];if(!(armed?itemOK(k):k===K(pQ,pR)||mv.some(m=>K(m.q,m.r)===k)))continue;const[x,y]=w2s(...a2w(h.q,h.r));hexPath(x,y,HEX*0.86);c.stroke();}}finally{armed=was;}if(hk){c.restore();return;} // (a dock button pointed at: only what it reaches)
   const[bx,by]=a2w(pQ,pR);for(const d of pond){if(!d._s||!(d.plant||d.flot?hexD(cells[d.plant||d.flot]||{q:99,r:99},here())<=1:Math.hypot(d.x-bx,d.y-by)<=HEX*2.2))continue;const[x,y]=w2s(d.x,d.y);c.beginPath();c.arc(x,y,d._s*0.55,0,6.2832);c.stroke();}
   {const[x,y]=w2s(buoy.x,buoy.y);c.beginPath();c.arc(x,y,HEX*0.45,0,6.2832);c.stroke();}c.restore();}
+function feedNew(on){const f=document.getElementById('hfeed');if(!f)return;if(on){f.classList.remove('isnew');void f.offsetWidth;f.classList.add('isnew');feedPop();}else f.classList.remove('isnew');} // something never yet seen pointed at: its feed line flashes and stays lit, lighter on a gold ground, as long as it is pointed at
 function feedPop(){if(!dockMin)return;document.body.classList.add('feed-pop');clearTimeout(feedPop._t);feedPop._t=setTimeout(()=>{feedPop._t=0;if(!feedPop.hold)document.body.classList.remove('feed-pop');},3800);}
 function feedTick(now){{const dk=document.getElementById('hdock'),r=dk&&dk.getBoundingClientRect(),inF=dockMin&&r&&mX>=r.left&&mX<=r.right&&mY>=r.top-10&&mY<=innerHeight;feedPop.hold=inF;if(inF)document.body.classList.add('feed-pop');else if(dockMin&&!feedPop._t)document.body.classList.remove('feed-pop');} // (put away: pointing into its place below the items brings it up while you are there)
    // the feed: a recent message, else what the cursor is over (a duck, a hex), else what you can do now
