@@ -13558,13 +13558,14 @@ const jId=x=>typeof x==='string'?x:x&&x.id;
 // The notes run over as many pages as they need (jNote), each with a sketch of something it speaks of (jSketch: one not yet drawn first); each discovery's note faces its page
 // (the two can start on either side of a spread)
 let _jlog=[];
-const jList=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' '+txt('jn.and')+' '+L[L.length-1],jRing=n=>n>1?txt('jn.ringn',n):txt('jn.ring'+(n|0)),jTod=h=>h>24?h-24:h||9;
-function jT(J,s){return String(s).replace(/\[\[(\w+)\.(\w+)\]\]/g,(m,g,f)=>{const v=txt('jn.t.'+g+'.'+f).split('|'),nw=!J.known.has(g);J.known.add(g);return nw&&v[1]?v[1]:v[0];}).replace(/(^|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase());} // a thing as it is first described, then by its short name (each sentence begun with a capital)
+const jList=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' '+txt('jn.and')+' '+L[L.length-1],jRing=n=>n>1?txt('jn.ringn',n):txt('jn.ring'+(n|0)),jTod=h=>{h=h>24?h-24:h||9;return Math.min(24,Math.max(3,Math.floor(h/3)*3));};
+function jT(J,s,mid){const o=String(s).replace(/\[\[(\w+)\.(\w+)\]\]/g,(m,g,f)=>{const v=txt('jn.t.'+g+'.'+f).split('|'),nw=!J.known.has(g);J.known.add(g);return nw&&v[1]?v[1]:v[0];});return mid?o:o.replace(/(^|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase());} // a thing as it is first described, then by its short name (each sentence begun with a capital; mid: a phrase inside a sentence, left as it is)
 const JW={};for(const r of csvRead('journal'))JW[r.id]=r; // the Journal's words for every state and happening (content/journal.csv): as first witnessed (see), as seen again (again), and as understood once what it relates to has been discovered (know, when its needs are)
 const jHas=(J,n)=>String(n||'').split(/\s+/).filter(Boolean).every(t=>/^(ev:|g_)/.test(t)?J.disc.has(t):t.startsWith('f:')?J.known.has('w:'+t.slice(2))||J.known.has(t.slice(2)):true); // (needs: discoveries made by then; f:<id> a thing already written of)
+const jOne=(s,n)=>{const i=String(s).indexOf(' ## ');return i<0?s:n===1?s.slice(i+4):s.slice(0,i);}; // (a wording counted: its own words when there is just one, after ' ## ')
 const jAlt=(J,s)=>{const L=String(s||'').split(' || ').filter(Boolean);return L.length?L[(J.n=(J.n||0)+1)%L.length]:'';}; // (one of its wordings, in turn)
-function jWord(J,id,a){const r=JW[id];if(!r)return '';const s=!J.known.has('w:'+id)?r.see:r.know&&jHas(J,r.needs)?jAlt(J,r.know):jAlt(J,r.again)||r.see;J.known.add('w:'+id);return s?jT(J,tpl(s,a||[])):'';} // a thing told: the first time as witnessed; after, in the light of what is known of it, else briefly
-const jPhrase=(J,id,n)=>{const r=JW[id];if(!r)return '';const s=r.know&&jHas(J,r.needs)?r.know:r.see;return s?jT(J,tpl(s,[n])):'';}; // a count of something, named as well as it is understood
+function jWord(J,id,a){const r=JW[id];if(!r)return '';const s=!J.known.has('w:'+id)?r.see:r.know&&jHas(J,r.needs)?jAlt(J,r.know):jAlt(J,r.again)||r.see;J.known.add('w:'+id);return s?jT(J,tpl(jOne(s,(a||[])[0]),a||[])):'';} // a thing told: the first time as witnessed; after, in the light of what is known of it, else briefly
+const jPhrase=(J,id,n)=>{const r=JW[id];if(!r)return '';const s=r.know&&jHas(J,r.needs)?r.know:r.see;return s?jT(J,tpl(jOne(s,n),[n]),1):'';}; // a count of something, named as well as it is understood
 function jRecap(J,e){const L=[],G=[]; // what happened down on a sheet, and what came up from it (counted when its tile was finished)
   for(const id in e.ev||{}){const p=e.ev[id]>0&&jPhrase(J,'ev.'+id,e.ev[id]);if(p)L.push(p);}for(const k in e.t||{}){const p=e.t[k]>0&&jPhrase(J,'got.'+k,e.t[k]);if(p)G.push(p);}
   return[L.length?jWord(J,'recap.down',[jList(L)]):'',G.length?jWord(J,'recap.got',[jList(G)]):''].filter(Boolean);}

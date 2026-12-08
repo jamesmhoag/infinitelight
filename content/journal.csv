@@ -13,7 +13,7 @@ tod.18,"Dusk. Orange, then violet. Lights come on round the middle, one after an
 tod.21,"Night. Dark, but never quite: the spill glows, and the light in the middle never goes out.","Night, the spill glowing.",Night: one crossing left before the falling-in. Whatever is unfinished goes into the light.,f:end,sky:21
 tod.24,"Midnight. Everything seems to lean toward the light, as if listening.",Midnight.,Midnight: the falling-in is due.,f:end,sky:24
 spread,"The paint keeps spreading: each time the hours turn it creeps out by another ring of tiles, and it reaches {0} [[ring.p]] out from the light now.",The spill reaches {0} rings out now.,"The spill reaches {0} rings out now. Close a whole ring, all of one kind, and everything beyond it falls in early.",g_hubring,spill
-fog,"In this fog, nothing past {0} tile(s) off can be made out.",Fog: {0} tile(s) to see by.,,,wx:fog
+fog,"In this fog, nothing past {0} tiles off can be made out. ## In this fog, nothing past the very next tile can be made out.",Fog: {0} tiles to see by. ## Fog: one tile to see by.,,,wx:fog
 move,"Took [[buoy.the]] across to the next tile, {0}. It only goes one tile at a time, to one alongside, and each crossing eats a good part of the day.","Moved on a tile, {0}. || Crossed to the next tile over: {0}. || Another crossing, ending {0}. || Sailed a tile, {0}.","Crossed to the next tile, {0}: another stretch of the day, another drink. || Moved on, {0}; one more stretch of the day spent. || Over to the next tile, {0}.",g_hubtime f:water.fill,move
 move.out,Farther out than ever before.,Farther out than ever.,"Farther out than ever: a long way from the light, and from fresh water.",f:water.fill,move
 wind.back,"Learned something: with the wind at the back, a crossing costs no water at all.",Wind behind; no water spent.,"Kept the wind at the back: no water spent, as planned.",f:wind.against,wx:wind
@@ -45,7 +45,7 @@ shop.lost,The tornado took {0} clean away.,The tornado took {0}.,,,tornado
 shop.gone,{0} was gone.,{0} was gone.,,,tornado
 bolt,Lightning hit {0}; it shut for the rest of the day.,Lightning hit {0}; shut for the day.,,,wx:storm
 struck,Lightning hit [[buoy.the]]. Ears ringing; the next crossing went on getting straight again.,Lightning hit the buoy again.,,,wx:storm
-struck.lost,"Lightning hit [[buoy.the]], and {0} thing(s) went over the side.",Lightning hit the buoy; {0} thing(s) over the side.,,,wx:storm
+struck.lost,"Lightning hit [[buoy.the]], and {0} things went over the side. ## Lightning hit [[buoy.the]], and something went over the side.",Lightning hit the buoy; {0} things over the side. ## Lightning hit the buoy; one thing over the side.,,,wx:storm
 ice,"Ice on the water: cubes of it on the open tiles, too solid to sail onto, drifting as the hours go.",Ice on the water again.,"Ice again, the cold's doing: blocks on the open tiles, too solid to sail onto, drifting outward.",f:wx.cold,ice
 ice.snow,In the snow the ice binds together into floes and keeps on growing.,The ice binding into floes again.,,,ice
 batt,Paid the day's batteries out of the box; {0} left.,Batteries paid; {0} left.,Batteries paid; {0} left. Running short means gear going dark.,f:batt.off,battery
@@ -62,7 +62,7 @@ order,"Ordered “{0}” from a catalogue. It is to float over in a box on a lif
 trash,"Netted some {0} off the water, into the bag.",Netted more {0}.,Netted more {0}; keeping the water tidy.,f:trash.many,bag
 trash.many,"The water is getting littered with wrappers. Mostly ours, to be honest.",,,,bag
 seed,Planted a seed on a dark tile. Curious what it makes of things.,Planted another seed on a dark tile.,"Planted another seed on a dark tile; if it buds, it flowers at midnight.",f:bloom,sprout
-feed,Fed the plant {0} bit(s) of {1}.,Fed the plant {0} bit(s) of {1}.,Fed the plant {0} bit(s) of {1}; it grows a stage for each.,f:bloom,sprout
+feed,Fed the plant {0} bits of {1}. ## Fed the plant a bit of {1}.,Fed the plant {0} bits of {1}. ## Fed the plant a bit of {1}.,Fed the plant {0} bits of {1}; it grows a stage for each. ## Fed the plant a bit of {1}; it grows a stage for each.,f:bloom,sprout
 bloom,At midnight it flowered — {0} — with something dark beating at its heart. Left it.,"Another flower at midnight, {0}. Left it.",,,flower
 bloom.picked,At midnight it flowered — {0} — with something dark beating at its heart. Picked it.,"Another flower at midnight, {0}. Picked it.",,,flower
 sing,"From the falling-in, a card: “{0}”.",Another card: “{0}”.,"From the falling-in, a card: “{0}”. What goes into the light comes back as these.",f:end,card
@@ -74,45 +74,45 @@ armoire,Hauled an armoire aboard and set it below deck.,,,,armoire
 cabin,Went down the hatch to [[cabin.the]].,Went below deck.,"Went below: the desk map, the chest, the hammock. Quiet down there.",ev:cabin,armoire
 sleep,Turned in; slept until {0}.,Slept until {0}.,"Turned in; slept until {0}, the day going on without anyone to watch it.",f:end,sleep
 wake,Up again {0}.,Up again {0}.,,,sleep
-wreck,Thrown about badly: {0} thing(s) went over the side.,Thrown about again: {0} thing(s) over the side.,Thrown about again: {0} thing(s) over the side. They can be bought again.,ev:rift,wreck
+wreck,Thrown about badly: {0} things went over the side. ## Thrown about badly: something went over the side.,Thrown about again: {0} things over the side. ## Thrown about again: one thing over the side.,Thrown about again: {0} things over the side. They can be bought again. ## Thrown about again: one thing over the side. It can be bought again.,ev:rift,wreck
 end,"Midnight, and [[fallin.the]].","Midnight, and the falling-in.","Midnight, and the falling-in: everything back into the light, to come out again as tomorrow's spill.",f:sing,fall
 end.asleep,Slept through [[fallin.the]].,Slept through the falling-in.,,,fall
 quiet,A quiet stretch; little to note.,A quiet stretch.,,,
-ev.pigment,{0} specks woken,,{0} [[shiner.p]] woken,ev:pigment,
-ev.dim,{0} times a shiner's light ran out and left something low and glowing,,{0} [[ember.p]] left behind,ev:dim,
-ev.point,{0} times a shiner swelled until it pulled itself tight into a hard point of light,,{0} [[star.p]] formed,ev:point,
-ev.bright,"{0} bursts of light, each leaving a tiny white diamond",,{0} [[star.p]] burst into [[gem.p]],ev:bright,
-ev.neutron,"{0} hard collisions that came out as a little square, breathing",,{0} [[breather.p]] made,ev:neutron,
-ev.magnetic,{0} meetings that came out as a diamond of two colours,,{0} [[twotone.p]] made,ev:magnetic,
-ev.pulsing,{0} spinning collisions that came out beating like a heart,,{0} [[beater.p]] made,ev:pulsing,
-ev.dark,{0} times something grew so heavy it went black and swallowed all round it,,{0} [[dark.p]] (too much weight in one place),ev:dark,
-ev.rift,{0} times the sheet cracked across and tore,,{0} [[tear.p]],ev:rift,
-ev.duck,{0} rubber duck(s) where something went dark,,{0} rubber duck(s) instead of dark circles,ev:duck,
-ev.spindle,{0} times one point circled another until the circling came undone,,"{0} unwindings, like thread off a spool",ev:spindle,
-ev.string,"{0} long chases, one point after another",,"{0} chases, one point tied to another as if on a string",ev:string,
-ev.weave,{0} times five sat perfectly still together,,"{0} stillnesses, five at a time",ev:weave,
-ev.pat_prism,{0} three-cornered loops that held,,{0} prisms (what their edges touch takes the first point's colour),ev:pat_prism,
-ev.pat_knot,{0} loops tied with a line inside,,{0} knots (what their edges touch turns into leftovers to gather),ev:pat_knot,
-ev.pat_gate,{0} four-cornered loops,,"{0} gates, locking in what is inside",ev:pat_gate,
-ev.pat_key,{0} loops with two lines sticking out,,{0} keys,ev:pat_key,
-ev.pat_lens,{0} round loops of five,,{0} lenses (glass that breaks into gems when cracked),ev:pat_lens,
-ev.dimrelic,"{0} deep coals, each made of two embers",,"{0} ember [[relic.p]], each worth a hundred embers",ev:dimrelic,
-ev.brightrelic,{0} glassy bursts that left something with edges,,"{0} bright [[relic.p]], each worth a hundred gems",ev:brightrelic,
-ev.fx_throw,"{0} shoves, things pushed straight out of a ring",,the pushing colour at work {0} times (harder the more energy a shiner has),ev:fx_throw,
-ev.fx_fling,{0} times things were swung round and flung away,,the flinging colour at work {0} times,ev:fx_fling,
-ev.fx_orbit,{0} times things were set circling,,the circling colour at work {0} times (several together share their pull),ev:fx_orbit,
-ev.fx_whirl,{0} times things were spiralled in,,the whirling colour at work {0} times,ev:fx_whirl,
-ev.fx_catch,{0} times things were pulled straight in,,the catching colour at work {0} times,ev:fx_catch,
-ev.fx_snare,{0} times things were braked to a stop,,the braking colour at work {0} times,ev:fx_snare,
-ev.fx_eclipse,{0} things gone black,,"{0} things blackened by the black ones, and black ones themselves after",ev:fx_eclipse,
-ev.fx_crystalize,{0} things gone white,,"{0} things whitened by the white ones, and hard as glass after",ev:fx_crystalize,
-ev.fx_enlarge,{0} things that swelled and shrank,,{0} things breathing bigger and smaller beside a breather,ev:fx_enlarge,
-ev.fx_tint,{0} things that changed colour,,{0} things taking a two-tone's colours,ev:fx_tint,
-ev.fx_pulse,{0} things set beating,,{0} breathers and two-tones set beating in time with a beater,ev:fx_pulse,
-ev.fx_depth,{0} circles set down that set things spinning,,"{0} spinning circles, paid for in embers",ev:fx_depth,
-ev.fx_balance,{0} squares set down that held things still,,"{0} squares of stillness, paid for in gems",ev:fx_balance,
-got.bright,{0} tiny white diamonds,,{0} [[gem.p]],ev:bright,
-got.dim,{0} dull glowing embers,,{0} [[ember.p]],ev:dim,
-got.neutron,{0} little breathing squares,,{0} [[breather.p]],ev:neutron,
-got.magnetic,{0} two-coloured diamonds,,{0} [[twotone.p]],ev:magnetic,
-got.pulsing,{0} beating triangles,,{0} [[beater.p]],ev:pulsing,
+ev.pigment,{0} specks woken ## a single speck woken,,{0} [[shiner.p]] woken ## [[shiner.a]] woken,ev:pigment,
+ev.dim,"{0} times a shiner's light ran out and left something low and glowing ## once, a shiner's light ran out and left something low and glowing",,{0} [[ember.p]] left behind ## [[ember.a]] left behind,ev:dim,
+ev.point,"{0} times a shiner swelled until it pulled itself tight into a hard point of light ## once, a shiner swelled until it pulled itself tight into a hard point of light",,{0} [[star.p]] formed ## [[star.a]] formed,ev:point,
+ev.bright,"{0} bursts of light, each leaving a tiny white diamond ## a burst of light that left a tiny white diamond",,{0} [[star.p]] burst into [[gem.p]] ## [[star.a]] burst into [[gem.a]],ev:bright,
+ev.neutron,"{0} hard collisions that came out as a little square, breathing ## a hard collision that came out as a little square, breathing",,{0} [[breather.p]] made ## [[breather.a]] made,ev:neutron,
+ev.magnetic,{0} meetings that came out as a diamond of two colours ## a meeting that came out as a diamond of two colours,,{0} [[twotone.p]] made ## [[twotone.a]] made,ev:magnetic,
+ev.pulsing,{0} spinning collisions that came out beating like a heart ## a spinning collision that came out beating like a heart,,{0} [[beater.p]] made ## [[beater.a]] made,ev:pulsing,
+ev.dark,"{0} times something grew so heavy it went black and swallowed all round it ## once, something grew so heavy it went black and swallowed all round it",,{0} [[dark.p]] (too much weight in one place) ## [[dark.a]] (too much weight in one place),ev:dark,
+ev.rift,"{0} times the sheet cracked across and tore ## once, the sheet cracked across and tore",,{0} [[tear.p]] ## [[tear.a]],ev:rift,
+ev.duck,{0} rubber ducks where something went dark ## a rubber duck where something went dark,,{0} rubber ducks instead of dark circles ## a rubber duck instead of a dark circle,ev:duck,
+ev.spindle,"{0} times one point circled another until the circling came undone ## once, one point circled another until the circling came undone",,"{0} unwindings, like thread off a spool ## an unwinding, like thread off a spool",ev:spindle,
+ev.string,"{0} long chases, one point after another ## a long chase, one point after another",,"{0} chases, one point tied to another as if on a string ## a chase, one point tied to another as if on a string",ev:string,
+ev.weave,"{0} times five sat perfectly still together ## once, five sat perfectly still together",,"{0} stillnesses, five at a time ## a stillness, five at once",ev:weave,
+ev.pat_prism,{0} three-cornered loops that held ## a three-cornered loop that held,,{0} prisms (what their edges touch takes the first point's colour) ## a prism (what its edges touch takes the first point's colour),ev:pat_prism,
+ev.pat_knot,{0} loops tied with a line inside ## a loop tied with a line inside,,{0} knots (what their edges touch turns into leftovers to gather) ## a knot (what its edges touch turns into leftovers to gather),ev:pat_knot,
+ev.pat_gate,{0} four-cornered loops ## a four-cornered loop,,"{0} gates, locking in what is inside ## a gate, locking in what is inside",ev:pat_gate,
+ev.pat_key,{0} loops with two lines sticking out ## a loop with two lines sticking out,,{0} keys ## a key,ev:pat_key,
+ev.pat_lens,{0} round loops of five ## a round loop of five,,{0} lenses (glass that breaks into gems when cracked) ## a lens (glass that breaks into gems when cracked),ev:pat_lens,
+ev.dimrelic,"{0} deep coals, each made of two embers ## a deep coal made of two embers",,"{0} ember [[relic.p]], each worth a hundred embers ## an ember [[relic.a]], worth a hundred embers",ev:dimrelic,
+ev.brightrelic,{0} glassy bursts that left something with edges ## a glassy burst that left something with edges,,"{0} bright [[relic.p]], each worth a hundred gems ## a bright [[relic.a]], worth a hundred gems",ev:brightrelic,
+ev.fx_throw,"{0} shoves, things pushed straight out of a ring ## a shove, things pushed straight out of a ring",,the pushing colour at work {0} times (harder the more energy a shiner has) ## the pushing colour at work once (harder the more energy a shiner has),ev:fx_throw,
+ev.fx_fling,"{0} times things were swung round and flung away ## once, things were swung round and flung away",,the flinging colour at work {0} times ## the flinging colour at work once,ev:fx_fling,
+ev.fx_orbit,"{0} times things were set circling ## once, things were set circling",,the circling colour at work {0} times (several together share their pull) ## the circling colour at work once (several together share their pull),ev:fx_orbit,
+ev.fx_whirl,"{0} times things were spiralled in ## once, things were spiralled in",,the whirling colour at work {0} times ## the whirling colour at work once,ev:fx_whirl,
+ev.fx_catch,"{0} times things were pulled straight in ## once, things were pulled straight in",,the catching colour at work {0} times ## the catching colour at work once,ev:fx_catch,
+ev.fx_snare,"{0} times things were braked to a stop ## once, things were braked to a stop",,the braking colour at work {0} times ## the braking colour at work once,ev:fx_snare,
+ev.fx_eclipse,{0} things gone black ## one thing gone black,,"{0} things blackened by the black ones, and black ones themselves after ## one thing blackened by the black ones, and a black one itself after",ev:fx_eclipse,
+ev.fx_crystalize,{0} things gone white ## one thing gone white,,"{0} things whitened by the white ones, and hard as glass after ## one thing whitened by the white ones, and hard as glass after",ev:fx_crystalize,
+ev.fx_enlarge,{0} things that swelled and shrank ## one thing that swelled and shrank,,{0} things breathing bigger and smaller beside a breather ## one thing breathing bigger and smaller beside a breather,ev:fx_enlarge,
+ev.fx_tint,{0} things that changed colour ## one thing that changed colour,,{0} things taking a two-tone's colours ## one thing taking a two-tone's colours,ev:fx_tint,
+ev.fx_pulse,{0} things set beating ## one thing set beating,,{0} breathers and two-tones set beating in time with a beater ## [[breather.a]] or [[twotone.a]] set beating in time with a beater,ev:fx_pulse,
+ev.fx_depth,{0} circles set down that set things spinning ## a circle set down that set things spinning,,"{0} spinning circles, paid for in embers ## a spinning circle, paid for in embers",ev:fx_depth,
+ev.fx_balance,{0} squares set down that held things still ## a square set down that held things still,,"{0} squares of stillness, paid for in gems ## a square of stillness, paid for in gems",ev:fx_balance,
+got.bright,{0} tiny white diamonds ## a single tiny white diamond,,{0} [[gem.p]] ## a single [[gem.s]],ev:bright,
+got.dim,{0} dull glowing embers ## a single dull glowing ember,,{0} [[ember.p]] ## a single [[ember.s]],ev:dim,
+got.neutron,{0} little breathing squares ## one little breathing square,,{0} [[breather.p]] ## one [[breather.s]],ev:neutron,
+got.magnetic,{0} two-coloured diamonds ## one two-coloured diamond,,{0} [[twotone.p]] ## one [[twotone.s]],ev:magnetic,
+got.pulsing,{0} beating triangles ## one beating triangle,,{0} [[beater.p]] ## one [[beater.s]],ev:pulsing,
