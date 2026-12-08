@@ -1124,8 +1124,9 @@ function riftPoly(P,pts,w,seed){ // a jagged filled polygon (three scars merged 
 const DARK_RING_COLS=['255,150,40','255,120,20']; // the Dark Remnant's two glowing rings (a Rift's edges too; the journal's drawings wash in them)
 const RELIC_EDGE={brown:'178,140,235',white:'255,214,110',neutron:'255,150,95',pulsing:'130,225,255'}; // a relic's soft outline, by kind (a Magnetic one: its two colours)
 // ── A drawing, as the Journal draws a page's picture (and a shop's card its tool's demo): a scene's ending (evSketch's list) as a hand's strokes, washed in like watercolour; inkStrokes (content.js) draws them ──
+function skRnd(seed){let h=2166136261;for(const c of String(seed))h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296;};} // a hand's chance, the same every time for the same seed (a drawing never twice the same, and always the same)
 function skStrokes(sk,seed){ // the list as a hand's strokes (each a wobbling line of points; inkStrokes draws them): never twice the same (seed: its page)
-  let h=2166136261;for(const c of String(seed))h=Math.imul(h^c.charCodeAt(0),16777619);const rnd=()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296;},j=v=>(rnd()-0.5)*v;
+  const rnd=skRnd(seed),j=v=>(rnd()-0.5)*v;
   const a=sk[0],S=[],put=(p,c,f,w)=>S.push({p,c,f,w}),line=(x0,y0,x1,y1,c,w)=>{const l=Math.hypot(x1-x0,y1-y0);put([[x0,y0],[(x0+x1)/2+j(l*0.06),(y0+y1)/2+j(l*0.06)],[x1,y1]],c,null,w);},
     ring=(x,y,r,c,f,w,n0)=>{const n=n0||Math.max(8,Math.round(10+r*40)),a0=rnd()*6.28,p=[];for(let i=0;i<=n+1;i++){const t=a0+i/n*6.2832,q=r*(1+j(0.09));p.push([x+Math.cos(t)*q,y+Math.sin(t)*q]);}put(p,c,f,w);},
     poly=(x,y,r,n,rot,c,f)=>{const p=[];for(let i=0;i<=n;i++){const t=rot+i/n*6.2832;p.push([x+Math.cos(t)*r*(1+j(0.08)),y+Math.sin(t)*r*(1+j(0.08))]);}p[n]=p[0];put(p,c,f,1.2);},

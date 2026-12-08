@@ -311,7 +311,7 @@ function initGame(){ // a new map: score and depth start over; items, resources 
 function advanceTurn(){ // time moves on (a move) by one time of day; the spill spreads a ring (from the very first move)
   if(mpPass()){updateHint();return;}
   if(pday&&pdOn())pday.i++; // (the Parade Day parade moves on a hex) // (playing together: the next player's turn first, until everyone has had theirs)
-  awardConstellations();freedShops();clock+=STEP_H;wxTick();
+  awardConstellations();freedShops();clock+=STEP_H;if(clock<=24)jot('tod',{ring:turn+1,fog:wxOn('fog')?fogR():0});wxTick();
   if(clock>24){clock=24;endDay('midnight',0);return;} // after Midnight: the day ends (the new day starts once it has all fallen in)
   turn++;addRing(turn);redistribute();iceForm();checkVoidAccess();flotDrift();showTurn();}
 const iceSev=()=>wxOn('cold')?wx.cold+(wxSnow()?1:0)+(wxBliz()?1:0):0; // how hard the cold is: 1 (Cold) … 5 (a Blizzard at its strongest)
@@ -323,18 +323,19 @@ function iceForm(){ // in the cold, new ice forms each time of day (after the sp
   if(clock<=6){const r1=ring(1).map(a=>K(...a)).filter(k=>{const d=cells[k];return d&&!d.cap&&!d.isVoid&&!d.ice&&!d.shop&&k!==K(pQ,pR);});for(let i=cnt((T.icePoint!=null?T.icePoint:1)*S);i>0&&r1.length;i--)cells[r1.splice((Math.random()*r1.length)|0,1)[0]].ice=1;} // round the Point at the day's start
   const C=Object.keys(cells).filter(ok);if(!C.length)return;const ew=T.iceEdgeW!=null?T.iceEdgeW:2,W=C.map(k=>{const[q,r]=parseK(k);return cellRing(q,r)>=turn?ew:1;});let tw=W.reduce((a,b)=>a+b,0);
   for(let i=cnt((T.iceAny!=null?T.iceAny:0.35)*S*(morn?(T.iceMorning!=null?T.iceMorning:2):1));i>0&&tw>0;i--){let u=Math.random()*tw,j=0;while(j<C.length-1&&(u-=W[j])>0)j++;if(!ok(C[j])){tw-=W[j];W[j]=0;continue;}
-    clump(C[j],1+cnt((T.iceClump!=null?T.iceClump:0.8)*(S-1)));tw-=W[j];W[j]=0;}}
+    clump(C[j],1+cnt((T.iceClump!=null?T.iceClump:0.8)*(S-1)));tw-=W[j];W[j]=0;}
+  if(!jlog.some(e=>e.k==='ice'&&e.day===day)&&Object.values(cells).some(c=>c.ice))jot('ice',{sn:wxSnow()?1:0,sev:S});}
 const canRest=()=>!asleep&&(MP.on?mpMine():(tired()||clock<24&&(phase==='move'||phase==='captured')))&&currentView==='map'&&!menuOpen&&!shopUI&&phase!=='collapse'&&phase!=='ended'&&phase!=='gameover'; // Midnight, on the map: the day can be ended (Rest is the only way: no moves at Midnight)
 function rest(){if(!canRest())return; // Rest, whenever and however you come to it (any time of day, at Midnight, out of water): asleep through to the next day's Morning (Wake at; a wake-up call's
   // Dawn), the day going on without you, its collapse too (sleepUntil) — with the Alarm clock, before Midnight, a nap of Nap length times of day. Out of water, the tide first carries you a hex in (restTide)
   if(MP.on){if(tired()){buoy.dunk={t0:performance.now(),d:1,ms:900};buoy.rested=true;}if(MP.role==='guest'){mpSend('rest');return;}advanceTurn();updateHint();saveMap();return;} // (playing together the times of day are shared: Rest passes one)
-  const note=dry()?restTide():null;sleepUntil(hasAlarm()&&clock<24?Math.min(24,clock+(T.mapNapSteps||2)*STEP_H):24+wakeH(),note);}
+  const note=dry()?restTide():null;if(note)jot('tide',{held:anchored()?1:0});sleepUntil(hasAlarm()&&clock<24?Math.min(24,clock+(T.mapNapSteps||2)*STEP_H):24+wakeH(),note);}
 const clockStr=(h=clock)=>(h>24&&(h-=24),TIMES[h])||TIMES[Math.max(3,Math.floor(h/3)*3)]||TIMES[3];
-function showTurn(){neb({cmd:'clock',clock,day});mapHistKeep();if(buoy.rested&&clock<24&&!asleep){buoy.rested=false;buoy.under=false;buoy.dunk={t0:performance.now()+400,d:-1,ms:900};} // morning: up again // (the surface's run: a Daily Wonder ends at its time)
+function showTurn(){neb({cmd:'clock',clock,day});mapHistKeep();if(buoy.rested&&clock<24&&!asleep){jot('wake');buoy.rested=false;buoy.under=false;buoy.dunk={t0:performance.now()+400,d:-1,ms:900};} // morning: up again // (the surface's run: a Daily Wonder ends at its time)
   const el=document.getElementById('turn-label');turnLabel(el);el.classList.add('show');clearTimeout(turnTimer);turnTimer=setTimeout(()=>el.classList.remove('show'),1200);} // (always shown; it glows when the time changes)
 
 function anchored(){return !!(buoyKit&&buoyKit.anchor&&buoyKit.slots.hull.slice(0,kitCounts(buoyKit).hull).some(id=>{const it=shopItem(id);return it&&it.fx.anchor;}));} // an anchor on the hull mount, and down
-function anchorSet(down){if(!buoyKit)return;buoyKit.anchor=down;kitSave(buoyKit);syncDock();}
+function anchorSet(down){if(!buoyKit)return;jot('anchor',{down:down?1:0});buoyKit.anchor=down;kitSave(buoyKit);syncDock();}
 function restTide(){ // resting with the barrel dry, the tide carries you a hex in toward the Point (if a hex that way can be entered), where you can drink again (you wake beside the light: waterNear) —
   // not frozen in, not beside the light already, not anchored. What it did, for the feed (null: nothing)
   if(wxSnow()||waterLit())return null;if(anchored())return txt('map.anchor.held_d');
@@ -354,12 +355,12 @@ const wxOn=t=>(wx[t]||0)>0,wxStorm=()=>wxOn('wind')&&wxOn('rain')&&wxOn('hot'),w
   fogL=()=>(fogR()+0.5)*HEX*1.732,fogSee=(x,y)=>{if(!wxOn('fog'))return 1;const[bx,by]=a2w(pQ,pR);return Math.max(0,Math.min(1,(fogL()-Math.hypot(x-bx,y-by))/(HEX*0.8)+0.5));}; // fog: how far you can make out (the hexes you can target, to their edge), and how much of what is at x, y shows (1 near, 0 lost in it: not drawn, not pointed at)
 function wxName(){if(wxBliz())return txt('wx.blizzard');if(wxStorm())return txt('wx.storm');if(wxSnow())return txt('wx.snow');const L=WX_TYPES.filter(wxOn);return L.length?L.map(t=>txt('wx.'+t)+(wx[t]>1?' '+'+'.repeat(wx[t]-1):'')).join(' · '):txt('wx.calm');}
 function wxOpenHex(){const L=Object.keys(cells).filter(k=>{const c=cells[k];return c&&!c.cap&&!c.isVoid&&!c.flot&&!c.ice&&!c.rift&&!c.shop&&k!==K(pQ,pR);});return L.length?L[(Math.random()*L.length)|0]:null;}
-function wxFling(why){const k=wxOpenHex();if(!k)return;dropSession();buoyTo(...parseK(k),'fire');feed(txt('wx.flung'),txt('wx.flung_d',pQ,pR));jot('fling');}
-function wxShopHit(k,why){const c=cells[k];if(!c)return;if(c.shop){const n=(SHOPS[c.shop.id]||{}).n;c.shop=null;feed(txt('wx.shop_lost',n||''),txt(why==='tornado'?'wx.shop_lost_t':'wx.shop_lost_l'));}if(k===K(0,0))for(const id in SHOPS)if(SHOPS[id].street){wxDown[id]=day;}}
+function wxFling(why){const k=wxOpenHex();if(!k)return;dropSession();buoyTo(...parseK(k),'fire');feed(txt('wx.flung'),txt('wx.flung_d',pQ,pR));jot('fling',{ring:cellRing(pQ,pR)});}
+function wxShopHit(k,why){const c=cells[k];if(!c)return;if(c.shop){const n=(SHOPS[c.shop.id]||{}).n;jot('shoplost',{id:c.shop.id,why:why||''});c.shop=null;feed(txt('wx.shop_lost',n||''),txt(why==='tornado'?'wx.shop_lost_t':'wx.shop_lost_l'));}if(k===K(0,0))for(const id in SHOPS)if(SHOPS[id].street){wxDown[id]=day;}}
 function wxTick(){if(SCENE||MP.on)return;if(day<=1){wx={};wxLeft={};tornado=null;syncDock();return;} /* the first day is always calm */const P=T.wxChance!=null?T.wxChance:0.05,was=wxName();
   for(const t of WX_TYPES){if(wxOn(t)){if(--wxLeft[t]<=0)wx[t]=0;continue;}const r=Math.random();if(r<P){wx[t]=r<P*0.15?3:r<P*0.4?2:1;wxLeft[t]=2+wx[t]*2;if(t==='wind')wxDir=(Math.random()*6)|0;}}
   if(wxOn('hot')&&wxOn('cold')){wx.hot=wx.cold=0;} // (hot and cold cancel)
-  if(wxOn('rain')&&!wxSnow()&&drinks<waterMax()){drinks++;syncDock();}
+  if(wxOn('rain')&&!wxSnow()&&drinks<waterMax()){drinks++;if(!jlog.some(e=>e.k==='water'&&e.s==='rain'&&e.day===day))jot('water',{s:'rain'});syncDock();}
   for(const k in cells){const c=cells[k];if(!c.ice)continue;if(wxSnow()){if(Math.random()<Math.min(0.9,(T.iceGrow!=null?T.iceGrow:0.06)*iceSev())){const n=neighbors(c.q,c.r).map(a=>K(...a)).filter(x=>{const d=cells[x];return d&&!d.cap&&!d.isVoid&&!d.ice&&!d.shop&&x!==K(pQ,pR);});if(n.length)cells[n[(Math.random()*n.length)|0]].ice=1;}} // snow: ice binds together and grows
     else if(++c.ice>2+iceSev()||Math.random()<0.35/Math.max(1,iceSev())||!wxOn('cold')&&Math.random()<0.6)delete c.ice;} // it drifts off as the day goes on (the harder the cold, the longer it holds)
   { // the ice drifts: a hex a time of day, downwind when it blows, else out from the Point (in the cold that formed it at the source); off the spill's edge, it floats away
@@ -367,12 +368,12 @@ function wxTick(){if(SCENE||MP.on)return;if(day<=1){wx={};wxLeft={};tornado=null
     const L=Object.keys(cells).filter(k=>cells[k].ice).map(k=>cells[k]).sort((a,b)=>key(b)-key(a));
     for(const c of L){let to=null;if(wd){to=K(c.q+wd[0],c.r+wd[1]);}else{const r0=cellRing(c.q,c.r),o=neighbors(c.q,c.r).filter(a=>cellRing(...a)>r0);if(o.length)to=K(...o[(((c.q*7+c.r*13+turn)%o.length)+o.length)%o.length]);}
       if(to&&!cells[to]){delete c.ice;continue;}if(to&&ok(to)){cells[to].ice=c.ice;delete c.ice;}}}
-  if(wxStorm()){if(!tornado){const k=wxOpenHex();if(k){const[q,r]=parseK(k);tornado={q,r};feed(txt('wx.tornado'),txt('wx.tornado_d'));}}
+  if(wxStorm()){if(!tornado){const k=wxOpenHex();if(k){const[q,r]=parseK(k);tornado={q,r};jot('tornado',{ring:cellRing(q,r),near:hexD(tornado,here())});feed(txt('wx.tornado'),txt('wx.tornado_d'));}}
     else{const d=DIRS[(wxDir+[-1,0,0,1][(Math.random()*4)|0]+6)%6];tornado.q+=d[0];tornado.r+=d[1];const k=K(tornado.q,tornado.r);if(!cells[k]||cells[k].isVoid&&!(tornado.q===0&&tornado.r===0))tornado=null;else{wxShopHit(k,'tornado');if(tornado.q===pQ&&tornado.r===pR)wxFling();}}
-    if(Math.random()<(T.wxLightning!=null?T.wxLightning:0.5)){wxFlash=performance.now();setTimeout(()=>sfx('thunder',0.5),300+Math.random()*900);if(Math.random()<0.25){wxStun=1;const lost=wreckCheck('rift');feed(txt('wx.struck'),txt('wx.struck_d')+(lost.length?' '+txt('map.wreck.lost',lost.map(id=>(shopItem(id)||{}).n||id).join(', ')):''),'no');}
-      else{const L=Object.keys(SHOPS).filter(id=>shopIsOpen(id,clock,run));if(L.length){const id=L[(Math.random()*L.length)|0];wxDown[id]=day;feed(txt('wx.bolt',SHOPS[id].n),txt('wx.bolt_d'));}}}}
+    if(Math.random()<(T.wxLightning!=null?T.wxLightning:0.5)){wxFlash=performance.now();setTimeout(()=>sfx('thunder',0.5),300+Math.random()*900);if(Math.random()<0.25){wxStun=1;const lost=wreckCheck('rift');jot('struck',{n:lost.length});feed(txt('wx.struck'),txt('wx.struck_d')+(lost.length?' '+txt('map.wreck.lost',lost.map(id=>(shopItem(id)||{}).n||id).join(', ')):''),'no');}
+      else{const L=Object.keys(SHOPS).filter(id=>shopIsOpen(id,clock,run));if(L.length){const id=L[(Math.random()*L.length)|0];wxDown[id]=day;jot('bolt',{id});feed(txt('wx.bolt',SHOPS[id].n),txt('wx.bolt_d'));}}}}
   else tornado=null;
-  const now=wxName();if(now!==was){feed(txt('wx.now',now),txt(wxStorm()?'wx.storm_d':wxBliz()?'wx.blizzard_d':wxSnow()?'wx.snow_d':'wx.change_d'));jot('wx',{n:now});}syncDock();}
+  const now=wxName();if(now!==was){feed(txt('wx.now',now),txt(wxStorm()?'wx.storm_d':wxBliz()?'wx.blizzard_d':wxSnow()?'wx.snow_d':'wx.change_d'));jot('wx',{n:now,w:Object.assign({},wx),dir:wxDir,st:wxStorm()?1:0,sn:wxSnow()?1:0,bz:wxBliz()?1:0});}syncDock();}
 function wxDraw(now){const c=mctx;
   if(tornado&&cells[K(tornado.q,tornado.r)]){const[x,y]=w2s(...a2w(tornado.q,tornado.r));c.save();c.strokeStyle='rgba(60,60,70,0.75)';c.lineWidth=3;for(let i=0;i<6;i++){c.beginPath();c.ellipse(x,y-i*HEX*0.12,HEX*(0.12+i*0.08),HEX*(0.05+i*0.02),now/300+i,0,6.2832);c.stroke();}c.restore();} // the tornado's funnel
   const any=WX_TYPES.some(wxOn);if(!any&&!(now-wxFlash<300))return;c.save();
@@ -451,7 +452,7 @@ let wreckNote=null;
 function riftCell(k,ang,mine){ // a Rift tore the surface: the hex is gone (a scar), and the open hexes beside it are brightened, cleared as a bright clear is (their value theirs, kept). Gone at Midnight (a new map). mine: you tore it (riftWreck)
   const c=cells[k];if(!c||c.cap||c.isVoid)return;const lost=c.v;Object.assign(c,{isVoid:true,v:0,rift:{a:ang||0,t0:performance.now()}});
   for(const[q,r]of neighbors(c.q,c.r)){const nk=K(q,r),n=cells[nk];if(!n||n.isVoid||n.cap)continue;Object.assign(n,{cap:true,capVal:n.v,kind:'bright',shop:null,tally:{}});delete n.shot;delete n._im;dayCnt.b++;score=Math.round((score+n.v)*100)/100;captureOrder.push({keys:[nk],mergeId:null});clearFx[nk]={t0:null};}riftFxAdd(k,[]);
-  pool=Math.max(0,pool-lost);nebulaCellKey=null;phase='captured';detectMerges();redistribute();feed(txt('map.rift'),txt('map.rift_tore'));jot('rift');if(!(mine&&!SCENE&&!MP.on&&riftWreck(k)))riftEvict(k);dangerift();if(ringCheck()){updateHint();saveMap();return;}updateHint();saveMap();}
+  pool=Math.max(0,pool-lost);nebulaCellKey=null;phase='captured';detectMerges();redistribute();feed(txt('map.rift'),txt('map.rift_tore'));jot('rift',{ring:cellRing(...parseK(k))});if(!(mine&&!SCENE&&!MP.on&&riftWreck(k)))riftEvict(k);dangerift();if(ringCheck()){updateHint();saveMap();return;}updateHint();saveMap();}
 function dangerift(){ // the dim fortune Dangerift (checked after every clear, of any kind): a bright clear beside a Rift is removed, a dark one becomes Rift too, and so on
   if(!runBad(run,'dangerift'))return;let n=0,more=true;const now=performance.now();
   while(more){more=false;for(const k in cells){const c=cells[k];if(!c.rift)continue;for(const[q,r]of neighbors(c.q,c.r)){const nk=K(q,r),d=cells[nk];if(!d||!d.cap||d.isVoid)continue;
@@ -469,7 +470,7 @@ function riftsDraw(now){ // every Rift's scar, in the Dark Remnant's pulsing glo
   drawRiftGlow(mctx,P,now,HEX/160);}
 function completeCaptureForCell(cellKey,kind,tally){
   const c=cells[cellKey];if(!c||c.cap)return;
-  c.cap=true;c.capVal=c.v;c.kind=kind;c.shop=null;c.tally=tally||{};popPlace(cellKey);if(kind!=='dark')waterFill('clear');delete c.shot;delete c._im;if(kind==='dark')dayCnt.d++;else dayCnt.b++;jot('clear',{kind:kind==='dark'?'dark':'bright',v:+(c.v||0).toFixed(2)});
+  c.cap=true;c.capVal=c.v;c.kind=kind;c.shop=null;c.tally=tally||{};popPlace(cellKey);if(kind!=='dark')waterFill('clear');delete c.shot;delete c._im;if(kind==='dark')dayCnt.d++;else dayCnt.b++;jot('clear',{kind:kind==='dark'?'dark':'bright',v:+(c.v||0).toFixed(2),ring:cellRing(c.q,c.r)});
   score=Math.round((score+c.v)*100)/100;
   captureOrder.push({keys:[cellKey],mergeId:null});
   phase='captured';
@@ -497,7 +498,7 @@ function sleepStep(){if(!asleep)return;if(phase==='collapse'||pendingEnd)return;
 // cover does not work that day (powered). Batteries are bought by the pack (fx.battery) at the Corner Store, BRiGHT IDEAS, Magnets & Stuff, THE PULSE and Premium Neutrinos
 let batteries=0,powerDay=-1,powerOn={};const BATT_GEAR=[['alarm',1],['walkman',2]];
 const powered=id=>!BATT_GEAR.some(g=>g[0]===id)||(powerDay===day?!!powerOn[id]:true); // (before the first day's payment: on)
-function batteryDay(){powerDay=day;powerOn={};const off=[];for(const[id,n]of BATT_GEAR){if(!disc.has('up:'+id))continue;if(batteries>=n){batteries-=n;powerOn[id]=1;}else off.push(shopItem(id)?shopItem(id).n:id);}if(off.length)feed(txt('map.batt.out'),txt('map.batt.out_d',off.join(', '),batteries),'no');}
+function batteryDay(){powerDay=day;powerOn={};const off=[];for(const[id,n]of BATT_GEAR){if(!disc.has('up:'+id))continue;if(batteries>=n){batteries-=n;powerOn[id]=1;}else off.push(shopItem(id)?shopItem(id).n:id);}if(BATT_GEAR.some(g=>disc.has('up:'+g[0])))jot('batt',{left:batteries,off:off.length});if(off.length)feed(txt('map.batt.out'),txt('map.batt.out_d',off.join(', '),batteries),'no');}
 const hasAlarm=()=>disc.has('up:alarm')&&powered('alarm');
 // The Mini fridge (Magnets & Stuff, kept): bottles bought go into it, not down you, up to what it holds (Fridge holds); a move with the barrel dry takes one from it.
 // Clicking the water in the dock drinks one now (your next move is on it): one drink a time of day, as ever
@@ -514,11 +515,11 @@ function waterWhy(){ // what the water is doing, and why: one account for the fe
   const n=drinks,M=waterMax();if(wxSnow()&&n>0)return[txt('map.water.frozen',n,M),txt(bottle||fridge?'map.water.frozen_alt':'map.water.frozen_d')];
   if(n<=0)return[txt('map.water.out'),txt(wxSnow()?'map.water.frozen_d':waterLit()?'map.water.out_lit':anchored()?'map.water.out_anchor':'map.water.out_d')];
   return[txt('map.water.slot',n,M),bottle?txt('map.water.slot_bottle'):''];}
-function waterFill(why){if(wxSnow())return; /* (frozen: it cannot take any) */if(drinks>=waterMax())return;drinks=waterMax();if(why)feed(txt('map.water.filled'),txt('map.water.filled_'+why,drinks));syncDock();}
+function waterFill(why){if(wxSnow())return; /* (frozen: it cannot take any) */if(drinks>=waterMax())return;jot('water',{s:'fill',why:why||'',was:drinks,max:waterMax()});drinks=waterMax();if(why)feed(txt('map.water.filled'),txt('map.water.filled_'+why,drinks));syncDock();}
 function waterNear(){if(waterLit())waterFill('near');} // beside a bright hex or the Point: the barrel is filled
-function waterDrinkMove(from){let n=1;if(from&&wxOn('wind')){const dq=Math.sign(pQ-from.q),dr=Math.sign(pR-from.r),d=DIRS.findIndex(([a,b])=>a===dq&&b===dr);if(d===wxDir)n=0;else if(d===(wxDir+3)%6)n=2;} // the wind at your back: no drink; against it: two
-  if(wxOn('hot'))n++;for(let i=0;i<n;i++)waterDrink();} // (Hot: one more)
-function waterDrink(){if(SCENE||MP.on)return;if(bottle){bottle=0;}else if(drinks>0&&!wxSnow())drinks--; /* (Snow: the barrel is frozen) */else if(fridge>0)fridge--;syncDock();} // (the barrel dry: a bottle from the fridge)
+function waterDrinkMove(from){let n=1,wd=0;if(from&&wxOn('wind')){const dq=Math.sign(pQ-from.q),dr=Math.sign(pR-from.r),d=DIRS.findIndex(([a,b])=>a===dq&&b===dr);if(d===wxDir){n=0;wd=1;}else if(d===(wxDir+3)%6){n=2;wd=-1;}} // the wind at your back: no drink; against it: two
+  if(wxOn('hot'))n++;for(let i=0;i<n;i++)waterDrink();return{dk:n,wd};} // (Hot: one more) (what it drank, and the wind: 1 at your back, -1 against: for the Journal)
+function waterDrink(){if(SCENE||MP.on)return;if(bottle){bottle=0;}else if(drinks>0&&!wxSnow()){if(!--drinks)jot('water',{s:'dry'});} /* (Snow: the barrel is frozen) */else if(fridge>0)fridge--;syncDock();} // (the barrel dry: a bottle from the fridge)
 function trawl(path){if(!path||SCENE||MP.on||!kitOn(f=>f.troll))return;let n=0,h=0;for(const p of path){const c=cells[K(p.q,p.r)];if(c&&c.cap&&c.kind!=='dark'){n+=Math.ceil((c.capVal||0)*(T.mapTrollMult!=null?T.mapTrollMult:10));h++;}} // the Trolling net (a hull mount): sailing across bright clears, each one pays its value in Bright
   if(n>0){neb({cmd:'award',kind:'bright',n});feed(txt('map.troll',fmtN(n)),txt('map.troll_d',h));}}
 // ── Trash and recycling plants: trash your net scooped (on a surface, or off the lake beside you) is kept in your trash bag, oldest first. Over a hex beside you it goes:
@@ -580,7 +581,7 @@ function doMove(tq,tr){
   const tc=cells[K(tq,tr)];
   if(tc&&tc.isVoid&&voidOpen&&tq===0&&tr===0){const ok=cells[K(pQ,pR)];if(ok)ok.isP=false;descendDepth();return;}
   const ok=cells[K(pQ,pR)];if(ok)ok.isP=false;trawl((getMoves().find(m=>m.q===tq&&m.r===tr)||{}).path);
-  jot('move',{q:tq,r:tr});playRec('⛵ '+tq+','+tr,'from '+pQ+','+pR+(tc.kind?' · '+tc.kind:''),'move');pQ=tq;pR=tr;tc.isP=true;buoyGo('sail');focusCam(true,1);waterDrinkMove(ok);waterNear();if(tornado&&tornado.q===pQ&&tornado.r===pR)wxFling(); // (a move drinks; beside bright or the Point, the barrel fills)
+  const fr=cellRing(pQ,pR);playRec('⛵ '+tq+','+tr,'from '+pQ+','+pR+(tc.kind?' · '+tc.kind:''),'move');pQ=tq;pR=tr;tc.isP=true;buoyGo('sail');focusCam(true,1);jot('move',{q:tq,r:tr,ring:cellRing(tq,tr),fr,v:+(tc.v||0).toFixed(2),...waterDrinkMove(ok)});waterNear();if(tornado&&tornado.q===pQ&&tornado.r===pR)wxFling(); // (a move drinks; beside bright or the Point, the barrel fills)
   advanceTurn();if(!MP.on&&runBad(run,'slowmove')&&phase!=='collapse'&&phase!=='gameover')advanceTurn();if(phase==='collapse'){updateHint();saveMap();return;}if(phase!=='gameover')phase='move';
   if(phase==='move'&&!tired()&&!getMoves().length){phase='gameover';gameOverReason=txt('map.go.nomoves');}
   updateHint();saveMap();
@@ -646,7 +647,7 @@ const MC=k=>Math.max(1,Math.round(T[k]!=null?T[k]:{mapSpindleCost:9,mapStringCos
 const straight=(q,r)=>q===pQ||r===pR||q+r===pQ+pR; // one of the six straight lines from your hex
 function keyOK(k){const c=cells[k];return!!(c&&!c.cap&&!c.isVoid&&!c.rift&&!c.shop&&!c.flot&&k!==K(pQ,pR)&&hexD(c,here())<=1);}
 function keyDark(k){if(!keyOK(k)){hexTap(k);return;}const n=MC('mapKeyDR');if((inv.key||0)<n){feed(txt('map.key.dr'),txt('map.this_takes_you_have',n,inv.key||0),'no');return;} // Keys: an open hex beside you locked shut into a Dark Remnant (its value with it)
-  spend('key',n);const c=cells[k];Object.assign(c,{cap:true,capVal:c.v,kind:'dark',shop:null,tally:{}});dayCnt.d++;jot('clear',{kind:'dark',v:+(c.v||0).toFixed(2)});clearFx[k]={t0:performance.now(),dk:true};score=Math.round((score+c.v)*100)/100;
+  spend('key',n);const c=cells[k];Object.assign(c,{cap:true,capVal:c.v,kind:'dark',shop:null,tally:{}});dayCnt.d++;jot('clear',{kind:'dark',v:+(c.v||0).toFixed(2),ring:cellRing(c.q,c.r)});clearFx[k]={t0:performance.now(),dk:true};score=Math.round((score+c.v)*100)/100;
   captureOrder.push({keys:[k],mergeId:null});detectMerges();redistribute();feed(txt('map.key.dr'),txt('map.key.dr_d',n));armed=null;ringCheck();updateHint();syncDock();saveMap();}
 function itemOK(k){const c=cells[k];if(!c)return false;if(armed==='test')return true;if(armed==='trash')return trashOK(k);if(armed==='seed')return seedOK(k); // what the armed item can act on: a Spindle a clear (or a hex not yet full), a String an open hex it has a straight line to, a Weave a bright clear
   return armed==='leash'?!!(c.cap||(!c.isVoid&&c.v<1)):armed==='dial'?!c.cap&&!c.isVoid&&!c.ice&&k!==K(pQ,pR)&&straight(c.q,c.r)&&dist(pQ,pR,c.q,c.r)<=fogR()&&!riftBetween(pQ,pR,c.q,c.r):armed==='key'?keyOK(k):isBright(k);}
@@ -1259,11 +1260,11 @@ function openBottle(d){ // clicked: the cork comes out and the letter is unrolle
  ripples.push({x:d.x,y:d.y,t:performance.now(),dk:onWhite(d.x,d.y),big:1}); // the empty bottle goes back on the water
   if(d.duck&&DUCK_TYPES[d.duck]){const v=DUCK_TYPES[d.duck],el=document.getElementById('letter'),nw=!(duckLog[d.duck]>0);neb({cmd:'giveDuck',type:d.duck});duckLog[d.duck]=(duckLog[d.duck]||0)+1; // a duck in a bottle: it joins your collection
     if(nw)pondPut(d.duck,d.x+Math.cos(d.hd+1.6)*HEX*0.8,d.y+Math.sin(d.hd+1.6)*HEX*0.8,performance.now()); // a new one goes straight onto the lake
-    letter={duck:d.duck};el.querySelector('.lt').textContent=(nw?txt('map.a_duck_you_have'):txt('map.a_duck_was_in'));el.querySelector('.lf').textContent=duckStar(v)+v.name;el.querySelector('.ln').textContent=txt('map.added_to_your_collection',duckLog[d.duck]);
+    letter={duck:d.duck};jot('bduck',{n:v.name,nw:nw?1:0});el.querySelector('.lt').textContent=(nw?txt('map.a_duck_you_have'):txt('map.a_duck_was_in'));el.querySelector('.lf').textContent=duckStar(v)+v.name;el.querySelector('.ln').textContent=txt('map.added_to_your_collection',duckLog[d.duck]);
     el.classList.remove('show');void el.offsetWidth;el.classList.add('show');hubEvent('map_bottle',[d.x,d.y]);return;}
   let rd=[];try{rd=JSON.parse(localStorage.getItem(LETTER_KEY)||'[]')||[];}catch(e){}
   const left=LETTERS.map((_,i)=>i).filter(i=>!rd.includes(i)),i=left.length?left[(Math.random()*left.length)|0]:(Math.random()*LETTERS.length)|0;if(!rd.includes(i))rd.push(i);try{localStorage.setItem(LETTER_KEY,JSON.stringify(rd));}catch(e){} // collected for good (the Guide's Letters); once every one is found, they come again
-  letter=LETTERS[i];const el=document.getElementById('letter');el.querySelector('.lt').textContent=letter.t;el.querySelector('.lf').textContent=letter.f;el.querySelector('.ln').textContent=txt('map.of_letters_collected_kept',rd.length,LETTERS.length);
+  letter=LETTERS[i];jot('letter',{f:letter.f,t:String(letter.t).slice(0,160)});const el=document.getElementById('letter');el.querySelector('.lt').textContent=letter.t;el.querySelector('.lf').textContent=letter.f;el.querySelector('.ln').textContent=txt('map.of_letters_collected_kept',rd.length,LETTERS.length);
   el.classList.remove('show');void el.offsetWidth;el.classList.add('show');hubEvent('map_bottle',[d.x,d.y]);}
 function closeLetter(){letter=null;document.getElementById('letter').classList.remove('show');evPump();}
 const LETTER_KEY='il_letters_v1';
@@ -1457,7 +1458,7 @@ function loadMap(){
 const nebEl=document.getElementById('neb');
 function neb(m){if(nebEl.contentWindow)nebEl.contentWindow.postMessage(m,'*');}
 function showNeb(on){nebEl.classList.toggle('show',on);musicUnder(on&&currentView==='level');if(on){nebEl.focus();try{nebEl.contentWindow.focus();}catch(e){}}else window.focus();}
-function enterNebula(cellKey){sfx('dive');hubLearn('hubcell');jot('dive');if(wxOn('hot'))waterDrink(); /* (Hot: a dive drinks one) */
+function enterNebula(cellKey){sfx('dive');hubLearn('hubcell');jot('dive',{ring:cellRing(...parseK(cellKey)),v:+((cells[cellKey]||{}).v||0).toFixed(2)});if(wxOn('hot'))waterDrink(); /* (Hot: a dive drinks one) */
   if(_mpFor){netOut({t:'enter',key:cellKey},_mpFor);return;} // a friend's surface: they play it, everyone watches
   if(MP.on){MP.surf={owner:MP.me,key:cellKey};netOut({t:'surf',owner:MP.me,key:cellKey,on:true});neb({cmd:'mpShare',on:true});} // (its frames, for everyone watching)
   const c=cells[cellKey];
@@ -2012,7 +2013,7 @@ function buyShow(){ // what a purchase did, everywhere it shows: the feed sums i
   for(const k of BUY_KINDS){const d=got[k]-had[k];if(!d)continue;(d<0?gone:came).push((d<0?'−':'+')+fmtN(Math.abs(d))+' '+curName(k));dockFx[k]={at:now,up:d>0};dockUp[k]=now;
     const el=document.querySelector('#hinv .slot[data-k="'+k+'"]');if(el&&lay){const r=el.getBoundingClientRect(),i=document.createElement('i');i.className=d>0?'up':'dn';i.textContent=(d<0?'−':'+')+fmtN(Math.abs(d));i.style.left=(r.left+r.width/2)+'px';i.style.top=(r.top-6)+'px';lay.appendChild(i);setTimeout(()=>i.remove(),1600);}}
   if(gone.length||came.length)feed(txt('map.buy.title',b.it.n),[...gone,...came].join(' · '));syncDock();}
-function shopBought(m){const it=shopItem(m.id);if(!it)return;if(m.ok&&it.fx.battery){batteries+=it.fx.battery;if(powerDay===day)for(const[id]of BATT_GEAR)if(!powerOn[id]&&disc.has('up:'+id)){const n=BATT_GEAR.find(g=>g[0]===id)[1];if(batteries>=n){batteries-=n;powerOn[id]=1;}} feed(txt('map.batt.got',it.fx.battery),txt('map.batt.have',batteries));syncDock();saveMap();} // (gear off today for want of them: on again)if(m.ok&&it.fx.refill){drinks=waterMax();feed(txt('map.water.refilled'),txt('map.water.slot',drinks,waterMax()));syncDock();saveMap();}if(m.ok)jot('buy',{id:m.id});if(m.ok&&it.fx.admit){dimAdmit=day;feed(txt('map.dim.admitted'),txt('map.dim.admitted_d'));saveMap();if(shopUI)renderShop();}if(m.ok&&it.fx.seed){seeds+=it.fx.seed;feed(txt('map.plant.bought'),txt('map.plant.seed_d',plantBud()));syncDock();saveMap();}if(m.ok&&it.fx.recprize){const L=RECORDS.filter(r=>r.g!=='hybrid'&&!recOwned(r,k=>disc.has(k))),r=L[(Math.random()*L.length)|0];if(r){disc.add('up:'+r.id);neb({cmd:'discover',id:'up:'+r.id});feed(txt('map.rec.found',r.n),txt('map.rec.g_'+r.g));syncDock();}} /* Dim's Carnival: a record won */if(m.ok&&it.fx.wake){wakeFor=day+1;feed(txt('map.sleep.call'),txt('map.sleep.call_d'));saveMap();}if(m.ok&&it.fx.water){if(fridgeCap()>0){fridge=Math.min(fridgeCap(),fridge+1);feed(txt('map.water.bottle'),txt('map.water.in_fridge',fridge,fridgeCap()));}else{bottle=1;bottleAt=day*24+clock;feed(txt('map.water.bottle'),txt('map.water.bottle_d'));}syncDock();saveMap();} /* (a fridge: kept cold, not drunk) */if(m.ok&&m.ship){flotPut({kind:'box',shop:it.shop,give:m.ship},shopHex(shopUI&&shopUI.key));feed(txt('good.ordered',it.n),txt('good.ordered_d',SHOPS[it.shop].n));}shopFlash={id:m.id,at:performance.now(),ok:!!m.ok};if(!m.ok)buySnap=null;else sfx('coin');feed((m.ok?txt('map.bought',m.msg):it.n),m.ok?SHOPS[it.shop].n:m.msg);
+function shopBought(m){const it=shopItem(m.id);if(!it)return;if(m.ok&&it.fx.battery){batteries+=it.fx.battery;if(powerDay===day)for(const[id]of BATT_GEAR)if(!powerOn[id]&&disc.has('up:'+id)){const n=BATT_GEAR.find(g=>g[0]===id)[1];if(batteries>=n){batteries-=n;powerOn[id]=1;}} feed(txt('map.batt.got',it.fx.battery),txt('map.batt.have',batteries));syncDock();saveMap();} // (gear off today for want of them: on again)if(m.ok&&it.fx.refill){drinks=waterMax();feed(txt('map.water.refilled'),txt('map.water.slot',drinks,waterMax()));syncDock();saveMap();}if(m.ok)jot('buy',{id:m.id});if(m.ok&&it.fx.admit){dimAdmit=day;feed(txt('map.dim.admitted'),txt('map.dim.admitted_d'));saveMap();if(shopUI)renderShop();}if(m.ok&&it.fx.seed){seeds+=it.fx.seed;feed(txt('map.plant.bought'),txt('map.plant.seed_d',plantBud()));syncDock();saveMap();}if(m.ok&&it.fx.recprize){const L=RECORDS.filter(r=>r.g!=='hybrid'&&!recOwned(r,k=>disc.has(k))),r=L[(Math.random()*L.length)|0];if(r){disc.add('up:'+r.id);neb({cmd:'discover',id:'up:'+r.id});feed(txt('map.rec.found',r.n),txt('map.rec.g_'+r.g));syncDock();}} /* Dim's Carnival: a record won */if(m.ok&&it.fx.wake){wakeFor=day+1;feed(txt('map.sleep.call'),txt('map.sleep.call_d'));saveMap();}if(m.ok&&it.fx.water){if(fridgeCap()>0){fridge=Math.min(fridgeCap(),fridge+1);feed(txt('map.water.bottle'),txt('map.water.in_fridge',fridge,fridgeCap()));}else{bottle=1;bottleAt=day*24+clock;feed(txt('map.water.bottle'),txt('map.water.bottle_d'));}syncDock();saveMap();} /* (a fridge: kept cold, not drunk) */if(m.ok&&m.ship){flotPut({kind:'box',shop:it.shop,give:m.ship},shopHex(shopUI&&shopUI.key));jot('order',{id:it.id});feed(txt('good.ordered',it.n),txt('good.ordered_d',SHOPS[it.shop].n));}shopFlash={id:m.id,at:performance.now(),ok:!!m.ok};if(!m.ok)buySnap=null;else sfx('coin');feed((m.ok?txt('map.bought',m.msg):it.n),m.ok?SHOPS[it.shop].n:m.msg);
   if(m.ok&&(it.fx.clock==='yesterday'||it.fx.clock==='tomorrow')){if(MP.role==='guest')mpSend('clock',{clock:it.fx.clock});else timeTravel(it.fx.clock);}
   else if(m.ok&&it.fx.clock&&MP.role==='guest')mpSend('clock',{clock:it.fx.clock});else if(m.ok&&it.fx.clock){timeShift(it.fx.clock);showTurn();const tl=document.getElementById('turn-label');tl.classList.add('bought');setTimeout(()=>tl.classList.remove('bought'),1800);updateHint();saveMap();} // the Clock smith turns the day's clock
   if(m.ok&&m.draw){document.getElementById('shop').classList.remove('show');currentView='overlay';showNeb(true);} // a Carnival card: the surface shows the draw (and the card picked) over the map; the shop comes back when it closes

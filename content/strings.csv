@@ -1197,37 +1197,175 @@ journal.empty,"Nothing is known yet.",the Journal,
 journal.map,"How everything becomes everything else. Point at a step to read it; click to keep it.",the Journal,
 journal.ch.days,"My days, each in its turn: what I did, and each thing I came upon as I came upon it. What each thing is follows, chapter by chapter.",the Journal,
 journal.day,Day {0},the Journal,
-journal.day_d,"Found today:",the Journal,
+jn.head,Day {0} · {1},the Journal (my words),0 = the day; 1 = the time of day
 jn.and,and,the Journal (my words),
-jn.wake,"I woke at {0} on the {1} day.",the Journal (my words),"0 = time of day; 1 = which day (5th)"
-jn.spill_up,"The spill had come out fuller than the day before — {0}% more of it, out of what the night had taken in.",the Journal (my words),0 = percent
-jn.spill_down,"The spill was thinner than the day before — {0}% less; the Rifts had taken their share.",the Journal (my words),0 = percent
-jn.spill_same,"The spill lay as it always had round the Point.",the Journal (my words),
-jn.move,"I sailed a hex.",the Journal (my words),
-jn.moves,"I sailed {0} hexes.",the Journal (my words),0 = how many
-jn.dive,"I went down into a surface.",the Journal (my words),
-jn.dives,"I went down into {0} surfaces.",the Journal (my words),0 = how many
-jn.clears,"I cleared {0} bright and {1} dark.",the Journal (my words),"0, 1 = clears"
-jn.rift,"A Rift tore open under my hands, and the sea there would not close.",the Journal (my words),
-jn.shop,"I called in at {0}.",the Journal (my words),0 = shops
-jn.buy,"I came away with {0}.",the Journal (my words),0 = what I bought
-jn.trash,"Into my bag went {0}.",the Journal (my words),0 = materials
-jn.trash_many,"The surface had become quite the mess, littered with what seemed the wrappings of my insatiable needs. What I could do about it, I was uncertain.",the Journal (my words),
-jn.seed,"I planted a seed in the dark of a Dark Remnant, and wondered what it would make of what I fed it.",the Journal (my words),
-jn.feed,"I fed my plant {0} piece(s) of {1}.",the Journal (my words),"0 = how many; 1 = material"
-jn.bloom,"At Midnight it bloomed: a {0} flower, a Dark Remnant beating in its heart. I left it to the collapse.",the Journal (my words),0 = material
-jn.bloom_picked,"At Midnight it bloomed — a {0} flower, a Dark Remnant beating in its heart — and I picked it.",the Journal (my words),0 = material
-jn.sing,"From the collapse I drew {0}.",the Journal (my words),0 = the card
-jn.sleep,"I rested, and slept until {0}.",the Journal (my words),0 = time of day
-jn.wreck,"The collapse tossed my buoy about: {0} thing(s) went overboard.",the Journal (my words),0 = how many
-jn.end,"Then Midnight came, and it all fell back into the Point.",the Journal (my words),
-jn.quiet,"A quiet stretch: little worth writing down.",the Journal (my words),
-jn.unknown0,"There is more to {0} than I understand yet.",the Journal (my words),0 = a chapter
-jn.unknown1,"I keep wondering what else {0} holds, if I ever come upon it.",the Journal (my words),0 = a chapter
-jn.unknown2,"Something about {0} still escapes me; I mean to find it out.",the Journal (my words),0 = a chapter
-jn.saw,"Then I witnessed it: {0}. {1}",the Journal (my words),"0 = the event; 1 = what is said of it"
-jn.learned,"I learned something: {0} — {1}",the Journal (my words),"0 = the subject; 1 = in short"
-jn.shop_new,"{0} opened its doors to me for the first time. “{1}”",the Journal (my words),"0 = the shop; 1 = its motto"
+jn.tod.3,small hours,the Journal (my words),
+jn.tod.6,dawn,the Journal (my words),
+jn.tod.9,morning,the Journal (my words),
+jn.tod.12,noon,the Journal (my words),
+jn.tod.15,afternoon,the Journal (my words),
+jn.tod.18,dusk,the Journal (my words),
+jn.tod.21,night,the Journal (my words),
+jn.tod.24,midnight,the Journal (my words),
+jn.at.3,"in the small hours, before dawn",the Journal (my words),
+jn.at.6,at dawn,the Journal (my words),
+jn.at.9,in the morning,the Journal (my words),
+jn.at.12,at noon,the Journal (my words),
+jn.at.15,in the afternoon,the Journal (my words),
+jn.at.18,at dusk,the Journal (my words),
+jn.at.21,late at night,the Journal (my words),
+jn.at.24,at midnight,the Journal (my words),
+jn.t.light.the,the light|a point of light out in the middle of the water (too bright to look at for long; everything out here seems to turn round it),"the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.buoy.the,"the buoy|the round float this all started on (more buoy than boat: a stubby mast, a little flag, a hatch on top)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.tile.a,"a tile|one of the six-sided patches the water is laid out in, edge to edge like floor tiles","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.tile.the,"the tile|the six-sided patch of water the buoy sits on (the water is laid out in them, edge to edge, like floor tiles)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.tile.p,"tiles|six-sided patches, laid edge to edge across the water like floor tiles","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.ring.p,"rings|rings (the tiles lie in rings round the light, one outside the next, which is the easiest way to say how far out the buoy is)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.spill.the,"the spill|the glowing paint spilled across the tiles (a spill, really: it spreads out from the light like a knocked-over drink)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.sheet.a,"a sheet|a flat, dark sheet (wide as a dance floor; the paint lies on it)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.sheet.the,"the sheet|the flat, dark sheet under the tile (the paint lies on it)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.speck.p,"specks|tiny sleeping specks of colour (six colours, like dried drops of paint)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.pen.the,the pen|the white fountain pen from the desk below (its nib is what wakes things),"the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.shiner.a,a shiner|a shiner (a woken speck: it swells and shines its own colour),"the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.shiner.p,"shiners|woken specks (shiners, for want of a better word: they swell and shine their colour)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.star.a,"a star|a hard point of light (a small copy of the big one in the middle: a star, then)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.star.p,"stars|hard little points of light (small copies of the big one in the middle: stars, then)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.ember.a,"an ember|an ember (dull, but still faintly warm-looking)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.ember.p,embers|embers (the dull ones left where a shiner burns out),"the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.gem.a,"a gem|a tiny white diamond (a gem, near enough)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.gem.p,"gems|tiny white diamonds (gems, near enough: what a star leaves when it bursts)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.breather.a,a breather|a little square that swells and shrinks as if breathing (a breather),"the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.breather.p,breathers|the little squares that breathe in and out (breathers),"the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.twotone.a,a two-tone|a diamond cut in two colours (a two-tone),"the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.twotone.p,two-tones|diamonds cut in two colours (two-tones),"the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.beater.a,"a beater|a small triangle that flips over and over and sends out a beam, like a heartbeat (a beater)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.beater.p,beaters|the small triangles that flip and beam like a heartbeat (beaters),"the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.dark.a,a dark circle|a huge dark circle (ringed in orange; it swallows whatever comes near),"the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.relic.a,"a relic|a relic (older-looking somehow, its edge soft and blurred)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.relic.p,"relics|the soft-edged ones, older-looking somehow (relics, it seems)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.tear.a,"a tear|a dark seam (a tear: a crack straight across, like glass giving way, then torn open)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.clean.a,"a clean tile|a clean tile (scrubbed clean, it glows a soft white afterwards)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.clean.p,"clean tiles|clean tiles (scrubbed clean, they glow a soft white afterwards)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.darktile.a,a dark tile|a dark tile (a great dark circle sits where its paint was),"the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.darktile.p,dark tiles|dark tiles (a great dark circle sits where the paint was),"the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.lake.the,"the lake|the open water beyond the tiles (a lake, it must be: no swell to speak of)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.cabin.the,"below deck|a little six-sided cabin down the hatch (a desk, a chest, a hammock, portholes: below deck)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.barrel.the,the barrel|the barrel of fresh water below deck,"the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.fallin.the,"the falling-in|the falling-in (at midnight everything — tiles, spill, the lot — slides back into the light)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.wake_first,"Woke {0} on [[buoy.the]]. Somewhere very far from the office, which was the whole idea of this holiday. These are notes on what there is to see.",the Journal (my words),0 = when
+jn.wake_day,Woke {0}.,the Journal (my words),0 = when
+jn.spill_up,[[spill.the]] came out fuller than yesterday — {0}% more of it.,the Journal (my words),0 = percent
+jn.spill_down,[[spill.the]] came out thinner than yesterday — {0}% less.,the Journal (my words),0 = percent
+jn.spill_same,[[spill.the]] lay round [[light.the]] the same as yesterday.,the Journal (my words),
+jn.sky.3,"Small hours, before dawn. The sky deep blue-grey, no moon to speak of; [[light.the]] is the brightest thing for miles, and [[tile.p]] show only by their own glow.",the Journal (my words),
+jn.sky.6,Dawn. A pink edge comes up on the sky and the light in the middle looks paler against it. The water goes from black to pewter.,the Journal (my words),
+jn.sky.9,"Morning, and full daylight. The water silver, the colours of [[spill.the]] easier to tell apart.",the Journal (my words),
+jn.sky.12,"Noon. The sun straight overhead, almost no shadow anywhere; the glare off the paint is hard on the eyes.",the Journal (my words),
+jn.sky.15,Afternoon. The light turns golden and slants; the mast throws a long shadow over the next tile.,the Journal (my words),
+jn.sky.18,"Dusk. Orange, then violet. Lights come on round the middle, one after another, like a seafront at the end of the day.",the Journal (my words),
+jn.sky.21,"Night. Dark, but never quite: the spill glows, and the light in the middle never goes out.",the Journal (my words),
+jn.sky.24,"Midnight. Everything seems to lean toward the light, as if listening.",the Journal (my words),
+jn.sky_r.3,"Small hours, still dark, the tiles glowing.",the Journal (my words),
+jn.sky_r.6,Dawn came up pink.,the Journal (my words),
+jn.sky_r.9,Morning.,the Journal (my words),
+jn.sky_r.12,"Noon, the sun overhead.",the Journal (my words),
+jn.sky_r.15,"Afternoon, the light slanting gold.",the Journal (my words),
+jn.sky_r.18,Dusk; the lights coming on.,the Journal (my words),
+jn.sky_r.21,"Night, the spill glowing.",the Journal (my words),
+jn.sky_r.24,Midnight.,the Journal (my words),
+jn.spread_first,"The paint keeps spreading: each time the hours turn it creeps out by another ring of tiles, and it reaches {0} [[ring.p]] out from the light now.",the Journal (my words),0 = how far
+jn.spread,The spill reaches {0} rings out now.,the Journal (my words),0 = how far
+jn.fog_see,"In this fog, nothing past {0} tile(s) off can be made out.",the Journal (my words),0 = tiles
+jn.ring0,right up alongside [[light.the]],the Journal (my words),
+jn.ring1,one ring out from [[light.the]],the Journal (my words),
+jn.ringn,{0} [[ring.p]] out from [[light.the]],the Journal (my words),0 = rings
+jn.move_first,"Took [[buoy.the]] across to the next tile, {0}. It only goes one tile at a time, to one alongside, and each crossing eats a good part of the day.",the Journal (my words),0 = where
+jn.move.0,"Moved on a tile, {0}.",the Journal (my words),0 = where
+jn.move.1,Crossed to the next tile over: {0}.,the Journal (my words),0 = where
+jn.move.2,"Another crossing, ending {0}.",the Journal (my words),0 = where
+jn.move.3,"Sailed a tile, {0}.",the Journal (my words),0 = where
+jn.move_out,Farther out than ever before.,the Journal (my words),
+jn.wind_back_first,"Learned something: with the wind at the back, a crossing costs no water at all.",the Journal (my words),
+jn.wind_back,Wind behind; no water spent.,the Journal (my words),
+jn.wind_against_first,Learned something: sailing into the wind costs double — two drinks from [[barrel.the]] for one tile.,the Journal (my words),
+jn.wind_against,Into the wind; two drinks for that one.,the Journal (my words),
+jn.heat_drink_first,In this heat every crossing costs an extra drink.,the Journal (my words),
+jn.heat_drink,The heat took an extra drink.,the Journal (my words),
+jn.dive_first,"Went over the side into [[tile.the]], {0}. Under the water lies [[sheet.a]]; every tile has one.",the Journal (my words),0 = where
+jn.dive,"Went down into a tile, {0}.",the Journal (my words),0 = where
+jn.clear_b_first,Finished the tile {0}: from up top it is [[clean.a]] now.,the Journal (my words),0 = where
+jn.clear_b,"Another tile cleaned, {0}.",the Journal (my words),0 = where
+jn.clear_d_first,The tile {0} ended badly: [[darktile.a]].,the Journal (my words),0 = where
+jn.clear_d,"A tile went dark, {0}.",the Journal (my words),0 = where
+jn.rift,"[[tear.a]] opened {0}. The tiles beside it brightened, as if scrubbed.",the Journal (my words),0 = where
+jn.rift_r,"Another tear, {0}; the tiles beside it brightened.",the Journal (my words),0 = where
+jn.water.dry_first,"[[barrel.the]] ran dry. No water, no going anywhere: nothing for it but rest.",the Journal (my words),
+jn.water.dry,The barrel dry again.,the Journal (my words),
+jn.water.fill_first,Found [[barrel.the]] full again ({0} drinks). Water comes back alongside the light and alongside clean tiles.,the Journal (my words),0 = drinks
+jn.water.fill,Barrel topped up: {0} drinks.,the Journal (my words),0 = drinks
+jn.water.fill_clear,Cleaning the tile topped up the barrel too.,the Journal (my words),
+jn.water.rain_first,"The rain is filling [[barrel.the]], a little more every hour.",the Journal (my words),
+jn.water.rain,Rain topping up the barrel.,the Journal (my words),
+jn.batt,Paid the day's batteries out of the box; {0} left.,the Journal (my words),0 = how many
+jn.batt_off,Not enough batteries for everything today; some of the gear stays dark.,the Journal (my words),
+jn.anchor_down,Dropped anchor.,the Journal (my words),
+jn.anchor_up,Weighed anchor.,the Journal (my words),
+jn.tide,"Too dry to go on; slept, and the tide carried the buoy a tile in toward the light.",the Journal (my words),
+jn.tide_held,"Too dry to go on, but the anchor held against the tide.",the Journal (my words),
+jn.wx.k2, — hard,the Journal (my words),
+jn.wx.k3, — fierce,the Journal (my words),
+jn.wx.nm.wind,Wind,the Journal (my words),
+jn.wx.nm.rain,Rain,the Journal (my words),
+jn.wx.nm.hot,Heat,the Journal (my words),
+jn.wx.nm.cold,Cold,the Journal (my words),
+jn.wx.nm.fog,Fog,the Journal (my words),
+jn.wx.nm.storm,A storm,the Journal (my words),
+jn.wx.nm.snow,Snow,the Journal (my words),
+jn.wx.nm.bliz,A blizzard,the Journal (my words),
+jn.wx.wind,Wind got up{0}. The little flag stands straight out from the mast and the paint on the tiles ripples.,the Journal (my words),0 = how strong
+jn.wx.rain,"Rain{0}, warm and steady. Water runs off the hatch; everything bolted to the hull is soaked through and no use while it lasts.",the Journal (my words),0 = how strong
+jn.wx.hot,"Heat{0}. The air shimmers over the tiles; thirsty work, all of it.",the Journal (my words),0 = how strong
+jn.wx.cold,"Cold{0}. Breath shows. Ice forms on the open tiles, near the light first, and drifts outward.",the Journal (my words),0 = how strong
+jn.wx.fog,"Fog{0}. Only the nearest tiles can be made out; past them, just the lights glowing through.",the Journal (my words),0 = how strong
+jn.wx.storm,"A storm: rain, heat and wind all at once. Thunder rolling round, lightning cracking down on the water.",the Journal (my words),
+jn.wx.snow,Snow — the cold and the rain together. [[barrel.the]] froze solid.,the Journal (my words),
+jn.wx.bliz,A blizzard: snow in fog. The bow can hardly be seen from the hatch.,the Journal (my words),
+jn.wx.again,{0} again{1}.,the Journal (my words),0 = the weather; 1 = how strong
+jn.wx.end,The {0} eased off.,the Journal (my words),0 = what stopped
+jn.wx.calm,"The weather settled. Calm again, the water flat as glass.",the Journal (my words),
+jn.tornado,"A tornado — a real one — came down out of the storm {0}, and set off wandering with the wind.",the Journal (my words),0 = where
+jn.fling,"The tornado caught [[buoy.the]], lifted it and dropped it again {0}. Shaken, but in one piece.",the Journal (my words),0 = where
+jn.shoplost,The tornado took {0} clean away.,the Journal (my words),0 = the shop
+jn.shopgone,{0} was gone.,the Journal (my words),0 = the shop
+jn.bolt,Lightning hit {0}; it shut for the rest of the day.,the Journal (my words),0 = the shop
+jn.struck,Lightning hit [[buoy.the]]. Ears ringing; the next crossing went on getting straight again.,the Journal (my words),
+jn.struck_lost,"Lightning hit [[buoy.the]], and {0} thing(s) went over the side.",the Journal (my words),0 = how many
+jn.ice,"Ice on the water: cubes of it on the open tiles, too solid to sail onto, drifting as the hours go.",the Journal (my words),
+jn.ice_snow,In the snow the ice binds together into floes and keeps on growing.,the Journal (my words),
+jn.shop,Called in at {0}.,the Journal (my words),0 = the shop
+jn.shop_first,"Pulled up at a shop, a sign over its door: “{0}”.",the Journal (my words),0 = the shop
+jn.shop_new,"Under the name, in smaller letters: “{1}”. Went in to look at the shelves.",the Journal (my words),0 = the shop; 1 = its motto
+jn.buy,Came away with “{0}”.,the Journal (my words),0 = what
+jn.order,"Ordered “{0}” from a catalogue. It is to float over in a box on a life ring, a tile nearer every few hours.",the Journal (my words),0 = what
+jn.trash,"Netted some {0} off the water, into the bag.",the Journal (my words),0 = materials
+jn.trash_many,"The water is getting littered with wrappers. Mostly ours, to be honest.",the Journal (my words),
+jn.seed,Planted a seed on a dark tile. Curious what it makes of things.,the Journal (my words),
+jn.feed,Fed the plant {0} bit(s) of {1}.,the Journal (my words),0 = how many; 1 = material
+jn.bloom,At midnight it flowered — {0} — with something dark beating at its heart. Left it.,the Journal (my words),0 = material
+jn.bloom_picked,At midnight it flowered — {0} — with something dark beating at its heart. Picked it.,the Journal (my words),0 = material
+jn.sing,"From the falling-in, a card: “{0}”.",the Journal (my words),0 = the card
+jn.letter,"A bottle on the lake with a letter inside, signed “{0}”: “{1}…”",the Journal (my words),0 = who; 1 = how it starts
+jn.bduck,"A bottle on the lake, and in it a rubber duck: {0}.",the Journal (my words),0 = the duck
+jn.bduck_new,"A bottle on the lake, and in it a rubber duck: {0}. Never seen one like it; set it swimming.",the Journal (my words),0 = the duck
+jn.sign,Hauled a shop's sign aboard.,the Journal (my words),
+jn.armoire,Hauled an armoire aboard and set it below deck.,the Journal (my words),
+jn.sleep,Turned in; slept until {0}.,the Journal (my words),0 = when
+jn.wake,Up again {0}.,the Journal (my words),0 = when
+jn.wreck,Thrown about badly: {0} thing(s) went over the side.,the Journal (my words),0 = how many
+jn.end_first,"Midnight, and [[fallin.the]].",the Journal (my words),
+jn.end,"Midnight, and the falling-in.",the Journal (my words),
+jn.end_asleep,Slept through the falling-in.,the Journal (my words),
+jn.quiet,A quiet stretch; little to note.,the Journal (my words),
 guide.tab.days,Days,"cards, Guide, Status",
 journal.ch.disc,"What you have found, and each event as you first saw it.",the Journal,
 journal.ch.map,"How every thing becomes every other.",the Journal,
