@@ -1,90 +1,100 @@
 id,see,again,know,needs,sketch
 n.many,one || a pair of || a few // three or four || a handful of // several || dozens of // a few dozen || scores of // a couple of hundred || hundreds of // a great many || thousands of // more than could be counted,,,,
 n.times,once || twice || a few times // three or four times || again and again // time after time || more times than could be counted // over and over,,,,
-w,"barely a pinch, light as sand in the mesh // a few loose bits that hardly weighed a thing || a small handful, clicking together in the mesh // a light netful that barely tugged at the wrist || a fair netful, the mesh sagging with it // a good scoop, rattling like beads in a jar || a heavy netful that bowed the handle // a weight that pulled at the wrists, chinking all the way up || a haul so heavy the handle creaked // load after load, the net dragging through the paint || more than the net could sensibly hold, trip after trip, arms aching by the end // a staggering haul, the mesh groaning under it || a mountain of it, the net going back down again and again until the arms gave out // so much the net's rim scraped the sheet each time it came up full",,,,
-dir,"in toward the light // light-ward, the hum getting louder || out, away from the light // outward, the light at the stern || round the light, the way the sun goes // sunwise round the middle || round the light, against the sun // the other way round the middle || across",,,,
-pa,"bare water, hardly any paint // barely a film of paint || a thin pool of paint // paint lying thin || a fair pool of paint // an ordinary spread of paint || thick, bright paint // paint lying thick, the colours crowding || paint so thick it glowed through the hull // the heaviest paint about || the thickest paint yet // more paint than anywhere so far",,,,
-day.first,"Woke {0} to water lapping at a hull and a low, steady hum from somewhere off to one side: on [[buoy.the]]. Very far from the office, which was the whole idea of this holiday. These are notes on what there is to see.",,,,buoy
-day.wake,Woke {0}.,"Woke {0} to the hull knocking softly. || Woke {0}; gulls would have been nice, but there is only the hum.","Woke {0}, and up the hatch to see how the tiles lie today. || Woke {0}; the light already humming in the middle, a fresh spill round it.",ev:map,
-spill.up,"The paint round the light looked fuller this morning than yesterday — {0}% more of it, as near as can be judged.",More paint than yesterday: {0}% or so.,The spill came out {0}% fuller than yesterday. What was cleaned and handed back to the light last night seems to feed it.,f:end,spill
-spill.down,"Less paint about this morning than yesterday — {0}% thinner, as near as can be judged.",Thinner paint than yesterday: {0}% or so.,The spill came out {0}% thinner than yesterday; the tears take their share of it.,ev:rift f:end,spill
-spill.same,[[spill.the]] lay round [[light.the]] the same as yesterday.,The spill the same as yesterday.,,,spill
-tod.3,"Small hours, before dawn. The sky deep blue-grey; the only sounds the hull creaking and that hum from the middle, where [[light.the]] is the brightest thing for miles. [[tile.p]] show only by their own glow.","Small hours: dark, the tiles glowing, the hum louder in the quiet. || Small hours, still dark.","Small hours: the day starts here. Batteries paid, the spill gathering itself round the light.",f:batt,sky:3
-tod.6,Dawn. A pink edge comes up on the sky and the light in the middle looks paler against it. The water goes from black to pewter; somewhere a ripple slaps the hull.,"Dawn came up pink. || Dawn, the water turning pewter.","Dawn, and a fresh spill round the light; no trace of yesterday's tiles.",f:end,sky:6
-tod.9,"Morning, and full daylight. The water silver, the colours of [[spill.the]] easier to tell apart; the flag on the mast flutters and taps against its pole.","Morning. || Morning, bright and plain.","Morning: the crossings start in earnest, each one a stretch of the day.",g_hubtime,sky:9
-tod.12,"Noon. The sun straight overhead, almost no shadow anywhere; the glare off the paint is hard on the eyes, and the deck is warm to the touch.","Noon, the sun overhead. || Noon, glare off the paint.","Noon: half the day gone, four crossings at most before midnight.",g_hubtime,sky:12
-tod.15,Afternoon. The light turns golden and slants; the mast throws a long shadow over the next tile.,"Afternoon, the light slanting gold. || Afternoon.",Afternoon: three crossings left in the day.,g_hubtime,sky:15
-tod.18,"Dusk. Orange, then violet. Lights come on round the middle one after another, a faint tinkle of bells drifting over the water, like a seafront at the end of the day.","Dusk; the lights coming on. || Dusk, bells over the water.","Dusk: the ducks and their wakes go orange with the sky, and two crossings are left.",g_hublight g_hubtime,sky:18
-tod.21,"Night. Dark, but never quite: the spill glows, and the light in the middle never goes out. The hum seems louder without the day to cover it.","Night, the spill glowing. || Night; the hum louder.",Night: one crossing left before the falling-in. Whatever is unfinished goes into the light.,f:end,sky:21
-tod.24,"Midnight. Everything seems to lean toward the light, as if listening, and the hum rises into something nearer a note.","Midnight. || Midnight, the hum rising.",Midnight: the falling-in is due.,f:end,sky:24
-spread,"The paint keeps spreading: each time the hours turn it creeps out by another ring of tiles, with a faint hiss like sand poured on glass, and it reaches {0} [[ring.p]] out from the light now.",The spill reaches {0} rings out now. || The paint has crept out to {0} rings.,"The spill reaches {0} rings out now. Close a whole ring, all of one kind, and everything beyond it falls in early.",g_hubring,spill
-fog,"In this fog, nothing past {0} tiles off can be made out. ## In this fog, nothing past the very next tile can be made out.",Fog: {0} tiles to see by. ## Fog: one tile to see by.,,,wx:fog
-move,"Took [[buoy.the]] across to the next tile, {1}: the mast creaked, water slapped at the hull and the paint parted ahead of the bow with a sound like silk. It only goes one tile at a time, to one alongside, and each crossing eats a good part of the day. Ended {0}, on {2}.","Sailed {1}, ending {0} on {2}. || Crossed {1} to {0}; {2} there. || Another crossing, {1}: {0}, {2}. || Moved on {1}, {0}, onto {2}.","Crossed {1} to {0}, onto {2} — another stretch of the day, another cup from the barrel. || Moved on {1}: {0}, {2}. || Over the next tile, {1}, to {0}: {2}.",g_hubtime f:water.fill,move
-move.out,Farther out than ever before; the light's hum is faint here.,Farther out than ever.,"Farther out than ever: a long way from the light, and from fresh water.",f:water.fill,move
-wind.back,"Learned something: with the wind at the back, a crossing costs no water at all.",Wind behind; no water spent.,"Kept the wind at the back: no water spent, as planned.",f:wind.against,wx:wind
-wind.against,"Learned something: sailing into the wind costs double — two cups from [[barrel.the]] for one tile, spray in the face the whole way.",Into the wind; two cups for that one.,Into the wind again: two cups. Better to go with it when there is a choice.,f:wind.back,wx:wind
-heat.drink,In this heat every crossing costs an extra cup; the water goes down warm.,The heat took an extra cup.,The heat took an extra cup; the barrel will not last long like this.,f:water.dry,wx:hot
+things,"something || a couple of things || several things // a few bits of gear || a good deal of gear // half the kit, it felt like",,,,
+scraps,a scrap || a few scraps // a little || a good armful // a heap,,,,
+far,"right under [[light.the]] // close enough to feel its hum in the hull || a stone's throw from [[light.the]] // within easy sight of the light || a short sail out from the light // where the light still fills a good part of the sky || well out from the light // where the light looks small || far out, the light a bright dot behind // far out, the light small as a star || so far out the light is barely in sight // out where the light is hardly more than a glimmer",,,,
+w,"barely a pinch, light as sand in the mesh // a few loose bits that hardly weighed a thing || a small handful, clicking together in the mesh // a light netful that barely tugged at the wrist || a fair netful, the mesh sagging with it // a good scoop, rattling like beads in a jar || a heavy netful that bowed the handle // a weight that pulled at the wrists, chinking all the way up || so much the handle creaked under it // load after load, the mesh dragging || more than the net could sensibly hold, the arms aching by the end // a staggering load, the mesh groaning || a mountain of it, the net going back again and again // so much the rim scraped bottom every time it came up full",,,,
+dir,"in toward the light // light-ward, the hum growing || out, away from the light // outward, the light at the stern || round the light, the way the sun goes // sunwise round the middle || round the light, against the sun // the other way round the middle || over to the next pool",,,,
+pa,"bare water, hardly any paint // barely a film of paint || a thin pool of paint // paint lying thin || an ordinary spread of paint // paint as usual || thick, bright paint // paint lying thick, the colours crowding || paint so thick it glowed up through the hull // the heaviest paint about || the thickest paint yet // more paint than anywhere so far",,,,
+wat,nothing left to drink || barely enough for one more crossing || enough water to keep sailing until {0} // water enough to last until {0} || enough water to last out the day // water to spare for the day,,,,
+bat,none to spare for tomorrow || enough for tomorrow and no more || enough for a few more days || plenty to last,,,,
+reach,"close enough to get to in one crossing || near enough to reach before dark // within a day's sailing still || too far to make before nightfall // more sailing than the daylight left || too far to make before nightfall, and not on the water left in the barrel || near enough by daylight, but the barrel would not last the trip || lost in the fog, so no telling how far",,,,
+spreadby,"still short of where the buoy sits || just reaching the buoy now || well past the buoy, out toward the open water",,,,
+fogsee,a short way || barely a stone's throw || hardly past the bow,,,,
+spillamt,a little || noticeably // a good deal || far,,,,
+day.first,"Woke {0} on [[buoy.the]], to water lapping at the hull and a low hum from somewhere off to one side. As far from the office as it is possible to get, which was the point of this holiday. These are notes on what there is to see.",,,,buoy
+day.wake,Woke {0}.,"Woke {0}. || Awake {0}, the hull knocking softly.","Woke {0} and climbed up to see how the paint lies today. || Woke {0}; the light humming already, a fresh spill round it.",ev:map,
+spill.up,There was {0} more paint round the light this morning than yesterday.,{0} more paint than yesterday.,{0} more paint than yesterday; what was cleaned and handed back to the light last night seems to feed it.,f:end,spill
+spill.down,There was {0} less paint round the light this morning than yesterday.,{0} less paint than yesterday.,{0} less paint than yesterday; the tears take their share.,ev:rift f:end,spill
+spill.same,[[spill.the]] lay round [[light.the]] much as it did yesterday.,The spill much as yesterday.,,,spill
+tod.3,"Small hours, before dawn. Blue-grey sky; nothing to hear but the hull creaking and the hum from the middle, where [[light.the]] is the brightest thing for miles. The paint shows only by its own glow.","Small hours, still dark. || Still dark; the hum louder in the quiet.","Small hours: the day starts here, batteries paid, the spill gathering round the light.",f:batt,sky:3
+tod.6,"Dawn. A pink edge on the sky; the light in the middle paler against it. The water goes from black to pewter, a ripple slapping the hull now and then.","Dawn, pink. || First light.","Dawn, and a fresh spill round the light, yesterday's gone without a trace.",f:end,sky:6
+tod.9,"Morning, full daylight. The water silver, the colours of [[spill.the]] easier to tell apart; the flag taps against its pole.",Morning. || Bright morning.,Morning: the day's sailing starts in earnest.,g_hubtime,sky:9
+tod.12,Noon. The sun straight overhead and hardly a shadow anywhere; the glare off the paint stings the eyes and the deck is warm under the hand.,"Noon. || Noon, the glare.","Noon: half the day gone, and the light behind the buoy will not wait.",g_hubtime,sky:12
+tod.15,Afternoon. The light turns golden and slants; the mast's shadow stretches out across the water.,Afternoon. || Gold afternoon light.,Afternoon: what sailing is left had better count.,g_hubtime,sky:15
+tod.18,"Dusk. Orange, then violet. Lights come on round the middle one after another, a faint tinkle of bells drifting over the water, like a seafront at the day's end.",Dusk. || Dusk; bells over the water.,"Dusk: the ducks and their wakes go orange with the sky, and daylight nearly spent.",g_hublight g_hubtime,sky:18
+tod.21,"Night. Dark, but never quite: the spill glows, the light in the middle never goes out, and the hum seems louder without the day to cover it.","Night. || Night, the spill glowing.",Night: only a little left before the falling-in.,f:end,sky:21
+tod.24,"Midnight. Everything seems to lean toward the light, as if listening, and its hum rises toward a single note.","Midnight. || Midnight, the hum rising.",Midnight: the falling-in is due.,f:end,sky:24
+spread,"The paint keeps spreading outward each time the hours turn, with a faint hiss like sand poured on glass; it is {0}.","The paint has crept on, {0}. || The spill keeps creeping, {0}.","The spill creeps on, {0}; closing a whole circle of one kind round the light would end the day early.",g_hubring,spill
+fog,In this fog nothing can be made out more than {0} off.,Fog; {0} to see by. || Nothing visible beyond {0}.,,,wx:fog
+move,"Took [[buoy.the]] {1}: the mast creaked, water slapped at the hull and the paint parted ahead of the bow with a sound like silk. It only goes to the next pool along, and each crossing eats a good part of the day. Ended {0}, on {2}.","Sailed {1}, ending {0} on {2}. || Crossed {1}; {0} now, {2}. || On {1}, to {0}: {2}. || Moved {1}, {0}, onto {2}.","Crossed {1} to {0}, onto {2}. || On {1}: {0}, {2}. || {1} again, {0}, {2}.",g_hubtime f:water.fill,move
+move.out,Farther out than ever before; the light's hum is faint here.,Farther out than ever.,"Farther out than ever, and a long way from fresh water.",f:water.fill,move
+water.low,The barrel is getting low: {0}.,Barrel low: {0}.,"Barrel low — {0}; time to head where the paint has been cleared, or toward the light.",f:water.fill,barrel
+wind.back,"Learned something: with the wind behind, a crossing costs no water at all.",Wind behind; no water spent.,Kept the wind at the back; no water spent.,f:wind.against,wx:wind
+wind.against,"Learned something: sailing into the wind drinks twice the water, spray in the face the whole way.",Into the wind; twice the water.,Into the wind again; better to go with it when there is a choice.,f:wind.back,wx:wind
+heat.drink,"In this heat every crossing costs more water, and it goes down warm.",The heat drank more water.,The heat drank more water; the barrel won't last at this rate.,f:water.dry,wx:hot
 looks,Stopped to look at {0}.,Stopped to look at {0}. || Spent a while on {0}. || Caught sight of {0}. || Looked over {0}. || Took a long look at {0}.,,,
-look.tile,"the tile {0}, holding {1}",,"a tile {0}, {1}",f:move,
-look.here,"the tile under the buoy, {1}",,,,
+look.tile,"the paint {0}, {1}",,a pool {0}: {1},f:move,
+look.here,"the paint under the buoy, {1}",,,,
 look.light,"the light in the middle, which hums if you listen",,"the light, humming",f:spread,
-look.clean,a pale tile {0} that glows softly,,[[clean.a]] {0},f:clear.bright,
-look.darktile,"a tile {0} with a dark circle in it, humming low",,[[darktile.a]] {0},f:clear.dark,
+look.clean,a pale patch of water {0} that glows softly,,[[clean.a]] {0},f:clear.bright,
+look.darktile,"a dark circle {0}, humming low",,[[darktile.a]] {0},f:clear.dark,
 look.tear,"a dark seam {0}, its edges glowing orange",,the tear {0},f:rift,
-look.ice,"a tile {0} crusted white, too solid to sail onto",,ice {0},f:ice,
-look.flot,"a tile clogged with floating packaging, rustling",,flotsam on a tile {0},f:trash,
+look.ice,"ice {0}, too solid to sail onto",,ice {0},f:ice,
+look.flot,"packaging floating {0}, rustling",,flotsam {0},f:trash,
 look.shop,"the sign on {2}, its letters lit",,{2},f:shop,
 look.buoy,"the buoy itself, the little flag snapping",,,,
 look.bottle,a glint of glass bobbing out on the lake,,a bottle bobbing on the lake,ev:map_bottle,
-look.duck,a small yellow shape paddling at the edge of things,,{2} ## {2},ev:duck,
+look.duck,a small yellow shape paddling at the edge of things,,{2},ev:duck,
 look.duck.new,a small yellow shape paddling at the edge of things,,"a duck not seen before, paddling at the edge",ev:duck,
-look.plant,the plant on its dark tile,,,,
+look.plant,"the plant, sprouting where the darkness settled",,,,
 look.good.box,a box riding on a red-and-white life ring,,an order on its life ring,f:order,
 look.good.trash,wrappers drifting on the water,,,,
 look.good.chest,"a chest bobbing, lid shut tight",,,,
 look.good.sign,a shop's sign floating loose,,,,
 obs,Looking round after: {0}.,Looking round after: {0}. || All about: {0}. || From the hatch: {0}. || Out on the water now: {0}. || Up top: {0}.,,,
-obs.duck,"small yellow shapes paddling at the edges, {0} of them ## a small yellow shape paddling at the edge",,{0} ducks out on the lake ## a duck out on the lake,ev:duck,
-obs.bottle,something glassy bobbing out on the lake ## something glassy bobbing out on the lake,,{0} bottles bobbing out on the lake ## a bottle bobbing out on the lake,ev:map_bottle,
-obs.box,boxes riding in on life rings ## a box riding in on a red-and-white life ring,,{0} orders floating in ## an order floating in on its life ring,f:order,
-obs.pop,"a new little shop standing on a pale tile, its sign lit",,a new pop-up on a clean tile,g_shoppop,
+obs.duck,small yellow shapes paddling at the edges ## a small yellow shape paddling at the edge,,ducks out on the lake ## a duck out on the lake,ev:duck,
+obs.bottle,something glassy bobbing out on the lake,,a bottle bobbing out on the lake,ev:map_bottle,
+obs.box,a box riding in on a red-and-white life ring,,an order floating in on its life ring,f:order,
+obs.pop,"a new little shop standing where the paint was cleared, its sign lit",,a new pop-up where the paint was cleared,g_shoppop,
 obs.shops,"more of the lights round the middle switched on, a bell ringing somewhere",,"more of the shops round the light open, bells going",f:shop,
 obs.shops.gone,"some of the lights round the middle went out, shutters rattling down",,some of the shops round the light shut,f:shop,
-obs.ice,ice crusting {0} tiles ## ice crusting a tile,,ice on {0} tiles ## ice on a tile,f:ice,
+obs.ice,ice crusting the water here and there,,more ice about,f:ice,
 obs.ice.gone,"the ice gone, melted or drifted off",,,,
 obs.chest,a chest bobbing on the water,,,,
 obs.trash,"wrappers drifting about, rustling",,,,
-obs.flot,packaging clogging {0} tiles ## packaging clogging a tile,,,,
-dive,"Went over the side into [[tile.the]], {0}. The water closed over with a muffled rush, and under it lies [[sheet.a]]: dead quiet down there, the paint faintly warm-looking. Every tile has one.","Went down into a tile, {0}. || Over the side, {0}, the water rushing in the ears.","Over the side again, {0}, to wake what is sleeping on the sheet. || Went down, {0}, to work the sheet.",ev:surface ev:pigment,dive
-clear.bright,"Finished the tile {0}: up top again, it glowed a soft white, the paint gone — [[clean.a]].","Another tile cleaned, {0}. || Another tile scrubbed white, {0}.","Cleaned the tile {0}: white from up top now. || Another clean tile, {0}.",ev:cleared ev:map_clear,clean
-clear.dark,"The tile {0} ended in a dark circle, humming low where the paint had been: [[darktile.a]].","A tile went dark, {0}.","The tile {0} ended with a star going dark and swallowing the lot: a dark tile now, and little to show for it.",ev:dark,darktile
-ledger,Tally: {0}. Kept: {1}.,,,,
-ledger.none,Tally: {0}. Nothing kept.,,,,
-haul,"Gathering it all up was net work, the handle wet in the hands: brought up {0}, mostly {1}{2}.","Pulled in {0} with the net while diving, mostly {1}{2}. || Hauled up {0} — {1}, largely{2}. || Brought up {0}: {1} for the most part{2}. || Came up with {0}, chiefly {1}{2}.","Netted {0}, mostly {1}{2}, all of it bound for the chest below. || Hauled up {0} — {1}, largely{2} — and into the chest it went. || Pulled in {0}, chiefly {1}{2}: more for the chest.",g_collect,
+obs.flot,packaging clogging the water in places,,,,
+dive,"Went over the side into [[tile.the]], {0}. The water closed over with a muffled rush, and under it lies [[sheet.a]]: dead quiet down there. Every pool has one.","Went down, {0}. || Over the side, {0}, the water rushing in the ears.","Over the side again, {0}, to wake what sleeps on the sheet. || Down again, {0}.",ev:surface ev:pigment,dive
+clear.bright,"Finished there {0}: up top again, the water glowed a soft white, the paint gone — [[clean.a]].","Cleared another, {0}. || Another pool scrubbed pale, {0}.","Cleared the pool {0}; pale from up top now. || Another cleared, {0}.",ev:cleared ev:map_clear,clean
+clear.dark,It ended {0} with a dark circle humming low where the paint had been: [[darktile.a]].,"One went dark, {0}.","It ended {0} with the darkness settling in: [[darktile.a]], and little to show for it.",ev:dark,darktile
+ledger,Worked: {0}. Kept: {1}.,,,,
+ledger.none,Worked: {0}. Nothing kept.,,,,
+haul,"Gathering it up was net work, the handle wet in the hands: {0}, mostly {1}{2}.","Brought up {0}, mostly {1}{2}. || Came back with {0} — {1}, largely{2}. || {0}: {1} for the most part{2}. || Up came {0}, chiefly {1}{2}.","{0}, mostly {1}{2}, all bound for the chest below. || {0} — {1}, largely{2} — and into the chest with it. || {0}, chiefly {1}{2}: more for the chest.",g_collect,
 haul.ex,", and {0} knocking about among them",", with {0} rattling in among them || , {0} clicking in with the rest || , and {0} besides",,,
-tell.dark,"Then something hard to put down in words: one of the big bright points turned black — black as the sheet it floated on — and seemed to fold in on itself, so it looked remarkably heavy; so heavy that it drew in every speck of colour and light round it, the whole sheet going silent, until only that dark thing was left, ringed in orange. ## Then something hard to put down in words: one of the big bright points turned black — black as the sheet it floated on — and seemed to fold in on itself, so it looked remarkably heavy; so heavy that it drew in every speck of colour and light round it, the whole sheet going silent, until only that dark thing was left, ringed in orange.","{1}, a bright point went black and folded in on itself, the colour round it sliding in. || The darkness came {1}: a bright point turning as black as the sheet and drinking in everything near it.","{1}, a star grew too heavy and went dark, drinking in the colour round it until only [[dark.a]] was left. || [[dark.p]] {1}: stars folding in on themselves, everything near them sliding in. ## A star grew too heavy and went dark, drinking in the colour round it until only [[dark.a]] was left.",ev:dark,
-tell.rift,"In one spot the colours bunched and thickened, brighter and brighter, and then with a crack like ice giving way the sheet split straight across and tore open into a dark seam; everything near was dragged across to it.","{1}, the sheet split with that ice-crack sound. || The sheet tore {1}, colour sliding into the seam.","The sheet tore {1}, where the colour had piled up too thick. || {1}, a tear: too much weight in one place, the sheet splitting like ice. ## The sheet tore where the colour had piled up too thick.",ev:rift,
-tell.duck,"Where something should have gone dark there was a soft pop, and a rubber duck sat bobbing instead, as if it had been there all along.","{1}, a pop and a rubber duck bobbing where something should have gone dark.","{1}, a rubber duck popped up where a dark circle should have been. ## A rubber duck popped up where a dark circle should have been.",ev:duck,
-tell.brightrelic,"A glassy point burst with a high, clear ring, and what it left kept its edges, softly blurred.","{1}, a glassy burst that left something with soft edges.",{2} bright [[relic.p]] came of glassy stars bursting. ## A bright [[relic.a]] came of a glassy star bursting.,ev:brightrelic,
+tell.dark,"Then came the strangest thing yet. A large, brilliant point dimmed all at once to the same black as the sheet beneath it, and sank in on itself; it looked so dense, so impossibly weighty, that the colour round it began to slide toward it, every glimmer drawn in and swallowed, until nothing remained but a dark hole ringed faint orange, and a silence.","{1}, a bright point went black and sank in on itself, the colour round it sliding in. || The darkness came {1}: a bright point dimming to black and drinking everything near.","{1}, a star grew too weighty and went dark, swallowing the colour round it. || [[dark.p]] {1}, stars sinking in on themselves. ## A star grew too weighty and went dark, swallowing the colour round it.",ev:dark,
+tell.rift,"In one spot the colours bunched and thickened, brighter and brighter, with a rising whine; then a crack like ice giving way, and the sheet split clean across into a dark seam, everything near sliding into it.","{1}, the sheet split with that ice-crack sound. || The sheet tore {1}, colour sliding into the seam.","The sheet tore {1}, where the colour piled up too thick. || {1}, a tear, the sheet splitting like ice. ## The sheet tore where the colour piled up too thick.",ev:rift,
+tell.duck,"Where something should have gone dark there came a soft pop, and a rubber duck sat bobbing instead, as if it had been there all along.","{1}, a pop, and a rubber duck where something should have gone dark.","{1}, a rubber duck popped up where a dark circle should have been. ## A rubber duck popped up where a dark circle should have been.",ev:duck,
+tell.brightrelic,"A glassy point burst with a high, clear chime, and what it left kept its edges, softly blurred.","{1}, a glassy burst that left something soft-edged.",{2} bright [[relic.p]] came of glassy stars bursting. ## A bright [[relic.a]] came of a glassy star bursting.,ev:brightrelic,
 tell.dimrelic,"Two big embers drifted together and became one deeper coal, its edge soft and blurred.","{1}, two big embers became one deeper coal.",{2} ember [[relic.p]] came of big embers meeting. ## An ember [[relic.a]] came of two big embers meeting.,ev:dimrelic,
 tell.pulsing,"Two of the leftovers smacked together, spinning, with a sharp click, and what came out beat like a heart, throwing out a beam.","{1}, spinning knocks that came out beating like a heart.","Hard, spinning knocks made {2} [[beater.p]], each one throbbing. ## A hard, spinning knock made [[beater.a]], throbbing.",ev:pulsing,
 tell.magnetic,Two leftovers met and came out as a diamond of two colours; things drifting near it began to borrow its colours.,"{1}, leftovers meeting and coming out two-coloured.","Collisions made {2} [[twotone.p]], colour bleeding off them into everything near. ## A collision made [[twotone.a]], colour bleeding off it.",ev:magnetic,
 tell.neutron,"Two of the tiny white diamonds hit each other hard with a dull knock, and what came out was a little square, swelling and shrinking like something breathing.","{1}, hard knocks that came out breathing.","Hard knocks made {2} [[breather.p]], breathing slow. ## A hard knock made [[breather.a]], breathing slow.",ev:neutron,
-tell.pat_lens,"Joined five points in a ring, and glass seemed to fill it.","Five points ringed with glass, {1}.",Built {2} lenses. ## Built a lens.,ev:pat_lens,
+tell.pat_lens,"Joined five points in a loop, and glass seemed to fill it.","Five points looped with glass, {1}.",Built {2} lenses. ## Built a lens.,ev:pat_lens,
 tell.pat_key,Three points looped with two lines sticking out — key-shaped.,"Key-shaped loops, {1}.",Built {2} keys. ## Built a key.,ev:pat_key,
 tell.pat_gate,Four points joined into a square that held.,"Squares of four that held, {1}.",Built {2} gates. ## Built a gate.,ev:pat_gate,
 tell.pat_knot,Three points looped with a line tucked inside.,"Loops with a line tucked in, {1}.",Tied {2} knots. ## Tied a knot.,ev:pat_knot,
 tell.pat_prism,"Three points joined into a loop that held, light running round it.","Three-cornered loops that held, {1}.",Built {2} prisms. ## Built a prism.,ev:pat_prism,
 tell.weave,"Five points sat perfectly still together, like birds on a wire.","Five sitting perfectly still, {1}.",Five held still together {1}. ## Five held still together.,ev:weave,
-tell.string,One point chased another across the sheet and would not let it go.,"Long chases, {1}.","{1}, one point tied to another as if on a string. ## One point chased another as if tied on a string.",ev:string,
+tell.string,One point chased another and would not let it go.,"Long chases, {1}.","{1}, one point tied to another as if on a string. ## One point chased another as if tied on a string.",ev:string,
 tell.spindle,One point circled another round and round until the circling came undone.,"{1}, a circling that came undone.","{1}, a point unwound off another like thread off a spool. ## A point unwound off another like thread off a spool.",ev:spindle,
 tell.fx_eclipse,"Things went black where the black specks touched them, the black spreading.","Black spreading, {1}.",The black ones spread {1}. ## The black ones spread.,ev:fx_eclipse,
 tell.fx_crystalize,Things went white and hard where the white specks touched them.,"White spreading, {1}.",The white ones spread {1}. ## The white ones spread.,ev:fx_crystalize,
-tell.point,"Shiners swelled until they pulled themselves tight into hard points of light, and each burst at last with a soft ringing, leaving a tiny white diamond behind.","Shiners pulling themselves into hard points of light, {1}, each bursting with that soft ringing.","{2} [[star.p]] formed and burst, the sheet ringing softly with each. || The sheet rang {1} with stars bursting into gems. ## [[star.a]] formed and burst, ringing softly.",ev:point ev:bright,
-tell.dim,"Shiner after shiner ran out of light, leaving embers glowing like the end of a campfire.","Shiners burning down to embers, {1}.",{2} [[shiner.p]] burned down to [[ember.p]]. ## A [[shiner.a]] burned down to [[ember.a]].,ev:dim,
-tell.pigment,"Woke {2} specks with the pen, a faint tick through the nib with each one, the colours stirring outward. ## Woke a single speck with the pen, a faint tick through the nib, the colours stirring outward.","Woke {2} specks, the nib ticking. ## Woke a speck, the nib ticking.","Woke {2} [[shiner.p]], the nib ticking against each. ## Woke [[shiner.a]], the nib ticking against it.",ev:pigment,
+tell.point,"Shiners swelled until they pulled themselves tight into hard points of light, and each burst at last with a soft chime, leaving a tiny white diamond behind.","Shiners pulling tight into hard points of light, {1}, each bursting with that soft chime.","{2} [[star.p]] formed and burst, chiming softly. || The sheet chimed {1} with stars bursting into gems. ## [[star.a]] formed and burst, chiming softly.",ev:point ev:bright,
+tell.dim,"Shiner after shiner ran out of light, leaving embers glowing like the end of a campfire.","Shiners burning down to embers, {1}.",{2} [[shiner.p]] burned down to [[ember.p]]. ## [[shiner.a]] burned down to [[ember.a]].,ev:dim,
+tell.pigment,"Woke {2} specks with the pen, a faint tick through the nib with each, the colours stirring outward. ## Woke a single speck with the pen, a faint tick through the nib, the colours stirring outward.","Woke {2} specks, the nib ticking. ## Woke a speck, the nib ticking.","Woke {2} [[shiner.p]], the nib ticking against each. ## Woke [[shiner.a]], the nib ticking against it.",ev:pigment,
 ev.pigment,{0} specks woken ## a speck woken,,{0} shiners ## one shiner,ev:pigment,
-ev.dim,{0} burned out ## one burned out,,{0} embers left ## one ember left,ev:dim,
+ev.dim,{0} burned out ## one burned out,,{0} embers ## one ember,ev:dim,
 ev.point,{0} hard points of light ## one hard point of light,,{0} stars ## one star,ev:point,
 ev.bright,{0} bursts ## one burst,,{0} bursts ## one burst,ev:bright,
 ev.neutron,{0} breathing squares ## one breathing square,,{0} breathers ## one breather,ev:neutron,
@@ -92,15 +102,15 @@ ev.magnetic,{0} two-coloured diamonds ## one two-coloured diamond,,{0} two-tones
 ev.pulsing,{0} beating triangles ## one beating triangle,,{0} beaters ## one beater,ev:pulsing,
 ev.dark,{0} went black ## one went black,,{0} dark circles ## one dark circle,ev:dark,
 ev.rift,{0} splits ## one split,,{0} tears ## one tear,ev:rift,
-ev.duck,{0} ducks ## one duck,,{0} ducks ## one duck,,
+ev.duck,{0} ducks ## one duck,,,,
 ev.spindle,{0} circlings undone ## one circling undone,,{0} unwindings ## one unwinding,ev:spindle,
-ev.string,{0} chases ## one chase,,{0} chases ## one chase,,
-ev.weave,{0} stillnesses ## one stillness,,{0} stillnesses ## one stillness,,
+ev.string,{0} chases ## one chase,,,,
+ev.weave,{0} stillnesses ## one stillness,,,,
 ev.pat_prism,{0} three-cornered loops ## one three-cornered loop,,{0} prisms ## one prism,ev:pat_prism,
 ev.pat_knot,{0} tied loops ## one tied loop,,{0} knots ## one knot,ev:pat_knot,
 ev.pat_gate,{0} squares ## one square,,{0} gates ## one gate,ev:pat_gate,
 ev.pat_key,{0} key shapes ## one key shape,,{0} keys ## one key,ev:pat_key,
-ev.pat_lens,{0} glass rings ## one glass ring,,{0} lenses ## one lens,ev:pat_lens,
+ev.pat_lens,{0} glass loops ## one glass loop,,{0} lenses ## one lens,ev:pat_lens,
 ev.dimrelic,{0} deep coals ## one deep coal,,{0} ember relics ## one ember relic,ev:dimrelic,
 ev.brightrelic,{0} edged bursts ## one edged burst,,{0} bright relics ## one bright relic,ev:brightrelic,
 ev.fx_throw,{0} shoves ## one shove,,pushing ×{0},ev:fx_throw,
@@ -109,11 +119,11 @@ ev.fx_orbit,{0} circlings ## one circling,,circling ×{0},ev:fx_orbit,
 ev.fx_whirl,{0} spirals ## one spiral,,whirling ×{0},ev:fx_whirl,
 ev.fx_catch,{0} pulls ## one pull,,catching ×{0},ev:fx_catch,
 ev.fx_snare,{0} stops ## one stop,,braking ×{0},ev:fx_snare,
-ev.fx_eclipse,{0} blackened ## one blackened,,{0} blackened ## one blackened,,
-ev.fx_crystalize,{0} whitened ## one whitened,,{0} whitened ## one whitened,,
+ev.fx_eclipse,{0} blackened ## one blackened,,,,
+ev.fx_crystalize,{0} whitened ## one whitened,,,,
 ev.fx_enlarge,{0} swelled ## one swelled,,{0} breathed ## one breathed,ev:fx_enlarge,
-ev.fx_tint,{0} recoloured ## one recoloured,,{0} recoloured ## one recoloured,,
-ev.fx_pulse,{0} set beating ## one set beating,,{0} set beating ## one set beating,,
+ev.fx_tint,{0} recoloured ## one recoloured,,,,
+ev.fx_pulse,{0} set beating ## one set beating,,,,
 ev.fx_depth,{0} spinning circles ## one spinning circle,,{0} depths ## one depth,ev:fx_depth,
 ev.fx_balance,{0} still squares ## one still square,,{0} balances ## one balance,ev:fx_balance,
 got.bright,tiny white diamonds ## tiny white diamond,,[[gem.p]] ## [[gem.s]],ev:bright,
@@ -121,66 +131,86 @@ got.dim,dull glowing embers ## dull glowing ember,,[[ember.p]] ## [[ember.s]],ev
 got.neutron,little breathing squares ## little breathing square,,[[breather.p]] ## [[breather.s]],ev:neutron,
 got.magnetic,two-coloured diamonds ## two-coloured diamond,,[[twotone.p]] ## [[twotone.s]],ev:magnetic,
 got.pulsing,beating triangles ## beating triangle,,[[beater.p]] ## [[beater.s]],ev:pulsing,
-rift,"Up top, a dark seam had opened {0}, its edges glowing orange and humming; the tiles beside it brightened, as if scrubbed.","Another tear, {0}; the tiles beside it brightened.","Another tear, {0}: too much weight piled up in one place again. The tiles beside it brightened, as they always do.",ev:rift,tear
-water.dry,"[[barrel.the]] ran dry: the scoop scraped bottom with a hollow knock. No water, no going anywhere; nothing for it but rest.","The barrel dry again, the scoop knocking on wood.","The barrel ran dry. The nearest water is alongside the light or a clean tile; rest, and the tide carries the buoy in.",f:water.fill f:tide,barrel
-water.fill,"Found [[barrel.the]] full again ({0} cups). Tried one: cold, and tasting faintly of the wood. Water comes back alongside the light and alongside clean tiles.",Barrel topped up: {0} cups.,,,barrel
-water.fill_clear,Cleaning the tile topped up the barrel too.,Cleaning the tile topped up the barrel too.,,,barrel
-water.rain,"The rain is filling [[barrel.the]], drumming on its lid, a little more every hour.",Rain topping up the barrel.,,,barrel
-wx.wind,"Wind got up{0}, whistling in the rigging. The little flag stands straight out from the mast and the paint on the tiles ripples.","Wind again{0}, whistling in the rigging.","Wind again{0}: crossings with it at the back cost nothing, into it double.",f:wind.back f:wind.against,wx:wind
-wx.rain,"Rain{0}, warm and steady, drumming on the hatch; warm on the hands, tasting of nothing much. Everything bolted to the hull is soaked through and no use while it lasts.","Rain again{0}, drumming on the hatch.","Rain again{0}: the barrel will fill, and the hull gear is no use till it stops.",f:water.rain,wx:rain
-wx.hot,"Heat{0}. The air shimmers over the tiles and the deck is too hot to lean on; thirsty work, all of it.","Heat again{0}, the deck too hot to touch.",Heat again{0}: every crossing a cup dearer.,f:heat.drink,wx:hot
-wx.cold,"Cold{0}. Breath shows, and the rail bites the fingers. Ice forms on the open tiles, near the light first, ticking as it grows, and drifts outward.","Cold again{0}, the rail biting the fingers.","Cold again{0}: there will be ice by the light, drifting out across the tiles.",f:ice,wx:cold
-wx.fog,"Fog{0}. Only the nearest tiles can be made out; past them, just the lights glowing through and the hum, sounding closer than it is.","Fog again{0}, sounds coming closer than they are.","Fog again{0}: only the nearest tiles to go by, and the shop lights.",f:fog,wx:fog
-wx.storm,"A storm: rain, heat and wind all at once. Thunder rolling round, lightning cracking down on the water close enough to feel in the teeth.","A storm again, thunder rolling round.","Another storm: watch for the tornado, and the lightning.",f:tornado,wx:storm
-wx.snow,"Snow — the cold and the rain together, flakes hissing on the paint. [[barrel.the]] froze solid; the lid would not budge.","Snow again, hissing on the paint.","Snow again; the barrel frozen solid till it passes, the ice binding as it grows.",f:ice,wx:snow
-wx.bliz,"A blizzard: snow in fog, wind howling. The bow can hardly be seen from the hatch.","A blizzard again, howling.",,,wx:bliz
-wx.end,The {0} eased off.,The {0} eased off. || The {0} let up.,,,wx:calm
-wx.calm,"The weather settled. Calm again, the water flat as glass and quiet but for the hum.",Calm again. || The water went flat and quiet again.,,,wx:calm
-tornado,"A tornado — a real one — came down out of the storm {0}, roaring like a train, and set off wandering with the wind.","Another tornado, {0}, roaring.","Another tornado, {0}: it takes whatever it crosses, the buoy included.",f:fling,tornado
-fling,"The tornado caught [[buoy.the]] — a roar, the deck dropping away, the stomach with it — and set it down again {0}. Shaken, but in one piece.","Flung by the tornado again, landing {0} with a thump.",,,tornado
-shop.lost,The tornado took {0} clean away.,The tornado took {0}.,,,tornado
-shop.gone,{0} was gone.,{0} was gone.,,,tornado
-bolt,Lightning hit {0} with a crack that rang in the ears; it shut for the rest of the day.,Lightning hit {0}; shut for the day.,,,wx:storm
-struck,"Lightning hit [[buoy.the]]: a white flash, a smell like hot metal, ears ringing. The next crossing went on getting straight again.",Lightning hit the buoy again; that hot-metal smell.,,,wx:storm
-struck.lost,"Lightning hit [[buoy.the]], a smell like hot metal, and {0} things went over the side. ## Lightning hit [[buoy.the]], a smell like hot metal, and something went over the side.",Lightning hit the buoy; {0} things over the side. ## Lightning hit the buoy; one thing over the side.,,,wx:storm
-ice,"Ice on the water: cubes of it on the open tiles, ticking and creaking, too solid to sail onto, drifting as the hours go.",Ice on the water again. || Ice creaking on the tiles again.,"Ice again, the cold's doing: blocks on the open tiles, too solid to sail onto, drifting outward.",f:wx.cold,ice
-ice.snow,In the snow the ice binds together into floes and keeps on growing.,The ice binding into floes again.,,,ice
-batt,"Paid the day's batteries out of the box; {0} left, rattling.",Batteries paid; {0} left.,Batteries paid; {0} left. Running short means gear going dark.,f:batt.off,battery
-batt.off,Not enough batteries for everything today; some of the gear stays dark and silent.,Short of batteries again; some gear dark today.,,,battery
-anchor.down,"Dropped anchor: the chain cold and rough, rattling over the side.","Dropped anchor, the chain rattling.",Dropped anchor: the tide will not move the buoy now.,f:tide,anchor
-anchor.up,"Weighed anchor, the chain dripping and cold in the hands.",Weighed anchor.,,,anchor
-tide,"Too dry to go on; slept, and woke to find the tide had carried the buoy a tile in toward the light.",The tide carried the buoy a tile in again.,,,wave
+rift,"Up top, a dark seam had opened {0}, its edges glowing orange and humming; the water beside it brightened, as if scrubbed.","Another tear, {0}. || A seam torn open {0}.","Another tear, {0}, where the weight piled up; the water beside it brightened as it always does.",ev:rift,tear
+water.dry,"[[barrel.the]] ran dry: the scoop scraped bottom with a hollow knock. No water, no going anywhere; nothing for it but rest.",Barrel dry. || The scoop knocking on bare wood again.,"The barrel ran dry. Water comes back near the light, or where the paint has been cleared; rest, and the tide carries the buoy in.",f:water.fill f:tide,barrel
+water.fill,"Found [[barrel.the]] full again — {0}. Tried a cup: cold, tasting faintly of the wood. It fills itself near the light, and where the paint has been cleared.",Barrel full again: {0}. || Topped up — {0}.,,,barrel
+water.fill_clear,Clearing the paint topped the barrel up too.,Clearing it topped up the barrel.,,,
+water.rain,"The rain is filling [[barrel.the]], drumming on its lid.",Rain topping up the barrel.,,,
+wx.wind,"Wind got up{0}, whistling in the rigging; the flag stands straight out and the paint ripples.","Wind again{0}. || Wind{0}, whistling.","Wind again{0}: with it behind a crossing is free, into it doubly thirsty.",f:wind.back f:wind.against,wx:wind
+wx.rain,"Rain{0}, warm and steady, drumming on the hatch; warm on the hands, tasting of nothing much. Everything bolted to the hull is soaked and no use while it lasts.",Rain again{0}. || Rain{0} on the hatch.,"Rain again{0}: the barrel will fill, the hull gear useless till it stops.",f:water.rain,wx:rain
+wx.hot,Heat{0}. The air shimmers over the paint and the deck is too hot to lean on; thirsty work.,Heat again{0}.,Heat again{0}: every crossing thirstier.,f:heat.drink,wx:hot
+wx.cold,"Cold{0}. Breath shows, and the rail bites the fingers. Ice forms near the light, ticking as it grows, and drifts outward.",Cold again{0}.,"Cold again{0}: ice to come, drifting out from the light.",f:ice,wx:cold
+wx.fog,"Fog{0}. Only what is nearest can be made out; past it, just lights glowing through and the hum, sounding closer than it is.",Fog again{0}.,"Fog again{0}: nothing to go by but what is close, and the shop lights.",f:fog,wx:fog
+wx.storm,"A storm: rain, heat and wind at once. Thunder rolling round, lightning cracking down on the water close enough to feel in the teeth.",A storm again.,"Another storm: watch for the tornado, and the lightning.",f:tornado,wx:storm
+wx.snow,"Snow — the cold and the rain together, flakes hissing on the paint. [[barrel.the]] froze solid; the lid would not budge.",Snow again.,Snow again; the barrel frozen till it passes.,f:ice,wx:snow
+wx.bliz,"A blizzard: snow in fog, wind howling. The bow can hardly be seen from the hatch.",A blizzard again.,,,
+wx.end,The {0} eased off.,The {0} eased off. || The {0} let up.,,,
+wx.calm,"The weather settled; calm again, the water flat as glass and quiet but for the hum.",Calm again. || Flat and quiet again.,,,
+tornado,"A tornado — a real one — came down out of the storm {0}, roaring like a train, and set off wandering with the wind.","Another tornado, {0}.","Another tornado, {0}: it takes whatever it crosses, the buoy included.",f:fling,tornado
+fling,"The tornado caught [[buoy.the]] — a roar, the deck dropping away and the stomach with it — and set it down again {0}. Shaken, but in one piece.","Flung again, landing {0} with a thump.",,,
+shop.lost,The tornado took {0} clean away.,The tornado took {0}.,,,
+shop.gone,{0} was gone.,,,,
+bolt,Lightning hit {0} with a crack that rang in the ears; it shut for the rest of the day.,Lightning hit {0}.,,,
+struck,"Lightning hit [[buoy.the]]: a white flash, a smell like hot metal, ears ringing. The next crossing went on getting straight again.",Lightning hit the buoy again.,,,
+struck.lost,"Lightning hit [[buoy.the]], a smell like hot metal, and {1} went over the side.",Lightning again; {1} over the side.,,,
+ice,"Ice on the water: blocks of it, ticking and creaking, too solid to sail onto, drifting as the hours go.",Ice again. || Ice creaking on the water again.,"Ice again, the cold's doing, drifting outward.",f:wx.cold,ice
+ice.snow,In the snow the ice binds into floes and keeps on growing.,The ice binding into floes again.,,,
+batt,Paid the day's batteries out of the box: {0}.,Batteries paid: {0}.,Batteries paid: {0}. Running short means gear going dark.,f:batt.off,battery
+batt.off,Not enough batteries for everything today; some of the gear stays dark and silent.,Short of batteries; some gear dark.,,,
+anchor.down,"Dropped anchor: the chain cold and rough, rattling over the side.",Dropped anchor.,Dropped anchor; the tide won't move the buoy now.,f:tide,anchor
+anchor.up,"Weighed anchor, the chain dripping and cold in the hands.",Weighed anchor.,,,
+tide,"Too dry to go on; slept, and woke to find the tide had carried the buoy in toward the light.",The tide carried the buoy in again.,,,wave
 tide.held,"Too dry to go on, but the anchor held against the tide, the chain groaning.",The anchor held against the tide.,,,anchor
-shop,"Pulled up at a shop, a sign over its door: “{0}”, and a bell jangling as the door opened.","Called in at {0}. || Called in at {0}, the bell jangling.",Called in at {0} to see what is new on the shelves.,g_shopbuy,shop
-shop.known,Back at {0} (“{1}”).,"Back at {0}. || Back at {0}, the bell jangling.",,,shop
+shop,"Pulled up at a shop, a sign over its door: “{0}”, and a bell jangling as the door opened.",Called in at {0}.,Called in at {0} to see what's new on the shelves.,g_shopbuy,shop
+shop.known,Back at {0} (“{1}”).,Back at {0}.,,,
 shop.sign,"Under the name, in smaller letters: “{1}”. Went in to look at the shelves.",,,,
-buy,Came away with “{0}”.,Came away with “{0}”.,,,parcel
-order,"Ordered “{0}” from a catalogue. It is to float over in a box on a life ring, a tile nearer every few hours.",Ordered “{0}”; it will float over in its box.,,,parcel
+buy,Came away with “{0}”.,Came away with “{0}”.,,,
+order,"Ordered “{0}” from a catalogue; it is to float over in a box on a life ring, drifting nearer as the hours go.",Ordered “{0}”.,,,
 trash,"Netted some {0} off the water, wet and cold, into the bag.",Netted more {0}.,Netted more {0}; keeping the water tidy.,f:trash.many,bag
 trash.many,"The water is getting littered with wrappers, rustling against the hull. Mostly ours, to be honest.",,,,bag
-seed,"Planted a seed on a dark tile, pressing it in with a thumb. Curious what it makes of things.",Planted another seed on a dark tile.,"Planted another seed on a dark tile; if it buds, it flowers at midnight.",f:bloom,sprout
-feed,Fed the plant {0} bits of {1}. ## Fed the plant a bit of {1}.,Fed the plant {0} bits of {1}. ## Fed the plant a bit of {1}.,Fed the plant {0} bits of {1}; it grows a stage for each. ## Fed the plant a bit of {1}; it grows a stage for each.,f:bloom,sprout
+seed,"Planted a seed where the darkness settled, pressing it in with a thumb. Curious what it makes of things.",Planted another seed.,"Planted another seed; if it buds, it flowers at midnight.",f:bloom,sprout
+feed,Fed the plant {2} of {1}.,Fed the plant {2} of {1}.,Fed the plant {2} of {1}; it grows with each.,f:bloom,sprout
 bloom,At midnight it flowered — {0} — with something dark beating at its heart. Left it.,"Another flower at midnight, {0}. Left it.",,,flower
-bloom.picked,At midnight it flowered — {0} — with something dark beating at its heart. Picked it; the stem cool and smooth.,"Another flower at midnight, {0}. Picked it.",,,flower
+bloom.picked,At midnight it flowered — {0} — with something dark beating at its heart. Picked it; the stem cool and smooth.,"Another flower at midnight, {0}; picked.",,,flower
 sing,"From the falling-in, a card, warm to the touch: “{0}”.",Another card: “{0}”.,"From the falling-in, a card: “{0}”. What goes into the light comes back as these.",f:end,card
-letter,"A bottle on the lake; pulled the cork with a squeak, and inside, a letter signed “{0}”: “{1}…”","Another letter in a bottle, signed “{0}”: “{1}…”","Another bottle, another letter, signed “{0}”: “{1}…” Someone else was out here too.",ev:map_bottle,bottle
+letter,"A bottle on the lake; the cork came out with a squeak, and inside, a letter signed “{0}”: “{1}…”","A letter in a bottle, signed “{0}”: “{1}…”","Another letter, signed “{0}”: “{1}…” Someone else was out here too.",ev:map_bottle,bottle
 bduck,"A bottle on the lake, and in it a rubber duck: {0}.",Another duck in a bottle: {0}.,"Another duck in a bottle, {0}, like the ones that come out of the dark circles.",ev:duck,duck
-bduck.new,"A bottle on the lake, and in it a rubber duck: {0}. Never seen one like it; set it swimming with a squeak.",A new duck in a bottle: {0}. Set it swimming.,,,duck
+bduck.new,"A bottle on the lake, and in it a rubber duck: {0}. Never seen one like it; set it swimming with a squeak.",A new duck in a bottle: {0}.,,,duck
 sign,"Hauled a shop's sign aboard, wet wood, heavier than it looked.",Hauled another sign aboard.,"Hauled another sign aboard; put up, it should make that shop cheaper.",f:sign,sign
 armoire,"Hauled an armoire aboard, all creaking hinges and damp, and set it below deck.",,,,armoire
-cabin,"Went down the hatch to [[cabin.the]]: warm, smelling of wax and old wood, a lantern swaying.","Went below deck. || Down the hatch, into the smell of wax.","Went below: the desk map, the chest, the hammock. Quiet down there.",ev:cabin,armoire
-sleep,"Turned in, the hammock swaying; slept until {0}.",Slept until {0}. || Turned in; slept until {0}.,"Turned in; slept until {0}, the day going on without anyone to watch it.",f:end,sleep
-wake,Up again {0}.,Up again {0}.,,,sleep
-wreck,"Thrown about badly, gear sliding and crashing: {0} things went over the side. ## Thrown about badly, gear sliding and crashing: something went over the side.",Thrown about again: {0} things over the side. ## Thrown about again: one thing over the side.,Thrown about again: {0} things over the side. They can be bought again. ## Thrown about again: one thing over the side. It can be bought again.,ev:rift,wreck
-end,"Midnight, and [[fallin.the]], with a long rising note from the light and then silence.","Midnight, and the falling-in. || Midnight; everything slid into the light again.","Midnight, and the falling-in: everything back into the light, to come out again as tomorrow's spill.",f:sing,fall
-end.asleep,Slept through [[fallin.the]].,Slept through the falling-in.,,,fall
+cabin,"Went down the hatch to [[cabin.the]]: warm, smelling of wax and old wood, a lantern swaying.","Below deck a while. || Down the hatch, into the smell of wax.","Went below: the desk map, the chest, the hammock. Quiet down there.",ev:cabin,armoire
+sleep,"Turned in, the hammock swaying; slept until {0}.","To the hammock; up again at {0}. || Turning in now, and letting the night have what is left of the day. || Down below to sleep, the dark welcome to the rest of it.","To the hammock before the light takes everything back; up again at {0}. || Sleep now; the night can fold the day away without watching. || Turning in, the hum following down the hatch.",f:end,sleep
+wake,Up again {0}.,Up {0}.,,,
+wreck,"Thrown about badly, gear sliding and crashing: {1} went over the side.",Thrown about again; {1} overboard.,"Thrown about again; {1} overboard, to be bought again.",ev:rift,wreck
+end,"Midnight, and [[fallin.the]], a long rising note from the light and then silence.","Midnight, and the falling-in. || Midnight; the light took it all back again.","The falling-in, and tomorrow's paint with it.",f:sing,fall
+end.asleep,Slept through [[fallin.the]].,Slept through the falling-in.,,,
 quiet,A quiet stretch; little to note.,A quiet stretch. || Nothing much for a while.,,,
+rec.buy,+ {0},,,,
+rec.order,ordered: {0},,,,
+rec.trash,+ {0} (bag),,,,
+rec.water.fill,barrel filled,,,,
+rec.water.fill_clear,barrel filled,,,,
+rec.water.dry,barrel empty,,,,
+rec.batt,batteries paid ({1} left),,,,
+rec.batt.off,batteries short,,,,
+rec.wreck,lost over the side: {0} ## lost over the side: one,,,,
+rec.struck.lost,lost over the side: {0} ## lost over the side: one,,,,
+rec.sing,card: {0},,,,
+rec.bloom.picked,+ {0} flower,,,,
+rec.letter,+ letter from {0},,,,
+rec.bduck,+ duck: {0},,,,
+rec.bduck.new,+ duck: {0} (new),,,,
+rec.sign,+ a shop's sign,,,,
+rec.armoire,+ an armoire,,,,
+rec.seed,− a seed,,,,
+rec.feed,− {0} {1} (to the plant),,,,
+rec.shop.lost,lost: {0},,,,
 lb.sky.day,the light || sun,,,,
 lb.sky.night,the light || moon,,,,
 lb.buoy,flag || hatch || the light,,,,
-lb.move,ring {0} || ring {1} || the buoy,,,,
+lb.move,from || to || the buoy,,,,
 lb.dive,the sheet || down,,,,
-lb.clean,scrubbed clean,,clean tile,f:clear.bright,
+lb.clean,cleared,,,,
 lb.darktile,dark circle,,,,
 lb.tear,the seam,,tear,f:rift,
 lb.barrel,fresh water || a cup,,,,
@@ -200,9 +230,8 @@ lb.bottle,letter,,,,
 lb.duck,{0},,,,
 lb.anchor,anchor,,,,
 lb.sign,a sign,,,,
-lb.armoire,,,,,
 lb.wave,the light || tide,,,,
-lb.spill,the light || rings,,,,
+lb.spill,the light || the spill's edge,,,,
 lb.wx.wind,wind,,,,
 lb.wx.rain,rain,,,,
 lb.wx.hot,heat,,,,

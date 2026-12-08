@@ -498,7 +498,7 @@ function sleepStep(){if(!asleep)return;if(phase==='collapse'||pendingEnd)return;
 // cover does not work that day (powered). Batteries are bought by the pack (fx.battery) at the Corner Store, BRiGHT IDEAS, Magnets & Stuff, THE PULSE and Premium Neutrinos
 let batteries=0,powerDay=-1,powerOn={};const BATT_GEAR=[['alarm',1],['walkman',2]];
 const powered=id=>!BATT_GEAR.some(g=>g[0]===id)||(powerDay===day?!!powerOn[id]:true); // (before the first day's payment: on)
-function batteryDay(){powerDay=day;powerOn={};const off=[];for(const[id,n]of BATT_GEAR){if(!disc.has('up:'+id))continue;if(batteries>=n){batteries-=n;powerOn[id]=1;}else off.push(shopItem(id)?shopItem(id).n:id);}if(BATT_GEAR.some(g=>disc.has('up:'+g[0])))jot('batt',{left:batteries,off:off.length});if(off.length)feed(txt('map.batt.out'),txt('map.batt.out_d',off.join(', '),batteries),'no');}
+function batteryDay(){powerDay=day;powerOn={};const off=[];for(const[id,n]of BATT_GEAR){if(!disc.has('up:'+id))continue;if(batteries>=n){batteries-=n;powerOn[id]=1;}else off.push(shopItem(id)?shopItem(id).n:id);}if(BATT_GEAR.some(g=>disc.has('up:'+g[0])))jot('batt',{left:batteries,off:off.length,per:BATT_GEAR.filter(g=>disc.has('up:'+g[0])).reduce((a,g)=>a+g[1],0)});if(off.length)feed(txt('map.batt.out'),txt('map.batt.out_d',off.join(', '),batteries),'no');}
 const hasAlarm=()=>disc.has('up:alarm')&&powered('alarm');
 // The Mini fridge (Magnets & Stuff, kept): bottles bought go into it, not down you, up to what it holds (Fridge holds); a move with the barrel dry takes one from it.
 // Clicking the water in the dock drinks one now (your next move is on it): one drink a time of day, as ever
@@ -581,7 +581,7 @@ function doMove(tq,tr){
   const tc=cells[K(tq,tr)];
   if(tc&&tc.isVoid&&voidOpen&&tq===0&&tr===0){const ok=cells[K(pQ,pR)];if(ok)ok.isP=false;descendDepth();return;}
   const ok=cells[K(pQ,pR)];if(ok)ok.isP=false;trawl((getMoves().find(m=>m.q===tq&&m.r===tr)||{}).path);
-  const fr=cellRing(pQ,pR),fq=pQ,fr2=pR;playRec('⛵ '+tq+','+tr,'from '+pQ+','+pR+(tc.kind?' · '+tc.kind:''),'move');pQ=tq;pR=tr;tc.isP=true;buoyGo('sail');focusCam(true,1);jot('move',{q:tq,r:tr,fq,fr2,ring:cellRing(tq,tr),fr,v:+(tc.v||0).toFixed(2),...waterDrinkMove(ok)});waterNear();if(tornado&&tornado.q===pQ&&tornado.r===pR)wxFling(); // (a move drinks; beside bright or the Point, the barrel fills)
+  const fr=cellRing(pQ,pR),fq=pQ,fr2=pR;playRec('⛵ '+tq+','+tr,'from '+pQ+','+pR+(tc.kind?' · '+tc.kind:''),'move');pQ=tq;pR=tr;tc.isP=true;buoyGo('sail');focusCam(true,1);jot('move',{q:tq,r:tr,fq,fr2,ring:cellRing(tq,tr),fr,v:+(tc.v||0).toFixed(2),...waterDrinkMove(ok),w:drinks+(bottle?1:0)+fridge});waterNear();if(tornado&&tornado.q===pQ&&tornado.r===pR)wxFling(); // (a move drinks; beside bright or the Point, the barrel fills)
   advanceTurn();if(!MP.on&&runBad(run,'slowmove')&&phase!=='collapse'&&phase!=='gameover')advanceTurn();if(phase==='collapse'){updateHint();saveMap();return;}if(phase!=='gameover')phase='move';
   if(phase==='move'&&!tired()&&!getMoves().length){phase='gameover';gameOverReason=txt('map.go.nomoves');}
   updateHint();saveMap();
@@ -616,7 +616,7 @@ function lookNote(now,ov,P){if(!ov.k||now-ov.at<700||SCENE||ov.logged===ov.k+':'
   if(sh){const el=shopEls[sh.dataset.key],sd=el&&el._s;what='shop';o.id=sd&&sd.id;}else if(bu)what='buoy';
   else if(du){if(du.bottle&&!du.empty)what='bottle';else if(du.good)what='good.'+(du.good.open?'trash':du.good.kind);else if(du.plant)what='plant';else if(DUCK_TYPES[du.type]){what='duck';o.n=duckLog[du.type]?(DUCK_TYPES[du.type]||{}).name:'';}}
   else if(hc){const me=hc.q===pQ&&hc.r===pR;what=me?'here':hc.q===0&&hc.r===0?'light':hc.rift?'tear':hc.cap?(hc.kind==='dark'?'darktile':'clean'):hc.ice?'ice':hc.flot?'flot':'tile';o.ring=cellRing(hc.q,hc.r);o.v=+(hc.v||0).toFixed(2);o.d=hexD(hc,here());}
-  if(what){o.what=what;jot('look',o);}}
+  if(what){o.what=what;o.w=drinks+(bottle?1:0)+fridge;jot('look',o);}}
 let jlog=[];function jot(k,o){if(SCENE||MP.on&&MP.role==='guest')return;jlog.push(Object.assign({day,c:clock,k,at:Date.now()},o||{}));if(jlog.length>3000)jlog.shift();}
 function playRec(t,d,nz){if(SCENE||!t)return;const l=playLog[playLog.length-1];if(l&&l.t===String(t)&&l.d===String(d||''))return; // the run's log: everything that happened, and where and when, for the record (and a replay); nz: noise (a tap, a no) — kept, but not in the play-by-play (Status → Buoy → History)
   playLog.push({day,clock,t:String(t),d:String(d||''),at:Date.now(),q:pQ,r:pR,sc:Math.round(score),...(nz?{n:nz}:{})});if(playLog.length>1200)playLog.shift();}

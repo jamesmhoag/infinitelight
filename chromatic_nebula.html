@@ -13045,8 +13045,8 @@ function rulesDraw(cv,k){
     }
   }
 }
-let _rulesLoop=0,_bookPg={guide:0},_jSpan=new Set(),_jGo=null,_jNotes={},_evSk={}; // each book's open spread (the Journal, the Letters); the Journal's pages that take both sides of a spread (by notes key: their words did not fit one), where to turn to next (a page, a page's notes key or a chapter), your own notes on its pages (il_jnotes_v1), and the demos' drawings (evsk)
-try{_jNotes=JSON.parse(localStorage.getItem('il_jnotes_v1')||'{}')||{};}catch(e){}let _jInk={};try{_jInk=JSON.parse(localStorage.getItem('il_jink_v1')||'{}')||{};}catch(e){} // (how much of each page of notes has been written in: what is new on it is written as it is turned to)if(!window.__SCENE)IDB.get('evsk').then(r=>{if(r)Object.assign(_evSk,r);}).catch(()=>{});
+let _rulesLoop=0,_bookPg={guide:0},_jSpan=new Set(),_jGo=null,_evSk={}; // each book's open spread (the Journal, the Letters); the Journal's pages that take both sides of a spread (by notes key: their words did not fit one), where to turn to next (a page, a page's notes key or a chapter), your own notes on its pages (il_jnotes_v1), and the demos' drawings (evsk)
+let _jInk={};try{_jInk=JSON.parse(localStorage.getItem('il_jink_v1')||'{}')||{};}catch(e){} // (how much of each page of notes has been written in: what is new on it is written as it is turned to)if(!window.__SCENE)IDB.get('evsk').then(r=>{if(r)Object.assign(_evSk,r);}).catch(()=>{});
 const RULE_SCENES={surface:['surface'],goal:['lifecycle'],tips:['cap'],cleared:['cleared'],info:['readouts'],discover:['discover'],cache:['itemcache'],
  dab:['dab'],wipe:['wipe'],mop:['mop'],dbl:['dbl'],heat:['heat'],rclick:['readouts'],shift:['shiftcolor'],
  particle:['wake'],pig:['life_pig','merge'],THROW:['fx0'],FLING:['fx1'],ORBIT:['fx2'],WHIRL:['fx3'],CATCH:['fx4'],SNARE:['fx5'],ECLIPSE:['eclipse','eclpoint'],CRYSTALIZE:['crystal','cryspoint'],
@@ -13378,13 +13378,13 @@ function guideCSS(){
 .mtg{position:relative;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.3,1)}.mtg>*{backface-visibility:hidden}.mtg.fd{transform:rotateY(180deg);cursor:pointer}
 .mtg::before{content:'∞';position:absolute;inset:-3px;border-radius:inherit;border:3px solid var(--rc,#8a7a4a);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:54px;color:var(--rc,#8a7a4a);text-shadow:0 0 14px rgba(255,214,110,.55);background:radial-gradient(circle at 50% 45%,#3a2a48 0,#16111c 60%,#0c0a10 100%);transform:rotateY(180deg) translateZ(1px);backface-visibility:hidden;pointer-events:none}.mtg.fd::before{animation:isNew 1.7s ease-in-out infinite}
 /* the books (the Journal, the Letters): two pages to a spread, handwritten */
-#rulesOverlay,#evOverlay{--hand:'Caveat','Segoe Print','Bradley Hand','Chalkboard SE','Comic Sans MS',cursive}#rlBody.jr{overflow:hidden;display:flex;flex-direction:column;padding:8px 120px 4px 14px}#rulesOverlay:not(.coll) #rlTabs{display:none}
+#rulesOverlay,#evOverlay{--hand:'Dancing Script','Caveat','Segoe Print','Bradley Hand','Chalkboard SE','Comic Sans MS',cursive}#rlBody.jr{overflow:hidden;display:flex;flex-direction:column;padding:8px 120px 4px 14px}#rulesOverlay:not(.coll) #rlTabs{display:none}
 /* the Journal is just the book on the surface: no menu frame round it, and as big as the screen allows */
 #rulesOverlay:not(.coll){inset:1% 1.5%;background:none;border:0;box-shadow:none}
 #rulesOverlay:not(.coll) #rlHead{position:absolute;top:2px;right:6px;z-index:3;border:0;padding:0;background:none}#rulesOverlay:not(.coll) #rlHead h2{display:none}
 #rulesOverlay:not(.coll) #rlHead button,#rulesOverlay:not(.coll) .bk-nav button{background:#e8dfc4;color:#3a2c18;border:1px solid #6b4a2a;border-radius:7px;font:18px/1.2 var(--hand);padding:3px 14px;opacity:.9}#rulesOverlay:not(.coll) #rlHead button:hover,#rulesOverlay:not(.coll) .bk-nav button:hover{opacity:1;background:#f6eed8}
 #rulesOverlay:not(.coll) .bk-nav{color:#e8dfc4;font:18px var(--hand);text-shadow:0 1px 3px #000}#rulesOverlay:not(.coll) #rlBody.jr{padding:34px 120px 2px 14px}
-.bk.jr{max-width:min(1560px,100%)}.bk.jr .bk-p{font-size:clamp(20px,1.45vw,25px)}.bk.jr .bk-w{font-size:1em;line-height:1.3em;background-size:100% 1.3em;background-image:repeating-linear-gradient(transparent 0 calc(1.3em - 1px),rgba(58,44,24,.16) calc(1.3em - 1px) 1.3em)}
+.bk.jr{max-width:min(1560px,100%)}.bk.jr .bk-p{font-size:clamp(20px,1.45vw,25px)}.bk.jr .bk-w{font-size:.66em;line-height:1.35}
 /* a page never scrolls: one whose words do not fit takes both sides of the spread, its words running on across the gutter */
 .bk-p.sp .bk-c{flex:1 1 0;max-height:none;columns:2;column-gap:60px;column-fill:auto;column-rule:1px solid rgba(58,44,24,.18)}.bk-p.sp .bk-w{flex:0 0 2.6em;min-height:0;margin-left:calc(50% + 30px);width:calc(50% - 30px)}.bk-p.sp .mtg .art,.bk-p .mtg .nm{break-inside:avoid}
 #rulesOverlay .bk-p .disc-lock{background:repeating-linear-gradient(-45deg,rgba(58,44,24,.05) 0 6px,rgba(58,44,24,.1) 6px 12px);border:1.5px dashed rgba(58,44,24,.55);border-radius:4px}#rulesOverlay .bk-p .disc-lock::after{color:#3a2c18;font:20px var(--hand);content:'\\25C7  ' attr(data-cost) ' Dim'}
@@ -13393,7 +13393,7 @@ function guideCSS(){
 .bk-f{text-align:right;margin-top:14px;font-size:17px}.bk-n{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:14px;opacity:.55}.bk-nav{display:flex;justify-content:center;gap:12px;align-items:center;margin:6px 0}.bk-nav button{background:rgba(128,128,128,.2);color:inherit;border:0;border-radius:6px;padding:5px 14px;cursor:pointer}
 .bk.jr{flex:1 1 auto;min-height:0;width:100%;max-width:1180px;margin:0 auto;box-sizing:border-box}.bk.jr .bk-p{display:flex;flex-direction:column;gap:6px;min-height:0;padding:14px 22px 22px;overflow:hidden}
 .bk-c{flex:0 1 auto;min-height:0;max-height:84%;overflow:hidden}.bk-p.wide .bk-c{max-height:90%}
-.bk-w{flex:1 1 0;min-height:52px;width:100%;box-sizing:border-box;resize:none;border:0;outline:0;padding:0 2px;background:repeating-linear-gradient(transparent 0 25px,rgba(58,44,24,.16) 25px 26px);font:20px/26px var(--hand);color:#27407a}.bk-w::placeholder{color:rgba(58,44,24,.28)}
+.bk-w{flex:1 1 0;min-height:0;overflow:hidden;width:100%;box-sizing:border-box;padding:6px 2px 0;border-top:1px solid rgba(58,44,24,.1);font:14px/1.35 var(--hand);color:rgba(58,44,24,.42);display:flex;flex-direction:column;justify-content:flex-end}.bk-w:empty{border:0}
 .bk-h{font:700 34px/1.1 var(--hand);margin:14% 0 8px;text-align:center}.bk-p.un .bk-c::before{content:'?';display:block;text-align:center;font-size:64px;opacity:.16;padding:24px 0}
 .bk-toc a,.bk-ix a{cursor:pointer}.bk-toc a{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted rgba(58,44,24,.35)}.bk-toc a:hover,.bk-ix a:hover{color:#27407a}.bk-toc i{font-style:normal}.bk-ix{margin:1px 0}
 .bk-tabs{position:absolute;left:100%;top:12px;display:flex;flex-direction:column;gap:5px;align-items:flex-start}.bk-tabs button{background:#e8dfc4;color:#3a2c18;border:1px solid #6b4a2a;border-left:0;border-radius:0 7px 7px 0;padding:3px 10px 3px 7px;font:17px/1.2 var(--hand);white-space:nowrap;cursor:pointer;opacity:.8}.bk-tabs button.on{opacity:1;padding-left:15px;font-weight:700;background:#f6eed8}
@@ -13410,7 +13410,7 @@ function guideCSS(){
 #rulesOverlay .disc-lock{opacity:1!important;position:relative;min-height:30px;background:#000;border:1px dashed #555;border-radius:8px;overflow:hidden}
 #rulesOverlay .disc-lock>*{visibility:hidden}
 #rulesOverlay .disc-lock::after{content:'\\25A2  ' attr(data-cost) ' Dim';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa;font:12px monospace}`;
-  document.head.appendChild(st);const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap';document.head.appendChild(l); // (the books' handwriting)
+  document.head.appendChild(st);const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600;700&family=Caveat:wght@400;700&display=swap';document.head.appendChild(l); // (the books' handwriting)
 }
 function ruleCardHTML(e,pg){ // a Journal entry in the card's format: its name, picture (a drawing of its demo or of your own moment; live while pointed at) and what it is, free once learned; then (a card's page line and tier) its details, more demos and the live math
   // (each behind its own discovery). pg: as its page in the Journal (written in there); else a card, face down while it is new
@@ -13555,7 +13555,7 @@ function jSketch(O,seed){O=typeof O==='string'?{k:O}:O||{};const tp=String(O.k||
 
   return Object.assign(S,{a:1.4});}
 // ── The Journal: a book. Every entry is a page in the card's own format; each chapter opens on a blank page and its chapter page (what it holds, and where); the chapters are marked down the book's side; the Glossary, handwritten as the rest,
-// lists every subject you know with every page that speaks of it. Whatever is left of a page is yours to write on (_jNotes). A page not yet earned is still to fill; a new one is written in as you turn to it ──
+// lists every subject you know with every page that speaks of it. The foot of a page keeps its record, faintly: what was gained, spent and lost there. A page not yet earned is still to fill; a new one is written in as you turn to it ──
 function journalPages(){ // every page, in order: {ch: its chapter, k: its kind, id, key: its discovery (new until its page is turned to), n: its subject, ok: discovered, tx: its words (the Glossary's page references), nk: its notes' key}. Only what is witnessed has a page (none is left to fill)
   const P=[],cnt={},nk=p=>{const c=p.ch+'.'+p.k;cnt[c]=(cnt[c]||0)+1;return p.nk=p.nk||p.key||c+cnt[c];},ru=ch=>e=>({ch,k:'rule',id:e[0],key:'g_'+e[0],n:e[2],ok:ruleOk(e[0]),tx:[e[2],e[4],...e[5].map(r=>r.join(' '))].join(' ')}),
     put=p=>{const w=p.k==='map'||_jSpan.has(nk(p));if(w&&P.length%2)P.push({ch:p.ch,k:'blank'});P.push(p);if(w)P.push({ch:p.ch,k:'skip'});}; // (a page whose words do not fit takes both sides of a spread: the lifecycle map always)
@@ -13575,7 +13575,7 @@ const jId=x=>typeof x==='string'?x:x&&x.id;
 // The notes run over as many pages as they need (jNote), each with a sketch of something it speaks of (jSketch: one not yet drawn first); each discovery's note faces its page
 // (the two can start on either side of a spread)
 let _jlog=[];
-const jList=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' '+txt('jn.and')+' '+L[L.length-1],jRing=n=>n>1?txt('jn.ringn',n):txt('jn.ring'+(n|0)),jTod=h=>{h=h>24?h-24:h||9;return Math.min(24,Math.max(3,Math.floor(h/3)*3));};
+const jList=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' '+txt('jn.and')+' '+L[L.length-1],jTod=h=>{h=h>24?h-24:h||9;return Math.min(24,Math.max(3,Math.floor(h/3)*3));};
 function jT(J,s,mid){const o=String(s).replace(/\[\[(\w+)\.(\w+)\]\]/g,(m,g,f)=>{const v=txt('jn.t.'+g+'.'+f).split('|'),nw=!J.known.has(g);J.known.add(g);return nw&&v[1]?v[1]:v[0];});return mid?o:o.replace(/(^|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase());} // a thing as it is first described, then by its short name (each sentence begun with a capital; mid: a phrase inside a sentence, left as it is)
 const JW={};for(const r of csvRead('journal'))JW[r.id]=r; // the Journal's words for every state and happening (content/journal.csv): as first witnessed (see), as seen again (again), and as understood once what it relates to has been discovered (know, when its needs are)
 const jHas=(J,n)=>String(n||'').split(/\s+/).filter(Boolean).every(t=>/^(ev:|g_)/.test(t)?J.disc.has(t):t.startsWith('f:')?J.known.has('w:'+t.slice(2))||J.known.has(t.slice(2)):true); // (needs: discoveries made by then; f:<id> a thing already written of)
@@ -13595,26 +13595,29 @@ function jRecap(J,e){const ev=e.ev||{},t=e.t||{},O=[]; // a finished sheet told:
       exc=ex.length?jWord(J,'haul.ex',[jList(ex.map(k=>jMany(J,t[k])+' '+jPhrase(J,'got.'+k,[t[k]])))]):'';
     O.push({t:jWord(J,'haul',[jPick(J,'w',jBk(tot,[10,50,200,800,3000,10000])),jPhrase(J,'got.'+main,[2]),exc]),sk:{k:'haul',a:[t.bright||0,t.dim||0,ex.reduce((a,k)=>a+t[k],0)],lb:[jPhrase(J,'got.bright',[2]),jPhrase(J,'got.dim',[2]),ex.length?jPhrase(J,'got.'+ex[0],[2]):'']}});}
   const L=Object.keys(ev).filter(id=>ev[id]>0&&JW['ev.'+id]).map(id=>jPhrase(J,'ev.'+id,[ev[id]])),K=JKEPT.filter(k=>t[k]>0).map(k=>t[k]+' '+jPhrase(J,'got.'+k,[t[k]]));
-  if(L.length||K.length)O.push({t:jWord(J,K.length?'ledger':'ledger.none',[L.join(' · ')||'—',K.join(' · ')]),cls:'jl'});return O;}
+  if(O.length&&(L.length||K.length))O[O.length-1].rec=[jWord(J,K.length?'ledger':'ledger.none',[L.join(' · ')||'—',K.join(' · ')])];return O;} // (the tally goes to the foot of the page, with the day's other gains and losses)
 const jDir=e=>{if(e.fq==null)return 4;const r0=e.fr,r1=e.ring||0;if(r1<r0)return 0;if(r1>r0)return 1;const X=(q,r)=>[q+r/2,r*0.866],[a,b]=X(e.fq,e.fr2),[c,d]=X(e.q,e.r);return a*d-b*c>0?2:3;}; // which way a crossing went: in, out, round the light one way or the other
 function jPaint(J,v){J.vn=(J.vn||0)+1;J.vs=(J.vs||0)+v;const avg=J.vs/J.vn,top=v>(J.vm||0);J.vm=Math.max(J.vm||0,v);return jPick(J,'pa',v<=0.01?0:top&&J.vn>3?5:jBk(v/Math.max(avg,1e-3),[0.6,1.1,1.6]));} // how much paint lay there, against what has been seen
+const jFar=(J,n)=>jPick(J,'far',jBk(n||0,[0,1,2,4,7])); // how far from the light, as the eye has it
+const jWater=(J,n,c)=>{const h=jTod(c||J.c),u=h+3*(n||0);return n<=0?jPick(J,'wat',0):n===1?jPick(J,'wat',1):u>=24?jPick(J,'wat',3):jPick(J,'wat',2,[txt('jn.tod.'+jTod(u))]);}; // water as what it allows: how far into the day it would last
+const jReach=(J,x)=>{if(x.d==null||x.d<1)return '';if(J.fog&&x.d>J.fog)return jPick(J,'reach',5);const t=Math.max(0,Math.floor((24-jTod(x.c))/3)),w=x.w!=null?x.w:99;return jPick(J,'reach',x.d<=1?0:x.d<=Math.min(t,w)?1:x.d>t?(w<x.d?3:2):4);}; // whether it could be got to before dark, and on the water there is
 const jLab=(J,k,a)=>jPhrase(J,'lb.'+k,a).split(' || ').map(x=>x.trim());
 function jTell(log,d,J,first){ // a stretch of the day's log (first: the day's opening) as notes: [{t: its words, sk: a sketch of what it is about, c: its time of day}]
-  const S=[],say=(id,a,sk)=>{const t=jWord(J,id,a);if(!t)return;let x=sk!=null?sk:(JW[id]||{}).sketch;if(typeof x==='string'&&x){const li=x.startsWith('sky:')?(+x.slice(4)>=6&&+x.slice(4)<=18?'sky.day':'sky.night'):x.replace(':','.');if(JW['lb.'+li])x={k:x,lb:jLab(J,li,a)};}S.push({t,sk:x,c:J.c});}, // (a sketch's labels: lb.<what> in journal.csv)
+  const S=[],say=(id,a,sk)=>{const t=jWord(J,id,a);if(!t)return;let x=sk!=null?sk:(JW[id]||{}).sketch;if(typeof x==='string'&&x){const li=x.startsWith('sky:')?(+x.slice(4)>=6&&+x.slice(4)<=18?'sky.day':'sky.night'):x.replace(':','.');if(JW['lb.'+li])x={k:x,lb:jLab(J,li,a)};}const rr=JW['rec.'+id];S.push({t,sk:x,c:J.c,rec:rr?[jT(J,tpl(jOne(rr.see,(a||[])[0]),a||[]),1)]:null});}, // (a sketch's labels: lb.<what> in journal.csv; what it adds to the page's record: rec.<id>)
     WXT=['wind','rain','hot','cold','fog'],w0=first?log.findIndex(e=>e.k==='wake'):-1;
   if(first){if(w0<0)J.sleep=0;const w=log[w0]||log.find(e=>!/^(sleep|day|end|tod)$/.test(e.k)),pc=(log.find(e=>e.k==='day')||{}).pct||0;J.c=w?jTod(w.c):9;const at=txt('jn.at.'+J.c);
-    if(!J.days++)say('day.first',[at]);else{say('day.wake',[at],'sky:'+J.c);say(pc>0?'spill.up':pc<0?'spill.down':'spill.same',[Math.abs(pc)]);}}
-  for(let i=0;i<log.length;i++){const e=log[i];if(i<=w0&&/^(sleep|tod|wake)$/.test(e.k)){J.sleep=i<w0;continue;} /* (asleep until the day's waking, told above) */J.c=jTod(e.c);const R=()=>[jRing(e.ring||0)],sn=()=>(SHOPS[e.id]||{}).n||'';switch(e.k){
-    case 'tod':if(J.sleep)break;say('tod.'+J.c);if(e.ring&&(e.ring>(J.far||0)||J.sd!==d)){J.far=Math.max(J.far||0,e.ring);J.sd=d;say('spread',[e.ring]);}if(e.fog)say('fog',[e.fog]);break;
-    case 'move':{const r=e.ring||0,out=J.out!=null&&r>J.out;say('move',[jRing(r),jPick(J,'dir',jDir(e)),jPaint(J,e.v||0)],{k:'move',a:[e.fr||0,r],lb:jLab(J,'move',[e.fr||0,r])});if(out)say('move.out');J.out=Math.max(J.out||0,r);if(e.wd>0)say('wind.back');else if(e.wd<0)say('wind.against');else if(e.dk>1)say('heat.drink');break;}
+    if(!J.days++)say('day.first',[at]);else{say('day.wake',[at],'sky:'+J.c);say(pc>0?'spill.up':pc<0?'spill.down':'spill.same',[jPick(J,'spillamt',jBk(Math.abs(pc),[5,15]))]);}}
+  for(let i=0;i<log.length;i++){const e=log[i];if(i<=w0&&/^(sleep|tod|wake)$/.test(e.k)){J.sleep=i<w0;continue;} /* (asleep until the day's waking, told above) */J.c=jTod(e.c);const R=()=>[jFar(J,e.ring||0)],sn=()=>(SHOPS[e.id]||{}).n||'';switch(e.k){
+    case 'tod':J.fog=e.fog||0;if(J.sleep)break;say('tod.'+J.c);if(e.ring&&(e.ring>(J.far||0)||J.sd!==d)){J.far=Math.max(J.far||0,e.ring);J.sd=d;const h=J.here||0;say('spread',[jPick(J,'spreadby',e.ring<=h?0:e.ring===h+1?1:2)]);}if(e.fog)say('fog',[jPick(J,'fogsee',3-Math.min(3,Math.max(1,e.fog)))]);break;
+    case 'move':{const r=e.ring||0,out=J.out!=null&&r>J.out;J.here=r;say('move',[jFar(J,r),jPick(J,'dir',jDir(e)),jPaint(J,e.v||0)],{k:'move',a:[e.fr||0,r],lb:jLab(J,'move',[])});if(e.w!=null&&e.w<=1&&e.w<(J.lw==null?9:J.lw))say('water.low',[jWater(J,e.w,e.c+3)]);J.lw=e.w;if(out)say('move.out');J.out=Math.max(J.out||0,r);if(e.wd>0)say('wind.back');else if(e.wd<0)say('wind.against');else if(e.dk>1)say('heat.drink');break;}
     case 'dive':say('dive',R());break;
     case 'look':{const L=[e];while(log[i+1]&&log[i+1].k==='look')L.push(log[++i]);if(J.sleep)break; // what was stopped and looked at, together
-      const it=[...new Set(L.map(x=>jPhrase(J,'look.'+x.what+(x.what==='duck'&&!x.n?'.new':''),[jRing(x.ring||0),x.v!=null?jPaint(J,x.v):'',x.n||((SHOPS[x.id]||{}).n)||''])).filter(Boolean))].slice(0,4);if(it.length)say('looks',[jList(it)]);break;}
+      const it=[...new Set(L.map(x=>{const p=jPhrase(J,'look.'+x.what+(x.what==='duck'&&!x.n?'.new':''),[jFar(J,x.ring||0),x.v!=null?jPaint(J,x.v):'',x.n||((SHOPS[x.id]||{}).n)||'']),r=p&&jReach(J,x);return p&&r?p+', '+r:p;}).filter(Boolean))].slice(0,4);if(it.length)say('looks',[jList(it)]);break;}
     case 'see':{const o=e,p=J.obs||{},it=[];J.obs=o;if(J.sleep||!J.seen1){J.seen1=1;break;} // what was there after the turn, against what was there before it
       for(const k of ['bottle','box','duck','pop','shops','ice','chest','trash','flot']){const a=o[k]||0,b=p[k]||0;if(a>b)it.push(jPhrase(J,'obs.'+k,[a]));else if(!a&&b&&JW['obs.'+k+'.gone'])it.push(jPhrase(J,'obs.'+k+'.gone',[b]));}
       const L=it.filter(Boolean).slice(0,3);if(L.length)say('obs',[jList(L)],{k:'lake',a:[o.duck||0,o.bottle||0,o.box||0,o.ice||0],lb:jLab(J,'lake',[])});break;}
-    case 'clear':case 'rift':{say(e.k==='rift'?'rift':e.kind==='dark'?'clear.dark':'clear.bright',R());for(const o of jRecap(J,e))S.push(Object.assign({c:J.c},o));break;}
-    case 'water':say(e.s==='dry'?'water.dry':e.s==='rain'?'water.rain':e.why==='clear'&&J.known.has('w:water.fill')?'water.fill_clear':'water.fill',[e.max||3]);break;
+    case 'clear':case 'rift':{say(e.k==='rift'?'rift':e.kind==='dark'?'clear.dark':'clear.bright',R());{const O=jRecap(J,e);for(const o of O)S.push(Object.assign({c:J.c},o));}break;}
+    case 'water':say(e.s==='dry'?'water.dry':e.s==='rain'?'water.rain':e.why==='clear'&&J.known.has('w:water.fill')?'water.fill_clear':'water.fill',[jWater(J,e.max||3,e.c)]);break;
     case 'wx':{const w=e.w||{},on=t=>(w[t]||0)>0,was=J.wx||{},big=e.bz?'bliz':e.st?'storm':e.sn?'snow':null,k=t=>w[t]>1?txt('jn.wx.k'+Math.min(3,w[t])):'',gone=WXT.filter(t=>(was[t]||0)>0&&!on(t)),
         nb=big&&J.big!==big,cov={storm:['wind','rain','hot'],snow:['cold','rain'],bliz:['cold','rain','fog']}[nb?big:'']||[];
       for(const t of WXT)if(on(t)&&!((was[t]||0)>0)&&!cov.includes(t))say('wx.'+t,[k(t)]); // (each kind of weather that set in; one a storm, snow or a blizzard brought, told as that)
@@ -13622,16 +13625,16 @@ function jTell(log,d,J,first){ // a stretch of the day's log (first: the day's o
     case 'tornado':case 'fling':say(e.k,R());break;
     case 'shoplost':say(e.why==='tornado'?'shop.lost':'shop.gone',[sn()]);break;
     case 'bolt':say('bolt',[sn()]);break;
-    case 'struck':say(e.n?'struck.lost':'struck',[e.n]);break;
+    case 'struck':say(e.n?'struck.lost':'struck',[e.n,jPick(J,'things',jBk(e.n,[1,2,5]))]);break;
     case 'ice':say('ice');if(e.sn)say('ice.snow');break;
-    case 'batt':say(e.off?'batt.off':'batt',[e.left]);break;
+    case 'batt':say(e.off?'batt.off':'batt',[jPick(J,'bat',e.per?jBk(Math.floor(e.left/e.per),[0,1,4]):3),e.left]);break;
     case 'anchor':say(e.down?'anchor.down':'anchor.up');break;
     case 'tide':say(e.held?'tide.held':'tide');break;
     case 'shop':{const s=SHOPS[e.id];if(s)say(J.known.has('w:shop')&&J.disc.has('ev:shop_'+e.id)?'shop.known':'shop',[s.n,(s.tag||'').replace(/[.!]$/,'')]);break;} // (a shop already discovered: called by its sign and its motto)
     case 'buy':case 'order':{const it=shopItem(e.id);if(it)say(e.k,[it.n]);break;}
     case 'trash':{const M=[e.m];while(log[i+1]&&log[i+1].k==='trash')M.push(log[++i].m);say('trash',[jList([...new Set(M)].map(m=>txt('trash.'+m)))]);J.tr=(J.tr||0)+M.length;if(J.tr>=4&&!J.known.has('w:trash.many'))say('trash.many');break;}
     case 'seed':say('seed');break;
-    case 'feed':{let n=1;while(log[i+1]&&log[i+1].k==='feed'&&log[i+1].m===e.m){n++;i++;}say('feed',[n,txt('trash.'+e.m)]);break;}
+    case 'feed':{let n=1;while(log[i+1]&&log[i+1].k==='feed'&&log[i+1].m===e.m){n++;i++;}say('feed',[n,txt('trash.'+e.m),jPick(J,'scraps',jBk(n,[1,4]))]);break;}
     case 'bloom':say(e.picked?'bloom.picked':'bloom',[txt('trash.'+e.m)]);break;
     case 'sing':if(e.n)say('sing',[e.n]);break;
     case 'letter':say('letter',[e.f||'',e.t||'']);break;
@@ -13639,7 +13642,7 @@ function jTell(log,d,J,first){ // a stretch of the day's log (first: the day's o
     case 'sign':case 'armoire':case 'cabin':say(e.k);break;
     case 'sleep':if(!J.sleep)say('sleep',[txt('jn.tod.'+jTod(e.until))]);J.sleep=1;break;
     case 'wake':if(J.sleep)say('wake',[txt('jn.at.'+J.c)]);J.sleep=0;break;
-    case 'wreck':if(e.n)say('wreck',[e.n]);break;
+    case 'wreck':if(e.n)say('wreck',[e.n,jPick(J,'things',jBk(e.n,[1,2,5]))]);break;
     case 'end':say(J.sleep?'end.asleep':'end');break;}}
   if(!S.length&&!first&&log.length)say('quiet');return S;}
 function jSaw(id,J){const m=/^(g_|ev:)(.*)$/.exec(id)||[];let s='',e=null; // what was made of a discovery as it was witnessed (its page faces it), and more, if what it relates to is already known
@@ -13650,7 +13653,7 @@ function jNote(put,J,base,E){ // a note over as many pages as it needs (Journal:
   for(const e of E.filter(Boolean)){if(!cur||cur.n+e.t.length>max&&cur.it.length){cur={it:[],n:0,c:e.c};pg.push(cur);}cur.it.push(Object.assign({},e));cur.n+=e.t.length;}
   pg.forEach((p,i)=>{const cand=p.it.filter(x=>x.sk),nw=cand.filter(x=>!J.sk.has(key(x.sk))),pick=(nw.length?nw:cand.slice(0,1)).slice(0,p.n<380?2:1);let side=0;
     for(const x of p.it){if(pick.includes(x)){J.sk.add(key(x.sk));x.skq=typeof x.sk==='string'?{k:x.sk}:x.sk;x.side=side++%2?'l':'r';}}
-    put(Object.assign(i?{ch:base.ch,k:'jn'}:base,{n:i||base.k!=='day'?txt('jn.head',base.d,txt('jn.tod.'+(p.c||9))):base.n,st:p.it.map(x=>x.t),it:p.it,nk:base.nk+(i?':'+(i+1):''),tx:p.it.map(x=>x.t).join(' ')}));});}
+    put(Object.assign(i?{ch:base.ch,k:'jn'}:base,{n:i||base.k!=='day'?txt('jn.head',base.d,txt('jn.tod.'+(p.c||9))):base.n,st:p.it.map(x=>x.t),it:p.it,rec:p.it.flatMap(x=>x.rec||[]),nk:base.nk+(i?':'+(i+1):''),tx:p.it.map(x=>x.t).join(' ')}));});}
 function jDays(P,put,nm){const D=Object.keys(runState.jd||{}).map(Number).sort((a,b)=>a-b);if(!D.length)return;if(P.length%2)P.push({ch:'days',k:'blank'});if(!_jSpan.has('days.chap1'))P.push({ch:'days',k:'blank'});put({ch:'days',k:'chap',n:nm});
   const J={known:new Set(),sk:new Set(),disc:new Set(),days:0}; // what the writer has come to know, page by page (what has a name yet, what has been sketched)
   for(const d of D){const L=runState.jd[d].map(x=>typeof x==='string'?{id:x}:x).filter(x=>jName(x.id)),day=_jlog.filter(e=>e.day===d),at=x=>x&&x.at||0,first=L.find(at);
@@ -13668,7 +13671,7 @@ function pageHTML(P,i){const p=P[i];if(!p||p.k==='skip')return ''; // one page: 
     :p.k==='day'||p.k==='jn'?`<${p.k==='day'?'h2':'h3'} class="bk-h" style="margin-top:0">${gEsc(p.n||'')}</${p.k==='day'?'h2':'h3'}>${(p.it||[]).map(x=>(x.skq?`<div class="jsk ${x.side}" data-ink="${T.inkSketchMs||2400}" data-sk="${encodeURIComponent(JSON.stringify(x.skq))}"><canvas class="sk"></canvas></div>`:'')+`<p class="${x.cls||'jn'}">${gEsc(x.t)}</p>`).join('')}` // a page of notes, in my words, with its sketch
     :p.k==='map'?`<div class="lc"><div class="lc-l"><p class="rl-note">${txt('journal.map')}</p><canvas id="mapCv" width="900" height="500"></canvas></div><div id="mapInfo" class="lc-r" data-e="x"></div></div>`
     :p.k==='rule'?ruleCardHTML(e,true):p.k==='ev'?cardHTML(e,false,true):p.k==='shop'?shopCardHTML(p.id):'';
-  return `<div class="bk-p${w?' wide':''}${w&&p.k!=='map'?' sp':''}"${p.key?` data-key="${p.key}"`:''}${p.st?` data-ik="${p.nk}"`:''}><div class="bk-c">${h}</div><textarea class="bk-w" data-nk="${p.nk}" placeholder="${gEsc(txt('journal.notes'))}" spellcheck="false">${gEsc(_jNotes[p.nk]||'')}</textarea><div class="bk-n">${w?(i+1)+' – '+(i+2):i+1}</div></div>`;}
+  return `<div class="bk-p${w?' wide':''}${w&&p.k!=='map'?' sp':''}"${p.key?` data-key="${p.key}"`:''}${p.st?` data-ik="${p.nk}"`:''}><div class="bk-c">${h}</div><div class="bk-w" data-nk="${p.nk}">${(p.rec||[]).map(r=>`<div>${gEsc(r)}</div>`).join('')}</div><div class="bk-n">${w?(i+1)+' – '+(i+2):i+1}</div></div>`;}
 function jFit(body){ // a book never scrolls: a page whose words do not fit is given the other side of the spread too (its words run on there), and one that still does not fit is written smaller. True: the book is laid out again
   for(const pe of body.querySelectorAll('.bk-p')){const c=pe.querySelector('.bk-c'),k=(pe.querySelector('.bk-w')||{}).dataset;if(!c||!k||c.querySelector('#mapCv'))continue;const over=()=>c.scrollHeight>c.clientHeight+2||c.scrollWidth>c.clientWidth+2;
     if(!over())continue;if(!pe.classList.contains('sp')){_jSpan.add(k.nk);_jGo=k.nk;rulesRender();return true;}for(let f=0.95;f>=0.6&&over();f-=0.05)c.style.fontSize=f.toFixed(2)+'em';}return false;}
@@ -13676,7 +13679,7 @@ function journalRender(body){const P=journalPages(),ns=P.length/2,go=_jGo;_jGo=n
   if(go!=null)sp=(typeof go==='number'?go:Math.max(0,P.findIndex(p=>p.nk===go||p.ch===go&&p.k==='chap')))>>1;sp=Math.max(0,Math.min(ns-1,sp));const dir=Math.sign(sp-_bookPg.guide);_bookPg.guide=sp;if(dir&&!audioMuted)sfxPlay(audioCtx,masterGain,'page',T.volPage!=null?T.volPage:0.8); /* a page turned */_rulesTab=P[sp*2+1].ch;
   body.innerHTML=`<div class="bk jr${dir>0?' tf':dir<0?' tb':''}">${pageHTML(P,sp*2)}${pageHTML(P,sp*2+1)}<div class="bk-tabs">${RULE_TABS.filter(([k])=>P.some(p=>p.ch===k)).map(([k,n])=>`<button data-ch="${k}" class="${k===_rulesTab?'on':''}${P.some(p=>p.ch===k&&p.key&&ilNew(p.key))?' isnew':''}">${n}</button>`).join('')}</div></div><div class="bk-nav"><button id="bkP"${sp?'':' disabled'}>‹ Back</button><span>${sp*2+1} – ${sp*2+2} of ${P.length}</span><button id="bkN"${sp<ns-1?'':' disabled'}>Next ›</button></div>`;
   body.querySelectorAll('.bk-tabs button').forEach(b=>b.onclick=()=>{_jGo=b.dataset.ch;rulesRender();});body.querySelectorAll('[data-pg]').forEach(l=>l.onclick=()=>{_jGo=+l.dataset.pg;rulesRender();});
-  body.querySelectorAll('.bk-w').forEach(t=>{t.oninput=()=>{if(t.value)_jNotes[t.dataset.nk]=t.value;else delete _jNotes[t.dataset.nk];try{localStorage.setItem('il_jnotes_v1',JSON.stringify(_jNotes));}catch(e){}};t.onkeydown=e=>e.stopPropagation();}); // your own notes, on what is left of the page (kept as you write)
+  // (the foot of each page: its record, faint — what was gained, spent and lost there)
   const cv=document.getElementById('mapCv');if(cv){const at=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height};};cv.onpointermove=e=>{_mapMouse=at(e);};cv.onpointerleave=()=>{_mapMouse=null;};cv.onpointerdown=e=>{_mapMouse=at(e);_mapSel=mapHit(cv.width,cv.height);};}
   body.querySelectorAll('canvas.rl-m').forEach(c=>rulesDraw(c,c.dataset.k));body.querySelectorAll('[data-disc]').forEach(el=>el.classList.toggle('disc-lock',!discHas(el.dataset.disc)));
   if(jFit(body))return;body.querySelectorAll('details').forEach(d=>d.ontoggle=()=>jFit(body));if(document.fonts)document.fonts.ready.then(()=>{if(body.isConnected&&_rulesOpen&&_rulesMode==='guide')jFit(body);}); // (opening the math, or the hand's letters arriving, can make a page's words run over)
