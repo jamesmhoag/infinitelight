@@ -313,7 +313,7 @@ function advanceTurn(){ // time moves on (a move) by one time of day; the spill 
   if(pday&&pdOn())pday.i++; // (the Parade Day parade moves on a hex) // (playing together: the next player's turn first, until everyone has had theirs)
   awardConstellations();freedShops();clock+=STEP_H;if(clock<=24)jot('tod',{ring:turn+1,fog:wxOn('fog')?fogR():0});wxTick();
   if(clock>24){clock=24;endDay('midnight',0);return;} // after Midnight: the day ends (the new day starts once it has all fallen in)
-  turn++;addRing(turn);redistribute();iceForm();checkVoidAccess();flotDrift();showTurn();}
+  turn++;addRing(turn);redistribute();iceForm();checkVoidAccess();flotDrift();showTurn();jot('see',mapObs());}
 const iceSev=()=>wxOn('cold')?wx.cold+(wxSnow()?1:0)+(wxBliz()?1:0):0; // how hard the cold is: 1 (Cold) … 5 (a Blizzard at its strongest)
 function iceForm(){ // in the cold, new ice forms each time of day (after the spill spreads, so its newest ring can take some), as much as the cold is hard (iceSev):
   // round the Point in the morning (it flows out from there as it grows and drifts), and anywhere on the spill at every time of day (more in the morning), the ring the spill has just
@@ -581,7 +581,7 @@ function doMove(tq,tr){
   const tc=cells[K(tq,tr)];
   if(tc&&tc.isVoid&&voidOpen&&tq===0&&tr===0){const ok=cells[K(pQ,pR)];if(ok)ok.isP=false;descendDepth();return;}
   const ok=cells[K(pQ,pR)];if(ok)ok.isP=false;trawl((getMoves().find(m=>m.q===tq&&m.r===tr)||{}).path);
-  const fr=cellRing(pQ,pR);playRec('⛵ '+tq+','+tr,'from '+pQ+','+pR+(tc.kind?' · '+tc.kind:''),'move');pQ=tq;pR=tr;tc.isP=true;buoyGo('sail');focusCam(true,1);jot('move',{q:tq,r:tr,ring:cellRing(tq,tr),fr,v:+(tc.v||0).toFixed(2),...waterDrinkMove(ok)});waterNear();if(tornado&&tornado.q===pQ&&tornado.r===pR)wxFling(); // (a move drinks; beside bright or the Point, the barrel fills)
+  const fr=cellRing(pQ,pR),fq=pQ,fr2=pR;playRec('⛵ '+tq+','+tr,'from '+pQ+','+pR+(tc.kind?' · '+tc.kind:''),'move');pQ=tq;pR=tr;tc.isP=true;buoyGo('sail');focusCam(true,1);jot('move',{q:tq,r:tr,fq,fr2,ring:cellRing(tq,tr),fr,v:+(tc.v||0).toFixed(2),...waterDrinkMove(ok)});waterNear();if(tornado&&tornado.q===pQ&&tornado.r===pR)wxFling(); // (a move drinks; beside bright or the Point, the barrel fills)
   advanceTurn();if(!MP.on&&runBad(run,'slowmove')&&phase!=='collapse'&&phase!=='gameover')advanceTurn();if(phase==='collapse'){updateHint();saveMap();return;}if(phase!=='gameover')phase='move';
   if(phase==='move'&&!tired()&&!getMoves().length){phase='gameover';gameOverReason=txt('map.go.nomoves');}
   updateHint();saveMap();
@@ -607,6 +607,16 @@ window.ilHint=(a,b)=>feed(a,b,'hint'); // a menu button's bracketed context, in 
 // The Journal's log (jlog): what you did, as it happened (a move, a clear, a shop, a purchase, trash, a plant, a wreck, sleep), each with its day, time of day and moment,
 // for the Journal to tell in your own words between what you discovered (the surface writes it: jStory)
 const jotTally=t=>{const o={};for(const k of ['bright','dim','neutron','magnetic','pulsing'])if(t&&t[k]>0)o[k]=Math.round(t[k]);return o;}; // (what a cleared surface gave up, for the Journal)
+function mapObs(){const o={duck:0,bottle:0,box:0,trash:0,chest:0,sign:0,ice:0,clean:0,dark:0,tear:0,flot:0,pop:0,shops:0}; // what there is to see on the map after a turn (the Journal's notes compare it with the last)
+  for(const d of pond){if(d.good){const k=d.good.open?'trash':d.good.kind;if(k in o)o[k]++;}else if(d.bottle){if(!d.empty)o.bottle++;}else if(DUCK_TYPES[d.type])o.duck++;}
+  for(const k in cells){const c=cells[k];if(c.ice)o.ice++;if(c.cap)o[c.kind==='dark'?'dark':'clean']++;if(c.rift)o.tear++;if(c.flot)o.flot++;if(c.shop)o.pop++;}
+  for(const id in SHOPS)if(SHOPS[id].street&&shopIsOpen(id,clock,run)&&wxDown[id]!==day)o.shops++;return o;}
+function lookNote(now,ov,P){if(!ov.k||now-ov.at<700||SCENE||ov.logged===ov.k+':'+day+':'+clock)return;ov.logged=ov.k+':'+day+':'+clock; // what you stopped to look at (pointed at a moment), once a time of day each: for the Journal
+  const{du,sh,hc,bu}=P;let what=null,o={};
+  if(sh){const el=shopEls[sh.dataset.key],sd=el&&el._s;what='shop';o.id=sd&&sd.id;}else if(bu)what='buoy';
+  else if(du){if(du.bottle&&!du.empty)what='bottle';else if(du.good)what='good.'+(du.good.open?'trash':du.good.kind);else if(du.plant)what='plant';else if(DUCK_TYPES[du.type]){what='duck';o.n=duckLog[du.type]?(DUCK_TYPES[du.type]||{}).name:'';}}
+  else if(hc){const me=hc.q===pQ&&hc.r===pR;what=me?'here':hc.q===0&&hc.r===0?'light':hc.rift?'tear':hc.cap?(hc.kind==='dark'?'darktile':'clean'):hc.ice?'ice':hc.flot?'flot':'tile';o.ring=cellRing(hc.q,hc.r);o.v=+(hc.v||0).toFixed(2);o.d=hexD(hc,here());}
+  if(what){o.what=what;jot('look',o);}}
 let jlog=[];function jot(k,o){if(SCENE||MP.on&&MP.role==='guest')return;jlog.push(Object.assign({day,c:clock,k,at:Date.now()},o||{}));if(jlog.length>3000)jlog.shift();}
 function playRec(t,d,nz){if(SCENE||!t)return;const l=playLog[playLog.length-1];if(l&&l.t===String(t)&&l.d===String(d||''))return; // the run's log: everything that happened, and where and when, for the record (and a replay); nz: noise (a tap, a no) — kept, but not in the play-by-play (Status → Buoy → History)
   playLog.push({day,clock,t:String(t),d:String(d||''),at:Date.now(),q:pQ,r:pR,sc:Math.round(score),...(nz?{n:nz}:{})});if(playLog.length>1200)playLog.shift();}
@@ -2210,7 +2220,7 @@ function feedTick(now){{const dk=document.getElementById('hdock'),r=dk&&dk.getBo
   {const any=!SCENE&&(telemetryOn||dynamicsOn||classOn||showRadii||risksOn)&&!menuOpen&&!shopUI,at=(x,y)=>w2sc(x,y); // what the overlays that are on say of what the cursor is over, shown by the thing itself (ovlTip): a slot, a shop, your buoy, anything on the lake, a hex; below deck, what is pointed at
     ovlSlotK=slot&&any?slot.dataset.k:null;if(!any)ovlTip(null);else if(slot)ovlTip(ovlOf.slot(slot.dataset.k),mX+10,mY-22,null,true);else if(currentView==='cabin')ovlTip(CABIN.hov?ovlOf.cabin(CABIN.hov):null,mX,mY);
     else if(sh){const r=sh.getBoundingClientRect();ovlTip(ovlOf.shop(sh.dataset.key),r.right-10,r.top+r.height/2);}else if(bu){const p=buoyScreen(0.9);ovlTip(ovlOf.buoy(),p[0]+14,p[1]);}else if(du){const p=at(du.x,du.y);ovlTip(ovlOf.pond(du),p[0]+8,p[1]);}else if(hc){const p=at(...a2w(hc.q,hc.r));ovlTip(ovlOf.hex(hc),p[0]+HEX*0.5*viewZoom,p[1]);}else ovlTip(null);}
-  const ok=slot?'s'+slot.dataset.k:bu?'b':du?'d'+pond.indexOf(du):sh?'h'+sh.dataset.key:hc?'c'+K(hc.q,hc.r):'',ov=feedTick._ov||(feedTick._ov={k:'',at:0});if(ok!==ov.k){ov.k=ok;ov.at=now;} // what is pointed at: pointing at something new tells of it at once, over a message that came before
+  const ok=slot?'s'+slot.dataset.k:bu?'b':du?'d'+pond.indexOf(du):sh?'h'+sh.dataset.key:hc?'c'+K(hc.q,hc.r):'',ov=feedTick._ov||(feedTick._ov={k:'',at:0});if(ok!==ov.k){ov.k=ok;ov.at=now;}lookNote(now,ov,{du,sh,hc,bu}); // what is pointed at: pointing at something new tells of it at once, over a message that came before
   if(now-feedMsg.at<3500&&(!ok||feedMsg.at>=ov.at)){a=feedMsg.t;b=feedMsg.d;}
   else if(slot){[a,b]=itemInfo(slot.dataset.k);}
   else if(bu&&!shopUI){a=txt('map.buoy.name')+(playerName?' · '+playerName:'');b=txt('map.buoy.deck');}

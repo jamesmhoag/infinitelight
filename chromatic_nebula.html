@@ -13403,7 +13403,7 @@ function guideCSS(){
 .bk-p .mtg .nm{background:none;border:0;border-bottom:1.5px solid currentColor;border-radius:0;padding:0 2px;font:700 27px/1.15 var(--hand)}.bk-p .mtg .gem{display:none}
 .bk-p .mtg .art{height:clamp(120px,25vh,220px);border:1.5px solid rgba(58,44,24,.7);background:#f3ead0;position:relative;margin:6px 0 4px}.bk-p .mtg .ty{background:none;border:0;padding:0 2px;font-size:16px;opacity:.7}
 .bk-p .mtg .tx{background:none;color:inherit;padding:2px;margin:0;font-size:inherit;min-height:0}.bk-p .mtg .tx p.fx{font:inherit;background:none;border-left:2px solid currentColor;color:inherit}.bk-p .mtg.back{height:auto;opacity:.3;display:block}.bk-p .mtg.back .art{border-style:dashed}
-.bk-p .jsk{float:right;width:44%;aspect-ratio:1.4;margin:2px 0 8px 14px;position:relative}.bk-p .jsk canvas.sk{position:absolute;inset:0;width:100%;height:100%}.bk-p .art canvas.sk{position:absolute!important;inset:0;width:100%;height:100%;background:#f3ead0;transition:opacity .55s ease .2s;z-index:2}.bk-p .art.live canvas.sk{opacity:0}.bk-p .art .lv,.bk-p .art>.art-live{position:absolute;inset:0;width:auto;height:auto}.bk-p .art .lv:not(:empty){background:#000}
+.bk-p .jsk{float:right;clear:both;width:42%;aspect-ratio:1.4;margin:4px 0 6px 14px;position:relative}.bk-p .jsk.l{float:left;margin:4px 14px 6px 0}#rlBody .bk-p p.jl{font-style:normal;font-size:.72em;line-height:1.3;opacity:.82;margin:0 0 .5em;padding-left:.6em;border-left:1.5px solid rgba(58,44,24,.35)}.bk-p .jsk canvas.sk{position:absolute;inset:0;width:100%;height:100%}.bk-p .art canvas.sk{position:absolute!important;inset:0;width:100%;height:100%;background:#f3ead0;transition:opacity .55s ease .2s;z-index:2}.bk-p .art.live canvas.sk{opacity:0}.bk-p .art .lv,.bk-p .art>.art-live{position:absolute;inset:0;width:auto;height:auto}.bk-p .art .lv:not(:empty){background:#000}
 .bk-p .lc-r{flex:0 0 42%;position:static;max-height:none}#rulesOverlay .bk-p .disc-lock{background:rgba(58,44,24,.08);border-color:rgba(58,44,24,.5)}#rulesOverlay .bk-p .disc-lock::after{color:#3a2c18}.bk-p .rl-note{opacity:.8;margin:2px 0 6px}
 #evOverlay .disc-lock{opacity:1!important;position:relative;min-height:28px;background:#000;border:1px dashed #555;border-radius:6px;overflow:hidden}#evOverlay .disc-lock>*{visibility:hidden}
 #evOverlay .disc-lock::after{content:'\\25A2  ' attr(data-cost) ' Dim';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa;font:12px monospace}
@@ -13472,7 +13472,7 @@ function skTick(cv,now){const a=cv.parentNode,lv=a.querySelector('.lv'),f=lv&&lv
 // ── A page of notes' sketch (jSketch): what the notes speak of, drawn by hand in the Journal's ink, washed with a little colour — the sky at its time of day, the weather, the buoy
 // crossing or going down, a tile cleaned or gone dark, a tear, the barrel, the batteries, a shop, a parcel, the trash bag, a sprout, a flower, a card, the falling-in, a wreck, a
 // bottle, a duck, the anchor, a sign, the armoire, the tide. Its strokes (inkStrokes) in units of half its height, 1.4 wide to 1 high; seeded by its page (never twice the same) ──
-function jSketch(tp,seed){const rnd=skRnd(seed+'|'+tp),j=v=>(rnd()-0.5)*v,S=[],A=Math.PI*2,[k,h0]=String(tp).split(':'),H=+h0||12;
+function jSketch(O,seed){O=typeof O==='string'?{k:O}:O||{};const tp=String(O.k||''),N=O.a||[],LB=O.lb||[],rnd=skRnd(seed+'|'+tp),j=v=>(rnd()-0.5)*v,S=[],A=Math.PI*2,[k,h0]=tp.split(':'),H=+h0||12;let sunAt=null; // O: {k: what, a: its values, lb: its labels, in the writer's words}
   const pl=(p,c,w,f,fa)=>{S.push({p:p.map(([x,y])=>[x+j(0.03),y+j(0.03)]),c,w:w||1,f,fa});return S[S.length-1];}, // a line through points, as a hand draws it
     ln=(x0,y0,x1,y1,c,w)=>pl([[x0,y0],[(x0+x1)/2+j(0.05),(y0+y1)/2+j(0.05)],[x1,y1]],c,w),
     el=(x,y,rx,ry,t0,t1,c,w,f,fa)=>{const p=[],n=Math.max(8,Math.round(Math.abs(t1-t0)*(6+12*Math.max(rx,ry))));for(let i=0;i<=n;i++){const t=t0+(t1-t0)*i/n;p.push([x+Math.cos(t)*rx,y+Math.sin(t)*ry]);}return pl(p,c,w,f,fa);},
@@ -13493,8 +13493,8 @@ function jSketch(tp,seed){const rnd=skRnd(seed+'|'+tp),j=v=>(rnd()-0.5)*v,S=[],A
     box=(x,y,w,h,c,lw)=>pl([[x-w,y-h],[x+w,y-h],[x+w,y+h],[x-w,y+h],[x-w,y-h]],c,lw||1.1);
   switch(k){
     case 'sky':{wav(0.05,-1.35,1.35,0.012,3,null,1);tiles(0.55);light(0,0.0,0.22); // the horizon, three tiles and the light; the sun (or the moon and stars) where it stands at that hour
-      if(H>=6&&H<=18){const u=(H-6)/12;sun(-1.05+2.1*u,0.02-0.82*Math.sin(Math.PI*u)+(H===6||H===18?0.0:0),0.14,H===6||H===18?'235,120,70':null);}
-      else{el(0.85,-0.62,0.17,0.17,-1.9,1.9,'150,160,200',1.2);el(0.93,-0.62,0.13,0.15,-1.7,1.7,'150,160,200',0.9);for(let i=0;i<5;i++)star(-1.2+i*0.42+j(0.15),-0.75+j(0.3),0.04);}break;}
+      if(H>=6&&H<=18){const u=(H-6)/12;sunAt=[-1.05+2.1*u,0.02-0.82*Math.sin(Math.PI*u)];sun(-1.05+2.1*u,0.02-0.82*Math.sin(Math.PI*u)+(H===6||H===18?0.0:0),0.14,H===6||H===18?'235,120,70':null);}
+      else{sunAt=[0.85,-0.62];el(0.85,-0.62,0.17,0.17,-1.9,1.9,'150,160,200',1.2);el(0.93,-0.62,0.13,0.15,-1.7,1.7,'150,160,200',0.9);for(let i=0;i<5;i++)star(-1.2+i*0.42+j(0.15),-0.75+j(0.3),0.04);}break;}
     case 'buoy':wav(0.25,-1.3,1.3,0.03,4,'90,140,190',1);buoy(0,0.22,1.3);light(-1.05,-0.05,0.14);break;
     case 'spill':{light(0,0,0.22);for(const r of [0.45,0.85,1.25]){hx(0,0,r,null,0.8);for(let i=0;i<6;i++){const t=i*A/6+r,col=['255,90,90','255,190,60','120,220,110','90,170,255','190,110,255','255,120,200'][i];wash(ci(Math.cos(t)*r*0.82,Math.sin(t)*r*0.45,0.04,col,0.6),Math.cos(t)*r*0.82,Math.sin(t)*r*0.45,0.12,col,0.4);}}break;}
     case 'move':{hx(-0.7,0.3,0.55,null,1);hx(0.7,0.3,0.55,null,1);buoy(0.7,0.28,0.75);const p=[];for(let i=0;i<=12;i++){const u=i/12;p.push([-0.7+1.25*u,0.15-0.45*Math.sin(Math.PI*u)]);}
@@ -13535,7 +13535,24 @@ function jSketch(tp,seed){const rnd=skRnd(seed+'|'+tp),j=v=>(rnd()-0.5)*v,S=[],A
       else if(t==='storm'){cloud(0,-0.5,1.2);wash(zig(0.05,0.2,0.8,'200,150,40'),0.05,0.2,0.4,'255,230,120',0.5);for(let i=0;i<5;i++){const x=-0.9+i*0.4,y=0.1+j(0.2);ln(x,y,x-0.1,y+0.3,'90,140,190',0.9);}}
       else if(t==='snow'||t==='bliz'){cloud(0,-0.5,1.1);for(let i=0;i<6;i++)flake(-0.9+i*0.36+j(0.1),0.2+j(0.5),0.08);if(t==='bliz')for(let i=0;i<6;i++){const y=-0.1+i*0.15;ln(-1.2+j(0.2),y,-0.5,y+0.05,'150,150,160',0.8);}}
       else{wav(0.2,-1.3,1.3,0.005,2,'90,140,190',1);wav(0.45,-1.0,1.0,0.005,2,'90,140,190',0.8);sun(0.6,-0.45,0.16);}break;}
+    case 'haul':{const p=[];for(let i=0;i<=30;i++){const t=i/30*A;p.push([-0.25+Math.cos(t)*0.6,-0.3+Math.sin(t)*0.22]);}pl(p,null,1.3);ln(0.35,-0.3,1.3,-0.85,'120,90,50',1.6); // the net's hoop and handle, its mesh sagging with what it holds
+      const bag=[];for(let i=0;i<=16;i++){const u=i/16,x=-0.85+1.2*u;bag.push([x,-0.3+Math.sin(u*Math.PI)*(0.55+Math.min(0.35,Math.log10(1+N[0]+N[1])*0.08))]);}pl(bag,null,1);for(let i=1;i<6;i++)ln(-0.85+i*0.2,-0.3+j(0.05),-0.8+i*0.18,0.1+Math.sin(i/6*Math.PI)*0.4,null,0.5);
+      const g=Math.min(9,Math.ceil(Math.log2(1+N[0]))),d=Math.min(9,Math.ceil(Math.log2(1+N[1])));for(let i=0;i<g;i++){const x=-0.65+j(0.7),y=-0.05+j(0.35)+0.1;pl([[x,y-0.06],[x+0.04,y],[x,y+0.06],[x-0.04,y],[x,y-0.06]],'150,150,170',0.9);}
+      for(let i=0;i<d;i++){const x=-0.25+j(0.7),y=0+j(0.3)+0.1;wash(ci(x,y,0.025,'120,60,30',0.8),x,y,0.06,'230,140,70',0.5);}if(N[2])box(-0.25,0.2,0.05,0.05,'90,90,110',1);
+      LB[0]=LB[0]&&N[0]?N[0]+' '+LB[0]:'';LB[1]=LB[1]&&N[1]?N[1]+' '+LB[1]:'';LB[2]=LB[2]&&N[2]?LB[2]:'';break;}
+    case 'lake':{wav(0.15,-1.35,1.35,0.02,4,'90,140,190',1);wav(0.5,-1.35,1.35,0.02,5,'90,140,190',0.8);light(-1.1,-0.15,0.12); // the lake as it lay after the turn: what was out on it
+      if(N[0])for(let i=0;i<Math.min(3,N[0]);i++){const x=-0.55+i*0.28,y=0.28;wash(el(x,y,0.1,0.05,0,A,'200,150,40',1),x,y,0.12,'255,215,80',0.5);ci(x+0.08,y-0.08,0.04,'200,150,40',1);}
+      if(N[1]){pl([[0.25,0.1],[0.5,0.1],[0.58,0.05],[0.5,0.0],[0.25,0.0],[0.25,0.1]],'90,140,120',1);}if(N[2]){box(0.95,0.32,0.08,0.08);el(0.95,0.32,0.17,0.08,0,A,'220,80,70',1);}
+      if(N[3])for(let i=0;i<2;i++){const x=-0.1+i*0.25,y=0.62;pl([[x-0.1,y],[x,y-0.05],[x+0.1,y],[x,y+0.05],[x-0.1,y]],'110,160,210',1);}
+      for(let i=0;i<4;i++)if(!N[i])LB[i]='';break;}
     default:buoy(0,0.25,1.2);}
+  const JLP={sky:[[0,0,0.35,0.32],sunAt?[sunAt[0],sunAt[1],sunAt[0]+(sunAt[0]>0?-0.35:0.35),sunAt[1]-0.12]:null],buoy:[[0.2,-0.8,0.65,-0.88],[0.1,-0.28,0.75,-0.2],[-1.05,-0.05,-1.05,-0.55]],move:[[-0.7,0.56,-0.9,0.88],[0.7,0.56,0.9,0.88],[0.7,0.0,1.05,-0.55]],
+    dive:[[0.35,0.42,0.95,0.78],[0.75,0.1,1.05,-0.35]],clean:[[0.5,0.1,0.95,-0.62]],darktile:[[0.3,0.1,0.9,-0.6]],tear:[[0.4,0.15,0.9,-0.55]],barrel:[[0.3,-0.6,0.85,-0.82],[0.95,0.03,1.1,0.55]],battery:[[0.5,0.05,1.0,-0.6]],tornado:[[0.45,-0.55,1.0,-0.8]],
+    ice:[[0.1,0.3,0.55,0.85]],sleep:[[0,0.12,0.5,0.75]],shop:[[0,-0.6,0.95,-0.88]],parcel:[[0.6,0.1,1.05,-0.6],[0,0.05,-0.95,-0.6]],bag:[[0.4,0.3,0.95,0.65]],sprout:[[0.3,-0.3,0.85,-0.65]],flower:[[0.2,-0.35,0.8,-0.75]],card:[[0.3,0,0.95,0.6]],
+    fall:[[0,0,0.6,-0.78]],wreck:[[0.85,0.05,1.1,-0.55]],bottle:[[-0.2,0,-0.6,-0.55]],duck:[[0.2,-0.3,0.8,-0.72]],anchor:[[0,-0.68,0.6,-0.86]],sign:[[0.6,-0.3,1.05,-0.75]],armoire:[[0.3,-0.3,0.95,-0.65]],wave:[[-0.95,-0.7,-0.95,-0.95],[0.3,-0.7,0.5,-0.95]],
+    wx:[[0.45,-0.3,1.0,-0.8]],spill:[[0,0,0.6,-0.78],[1.0,0,1.15,0.72]],haul:[[-0.6,0,-1.0,0.7],[-0.2,0.15,0.4,0.8],[-0.25,0.2,-1.15,-0.6]],lake:[[-0.4,0.28,-0.85,0.85],[0.4,0.05,0.5,-0.5],[0.95,0.3,1.1,-0.35],[0,0.62,0.45,0.9]]}[k]||[];
+  JLP.forEach((q,i)=>{if(q&&LB[i])S.push({p:[[q[0],q[1]],[q[2],q[3]]],w:0.55,tx:LB[i]});}); // its labels, each on a fine line from what it names
+
   return Object.assign(S,{a:1.4});}
 // ── The Journal: a book. Every entry is a page in the card's own format; each chapter opens on a blank page and its chapter page (what it holds, and where); the chapters are marked down the book's side; the Glossary, handwritten as the rest,
 // lists every subject you know with every page that speaks of it. Whatever is left of a page is yours to write on (_jNotes). A page not yet earned is still to fill; a new one is written in as you turn to it ──
@@ -13564,20 +13581,39 @@ const JW={};for(const r of csvRead('journal'))JW[r.id]=r; // the Journal's words
 const jHas=(J,n)=>String(n||'').split(/\s+/).filter(Boolean).every(t=>/^(ev:|g_)/.test(t)?J.disc.has(t):t.startsWith('f:')?J.known.has('w:'+t.slice(2))||J.known.has(t.slice(2)):true); // (needs: discoveries made by then; f:<id> a thing already written of)
 const jOne=(s,n)=>{const i=String(s).indexOf(' ## ');return i<0?s:n===1?s.slice(i+4):s.slice(0,i);}; // (a wording counted: its own words when there is just one, after ' ## ')
 const jAlt=(J,s)=>{const L=String(s||'').split(' || ').filter(Boolean);return L.length?L[(J.n=(J.n||0)+1)%L.length]:'';}; // (one of its wordings, in turn)
-function jWord(J,id,a){const r=JW[id];if(!r)return '';const s=!J.known.has('w:'+id)?r.see:r.know&&jHas(J,r.needs)?jAlt(J,r.know):jAlt(J,r.again)||r.see;J.known.add('w:'+id);return s?jT(J,tpl(jOne(s,(a||[])[0]),a||[])):'';} // a thing told: the first time as witnessed; after, in the light of what is known of it, else briefly
-const jPhrase=(J,id,n)=>{const r=JW[id];if(!r)return '';const s=r.know&&jHas(J,r.needs)?r.know:r.see;return s?jT(J,tpl(jOne(s,n),[n]),1):'';}; // a count of something, named as well as it is understood
-function jRecap(J,e){const L=[],G=[]; // what happened down on a sheet, and what came up from it (counted when its tile was finished)
-  for(const id in e.ev||{}){const p=e.ev[id]>0&&jPhrase(J,'ev.'+id,e.ev[id]);if(p)L.push(p);}for(const k in e.t||{}){const p=e.t[k]>0&&jPhrase(J,'got.'+k,e.t[k]);if(p)G.push(p);}
-  return[L.length?jWord(J,'recap.down',[jList(L)]):'',G.length?jWord(J,'recap.got',[jList(G)]):''].filter(Boolean);}
+function jWord(J,id,a){const r=JW[id];if(!r)return ''; // (understood, it is told in the light of what is known, from the first time on; else as first witnessed, then briefly)
+  const s=r.know&&jHas(J,r.needs)?jAlt(J,r.know):!J.known.has('w:'+id)?r.see:jAlt(J,r.again)||r.see;J.known.add('w:'+id);return s?jT(J,tpl(jOne(s,(a||[])[0]),a||[])):'';} // a thing told: the first time as witnessed; after, in the light of what is known of it, else briefly
+const jPhrase=(J,id,a)=>{const r=JW[id];if(!r)return '';a=Array.isArray(a)?a:[a];const s=r.know&&jHas(J,r.needs)?r.know:r.see;return s?jT(J,tpl(jOne(s,a[0]),a),1):'';}; // a thing named inside a sentence, as well as it is understood (a: its values, the first its count)
+const jBk=(n,T)=>{let i=0;while(i<T.length&&n>T[i])i++;return i;}; // (which of the bands n falls in)
+const jPick=(J,id,i,a)=>{const r=JW[id];if(!r)return '';const L=String(r.see).split(' || ');return jT(J,tpl(jAlt(J,L[Math.min(i,L.length-1)].split(' // ').join(' || ')),a||[]),1);}; // a wording by its band (' || ' between bands), one of its own (' // ') in turn
+const jMany=(J,n)=>jPick(J,'n.many',jBk(n,[1,2,5,15,60,200,1500])),jTimes=(J,n)=>jPick(J,'n.times',jBk(n,[1,2,4,12])); // how many, how often, as words: never the same figure twice in a row
+const JSAL=['dark','rift','duck','brightrelic','dimrelic','pulsing','magnetic','neutron','pat_lens','pat_key','pat_gate','pat_knot','pat_prism','weave','string','spindle','fx_eclipse','fx_crystalize','point','dim','pigment']; // (what a sheet's story leads with: the rarest first)
+const JKEPT=['bright','dim','neutron','magnetic','pulsing'];
+function jRecap(J,e){const ev=e.ev||{},t=e.t||{},O=[]; // a finished sheet told: what stood out (two things at most, each as it was seen or as it is understood), what the net brought up and how heavy it was, and under it all a tally kept for the record
+  for(const id of JSAL.filter(id=>ev[id]>0).slice(0,2)){const x=jWord(J,'tell.'+id,[ev[id],jTimes(J,ev[id]),jMany(J,ev[id])]);if(x)O.push({t:x});}
+  const tot=JKEPT.reduce((a,k)=>a+(t[k]||0),0);if(tot>0){const main=(t.bright||0)>=(t.dim||0)?'bright':'dim',ex=JKEPT.slice(2).filter(k=>t[k]>0),
+      exc=ex.length?jWord(J,'haul.ex',[jList(ex.map(k=>jMany(J,t[k])+' '+jPhrase(J,'got.'+k,[t[k]])))]):'';
+    O.push({t:jWord(J,'haul',[jPick(J,'w',jBk(tot,[10,50,200,800,3000,10000])),jPhrase(J,'got.'+main,[2]),exc]),sk:{k:'haul',a:[t.bright||0,t.dim||0,ex.reduce((a,k)=>a+t[k],0)],lb:[jPhrase(J,'got.bright',[2]),jPhrase(J,'got.dim',[2]),ex.length?jPhrase(J,'got.'+ex[0],[2]):'']}});}
+  const L=Object.keys(ev).filter(id=>ev[id]>0&&JW['ev.'+id]).map(id=>jPhrase(J,'ev.'+id,[ev[id]])),K=JKEPT.filter(k=>t[k]>0).map(k=>t[k]+' '+jPhrase(J,'got.'+k,[t[k]]));
+  if(L.length||K.length)O.push({t:jWord(J,K.length?'ledger':'ledger.none',[L.join(' · ')||'—',K.join(' · ')]),cls:'jl'});return O;}
+const jDir=e=>{if(e.fq==null)return 4;const r0=e.fr,r1=e.ring||0;if(r1<r0)return 0;if(r1>r0)return 1;const X=(q,r)=>[q+r/2,r*0.866],[a,b]=X(e.fq,e.fr2),[c,d]=X(e.q,e.r);return a*d-b*c>0?2:3;}; // which way a crossing went: in, out, round the light one way or the other
+function jPaint(J,v){J.vn=(J.vn||0)+1;J.vs=(J.vs||0)+v;const avg=J.vs/J.vn,top=v>(J.vm||0);J.vm=Math.max(J.vm||0,v);return jPick(J,'pa',v<=0.01?0:top&&J.vn>3?5:jBk(v/Math.max(avg,1e-3),[0.6,1.1,1.6]));} // how much paint lay there, against what has been seen
+const jLab=(J,k,a)=>jPhrase(J,'lb.'+k,a).split(' || ').map(x=>x.trim());
 function jTell(log,d,J,first){ // a stretch of the day's log (first: the day's opening) as notes: [{t: its words, sk: a sketch of what it is about, c: its time of day}]
-  const S=[],say=(id,a,sk)=>{const t=jWord(J,id,a);if(t)S.push({t,sk:sk!=null?sk:(JW[id]||{}).sketch,c:J.c});},WXT=['wind','rain','hot','cold','fog'],w0=first?log.findIndex(e=>e.k==='wake'):-1;
+  const S=[],say=(id,a,sk)=>{const t=jWord(J,id,a);if(!t)return;let x=sk!=null?sk:(JW[id]||{}).sketch;if(typeof x==='string'&&x){const li=x.startsWith('sky:')?(+x.slice(4)>=6&&+x.slice(4)<=18?'sky.day':'sky.night'):x.replace(':','.');if(JW['lb.'+li])x={k:x,lb:jLab(J,li,a)};}S.push({t,sk:x,c:J.c});}, // (a sketch's labels: lb.<what> in journal.csv)
+    WXT=['wind','rain','hot','cold','fog'],w0=first?log.findIndex(e=>e.k==='wake'):-1;
   if(first){if(w0<0)J.sleep=0;const w=log[w0]||log.find(e=>!/^(sleep|day|end|tod)$/.test(e.k)),pc=(log.find(e=>e.k==='day')||{}).pct||0;J.c=w?jTod(w.c):9;const at=txt('jn.at.'+J.c);
     if(!J.days++)say('day.first',[at]);else{say('day.wake',[at],'sky:'+J.c);say(pc>0?'spill.up':pc<0?'spill.down':'spill.same',[Math.abs(pc)]);}}
   for(let i=0;i<log.length;i++){const e=log[i];if(i<=w0&&/^(sleep|tod|wake)$/.test(e.k)){J.sleep=i<w0;continue;} /* (asleep until the day's waking, told above) */J.c=jTod(e.c);const R=()=>[jRing(e.ring||0)],sn=()=>(SHOPS[e.id]||{}).n||'';switch(e.k){
     case 'tod':if(J.sleep)break;say('tod.'+J.c);if(e.ring&&(e.ring>(J.far||0)||J.sd!==d)){J.far=Math.max(J.far||0,e.ring);J.sd=d;say('spread',[e.ring]);}if(e.fog)say('fog',[e.fog]);break;
-    case 'move':{const r=e.ring||0,out=J.out!=null&&r>J.out;say('move',R());if(out)say('move.out');J.out=Math.max(J.out||0,r);if(e.wd>0)say('wind.back');else if(e.wd<0)say('wind.against');else if(e.dk>1)say('heat.drink');break;}
+    case 'move':{const r=e.ring||0,out=J.out!=null&&r>J.out;say('move',[jRing(r),jPick(J,'dir',jDir(e)),jPaint(J,e.v||0)],{k:'move',a:[e.fr||0,r],lb:jLab(J,'move',[e.fr||0,r])});if(out)say('move.out');J.out=Math.max(J.out||0,r);if(e.wd>0)say('wind.back');else if(e.wd<0)say('wind.against');else if(e.dk>1)say('heat.drink');break;}
     case 'dive':say('dive',R());break;
-    case 'clear':case 'rift':{say(e.k==='rift'?'rift':e.kind==='dark'?'clear.dark':'clear.bright',R());for(const t of jRecap(J,e))S.push({t,c:J.c});break;}
+    case 'look':{const L=[e];while(log[i+1]&&log[i+1].k==='look')L.push(log[++i]);if(J.sleep)break; // what was stopped and looked at, together
+      const it=[...new Set(L.map(x=>jPhrase(J,'look.'+x.what+(x.what==='duck'&&!x.n?'.new':''),[jRing(x.ring||0),x.v!=null?jPaint(J,x.v):'',x.n||((SHOPS[x.id]||{}).n)||''])).filter(Boolean))].slice(0,4);if(it.length)say('looks',[jList(it)]);break;}
+    case 'see':{const o=e,p=J.obs||{},it=[];J.obs=o;if(J.sleep||!J.seen1){J.seen1=1;break;} // what was there after the turn, against what was there before it
+      for(const k of ['bottle','box','duck','pop','shops','ice','chest','trash','flot']){const a=o[k]||0,b=p[k]||0;if(a>b)it.push(jPhrase(J,'obs.'+k,[a]));else if(!a&&b&&JW['obs.'+k+'.gone'])it.push(jPhrase(J,'obs.'+k+'.gone',[b]));}
+      const L=it.filter(Boolean).slice(0,3);if(L.length)say('obs',[jList(L)],{k:'lake',a:[o.duck||0,o.bottle||0,o.box||0,o.ice||0],lb:jLab(J,'lake',[])});break;}
+    case 'clear':case 'rift':{say(e.k==='rift'?'rift':e.kind==='dark'?'clear.dark':'clear.bright',R());for(const o of jRecap(J,e))S.push(Object.assign({c:J.c},o));break;}
     case 'water':say(e.s==='dry'?'water.dry':e.s==='rain'?'water.rain':e.why==='clear'&&J.known.has('w:water.fill')?'water.fill_clear':'water.fill',[e.max||3]);break;
     case 'wx':{const w=e.w||{},on=t=>(w[t]||0)>0,was=J.wx||{},big=e.bz?'bliz':e.st?'storm':e.sn?'snow':null,k=t=>w[t]>1?txt('jn.wx.k'+Math.min(3,w[t])):'',gone=WXT.filter(t=>(was[t]||0)>0&&!on(t)),
         nb=big&&J.big!==big,cov={storm:['wind','rain','hot'],snow:['cold','rain'],bliz:['cold','rain','fog']}[nb?big:'']||[];
@@ -13609,9 +13645,12 @@ function jTell(log,d,J,first){ // a stretch of the day's log (first: the day's o
 function jSaw(id,J){const m=/^(g_|ev:)(.*)$/.exec(id)||[];let s='',e=null; // what was made of a discovery as it was witnessed (its page faces it), and more, if what it relates to is already known
   if(m[1]==='g_'){const r=RULES.find(x=>x[0]===m[2]);if(r){s=r[6]||r[4];e={know:r[7],needs:r[8]};}}else if(String(m[2]).slice(0,5)==='shop_'){const S=SHOPS[m[2].slice(5)]||{};s=tpl(JW['shop.sign']?JW['shop.sign'].see:'',[S.n||'',(S.tag||'').replace(/[.!]$/,'')]);}else{e=EVENTS.find(x=>x.id===m[2]);s=e?e.note||e.seen||'':'';}
   if(e&&e.know&&e.needs&&jHas(J,e.needs))s+=' '+e.know;J.disc.add(id);return s?{t:jT(J,s),c:J.c}:null;}
-function jNote(put,J,base,E){ // a note over as many pages as it needs (Journal: letters a page), each page with a sketch of one thing it speaks of (one never drawn before, first)
-  const max=T.jnPageChars||560,pg=[];let cur=null;for(const e of E.filter(Boolean)){if(!cur||cur.n+e.t.length>max&&cur.st.length){cur={st:[],sk:[],n:0,c:e.c};pg.push(cur);}cur.st.push(e.t);if(e.sk)cur.sk.push(e.sk);cur.n+=e.t.length;}
-  pg.forEach((p,i)=>{const sk=p.sk.find(s=>!J.sk.has(s))||p.sk[0];if(sk)J.sk.add(sk);put(Object.assign(i?{ch:base.ch,k:'jn'}:base,{n:i||base.k!=='day'?txt('jn.head',base.d,txt('jn.tod.'+(p.c||9))):base.n,st:p.st,sk,nk:base.nk+(i?':'+(i+1):''),tx:p.st.join(' ')}));});}
+function jNote(put,J,base,E){ // a note over as many pages as it needs (Journal: letters a page); its sketches go in among its paragraphs, by what they show (one never drawn before first; a second on a page with room)
+  const max=T.jnPageChars||560,pg=[],key=x=>typeof x==='string'?x:x.k+(x.k==='sky'?'':':'+(x.a||[]).join());let cur=null;
+  for(const e of E.filter(Boolean)){if(!cur||cur.n+e.t.length>max&&cur.it.length){cur={it:[],n:0,c:e.c};pg.push(cur);}cur.it.push(Object.assign({},e));cur.n+=e.t.length;}
+  pg.forEach((p,i)=>{const cand=p.it.filter(x=>x.sk),nw=cand.filter(x=>!J.sk.has(key(x.sk))),pick=(nw.length?nw:cand.slice(0,1)).slice(0,p.n<380?2:1);let side=0;
+    for(const x of p.it){if(pick.includes(x)){J.sk.add(key(x.sk));x.skq=typeof x.sk==='string'?{k:x.sk}:x.sk;x.side=side++%2?'l':'r';}}
+    put(Object.assign(i?{ch:base.ch,k:'jn'}:base,{n:i||base.k!=='day'?txt('jn.head',base.d,txt('jn.tod.'+(p.c||9))):base.n,st:p.it.map(x=>x.t),it:p.it,nk:base.nk+(i?':'+(i+1):''),tx:p.it.map(x=>x.t).join(' ')}));});}
 function jDays(P,put,nm){const D=Object.keys(runState.jd||{}).map(Number).sort((a,b)=>a-b);if(!D.length)return;if(P.length%2)P.push({ch:'days',k:'blank'});if(!_jSpan.has('days.chap1'))P.push({ch:'days',k:'blank'});put({ch:'days',k:'chap',n:nm});
   const J={known:new Set(),sk:new Set(),disc:new Set(),days:0}; // what the writer has come to know, page by page (what has a name yet, what has been sketched)
   for(const d of D){const L=runState.jd[d].map(x=>typeof x==='string'?{id:x}:x).filter(x=>jName(x.id)),day=_jlog.filter(e=>e.day===d),at=x=>x&&x.at||0,first=L.find(at);
@@ -13626,7 +13665,7 @@ function pageHTML(P,i){const p=P[i];if(!p||p.k==='skip')return ''; // one page: 
   const e=p.k==='rule'?RULES.find(x=>x[0]===p.id):p.k==='ev'?EVENTS.find(x=>x.id===p.id):null,w=(P[i+1]||{}).k==='skip';
   const h=p.k==='chap'?`<h2 class="bk-h">${gEsc(p.n)}</h2><p>${txt('journal.ch.'+p.ch)}</p><div class="bk-toc">${P.map((q,j)=>q.ch===p.ch&&q.key?`<a data-pg="${j}"><span>${gEsc(q.n)}</span><i>${j+1}</i></a>`:'').join('')}</div>`
     :p.k==='idx'?`<h2 class="bk-h" style="margin-top:0">${gEsc(txt('guide.tab.book'))}</h2>${p.rows.map(r=>`<div class="bk-ix"><b>${gEsc(r[0])}</b> &nbsp;${r[1].map(n=>`<a data-pg="${n-1}">${n}</a>`).join(', ')}</div>`).join('')||`<p>${txt('journal.empty')}</p>`}`
-    :p.k==='day'||p.k==='jn'?`<${p.k==='day'?'h2':'h3'} class="bk-h" style="margin-top:0">${gEsc(p.n||'')}</${p.k==='day'?'h2':'h3'}>${p.sk?`<div class="jsk" data-ink="${T.inkSketchMs||2400}" data-sk="${p.sk}"><canvas class="sk"></canvas></div>`:''}${(p.st||[]).map(t=>`<p class="jn">${gEsc(t)}</p>`).join('')}` // a page of notes, in my words, with its sketch
+    :p.k==='day'||p.k==='jn'?`<${p.k==='day'?'h2':'h3'} class="bk-h" style="margin-top:0">${gEsc(p.n||'')}</${p.k==='day'?'h2':'h3'}>${(p.it||[]).map(x=>(x.skq?`<div class="jsk ${x.side}" data-ink="${T.inkSketchMs||2400}" data-sk="${encodeURIComponent(JSON.stringify(x.skq))}"><canvas class="sk"></canvas></div>`:'')+`<p class="${x.cls||'jn'}">${gEsc(x.t)}</p>`).join('')}` // a page of notes, in my words, with its sketch
     :p.k==='map'?`<div class="lc"><div class="lc-l"><p class="rl-note">${txt('journal.map')}</p><canvas id="mapCv" width="900" height="500"></canvas></div><div id="mapInfo" class="lc-r" data-e="x"></div></div>`
     :p.k==='rule'?ruleCardHTML(e,true):p.k==='ev'?cardHTML(e,false,true):p.k==='shop'?shopCardHTML(p.id):'';
   return `<div class="bk-p${w?' wide':''}${w&&p.k!=='map'?' sp':''}"${p.key?` data-key="${p.key}"`:''}${p.st?` data-ik="${p.nk}"`:''}><div class="bk-c">${h}</div><textarea class="bk-w" data-nk="${p.nk}" placeholder="${gEsc(txt('journal.notes'))}" spellcheck="false">${gEsc(_jNotes[p.nk]||'')}</textarea><div class="bk-n">${w?(i+1)+' – '+(i+2):i+1}</div></div>`;}
@@ -13642,7 +13681,7 @@ function journalRender(body){const P=journalPages(),ns=P.length/2,go=_jGo;_jGo=n
   body.querySelectorAll('canvas.rl-m').forEach(c=>rulesDraw(c,c.dataset.k));body.querySelectorAll('[data-disc]').forEach(el=>el.classList.toggle('disc-lock',!discHas(el.dataset.disc)));
   if(jFit(body))return;body.querySelectorAll('details').forEach(d=>d.ontoggle=()=>jFit(body));if(document.fonts)document.fonts.ready.then(()=>{if(body.isConnected&&_rulesOpen&&_rulesMode==='guide')jFit(body);}); // (opening the math, or the hand's letters arriving, can make a page's words run over)
   rulesRemount();
-  body.querySelectorAll('.jsk').forEach(a=>{a.firstChild._S=jSketch(a.dataset.sk,a.closest('.bk-p').dataset.ik);}); // each page of notes' sketch
+  body.querySelectorAll('.jsk').forEach((a,i)=>{let o={};try{o=JSON.parse(decodeURIComponent(a.dataset.sk));}catch(e){}a.firstChild._S=jSketch(o,a.closest('.bk-p').dataset.ik+':'+i);}); // each page of notes' sketch
   let at=0;body.querySelectorAll('.bk-p').forEach(pe=>{const c=pe.querySelector('.bk-c'),key=pe.dataset.key,ik=pe.dataset.ik;let end=false; // the spread is written a letter at a time, its left page first, then its right: a new page, or what is new on a page of notes
     if(ik){end=inkWrite(c,'pg:'+ik,1e9,{from:_jInk[ik]||0,at});if(end&&!ilQuiet()){_jInk[ik]=c._inkN;try{localStorage.setItem('il_jink_v1',JSON.stringify(_jInk));}catch(e){}}}
     else if(key&&(ilNew(key)||INK.live['pg:'+key]))end=inkWrite(c,'pg:'+key,1e9,{at});if(end)at=end;if(key)ilSee(key);});updateInventoryUI();} // (a new page is new no longer) // a new page is written in as you turn to it (and is new no longer)
