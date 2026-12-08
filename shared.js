@@ -1380,3 +1380,136 @@ function evFrameBox(c2,L,em,now){c2.save();c2.strokeStyle=`rgba(255,255,255,${(0
   const P=2*(L[2]+L[3]);for(let i=0;i<10;i++){let d=((now/1400+i/10)%1)*P,px,py;if(d<L[2]){px=L[0]+d;py=L[1];}else if((d-=L[2])<L[3]){px=L[0]+L[2];py=L[1]+d;}else if((d-=L[3])<L[2]){px=L[0]+L[2]-d;py=L[1]+L[3];}else{d-=L[2];px=L[0];py=L[1]+L[3]-d;}
     const tw=0.5+0.5*Math.sin(now/90+i*1.7);c2.fillStyle=`rgba(255,255,255,${((0.4+0.6*em)*tw).toFixed(3)})`;c2.beginPath();c2.arc(px,py,1+1.5*tw+2*em,0,6.2832);c2.fill();}}
 function sfxPlay(c,o,k,v,a){if(!c||!o||!SFX_MAKE[k]||c.state!=='running')return;try{SFX_MAKE[k](c,o,c.currentTime+0.01,v==null?1:v,a);}catch(e){}}
+
+// ═════════════════════════ THE CABIN'S MAKINGS (shared: below deck, cabin.js, and the Journal's pen) ═════════════════════════
+// The geometry helpers, the materials and the shaders the cabin is drawn with; moved here so the Fountain Pen can be drawn the same way wherever it writes
+const CAB_OBJ=['ladder','desk','map','day','cards','ink','journal','pen','net','chest','storage','mirror','barrel','hammock','loom','shelf','candle','pool','porthole','spool','needle'];
+const CM={slab:25,wood:0,dark:1,brass:2,white:3,leather:4,canvas:5,glass:6,mirror:7,atlas:8,flame:9,iron:10,rope:11,paint:12,gem:13,net:14,sky:15,wax:16,gold:17,decal:18,pool:19,hatch:20,parch:21,bottle:22,water:23,steel:24,lit:26};
+function cabGeo(){return{p:[],n:[],u:[],m:[],i:[],x:[]};}
+function cabV(G,p,n,u,m,id){G.p.push(p[0],p[1],p[2]);G.n.push(n[0],n[1],n[2]);G.u.push(u[0],u[1]);G.m.push(m);G.i.push(id?CAB_OBJ.indexOf(id)+1:0);return G.p.length/3-1;}
+const cabV3={s:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],a:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],k:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],c:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],d:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],n:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l];}};
+function cabLathe(G,c,prof,seg,m,id,ms,a0,a1,sw){a0=a0||0;a1=a1==null?6.2832:a1;const N=prof.length,base=G.p.length/3; // prof: [[y, r], …] round a vertical axis at c; ms(i): a band's own material
+  for(let i=0;i<N;i++){const[y,r]=prof[i],pa=prof[Math.max(0,i-1)],pb=prof[Math.min(N-1,i+1)],dy=pb[0]-pa[0],dr=pb[1]-pa[1],l=Math.hypot(dy,dr)||1,ny=-dr/l,nr=dy/l;
+    for(let j=0;j<=seg;j++){const t=a0+(a1-a0)*j/seg,cs=Math.cos(t),sn=Math.sin(t);cabV(G,[c[0]+r*cs,c[1]+y,c[2]+r*sn],[nr*cs,ny,nr*sn],sw?[y,t*0.45]:[t*Math.max(0.05,r),y],ms?ms(Math.min(i,N-2)):m,id);}}
+  for(let i=0;i<N-1;i++)for(let j=0;j<seg;j++){const a=base+i*(seg+1)+j,b=a+seg+1;G.x.push(a,b,a+1,a+1,b,b+1);}}
+function cabTube(G,pts,r,seg,m,id,rf){const N=pts.length,base=G.p.length/3;let L=0,nn=null; // a round tube along a path (parallel-transported frames); rf(i): its radius there
+  for(let i=0;i<N;i++){const t=cabV3.n(cabV3.s(pts[Math.min(N-1,i+1)],pts[Math.max(0,i-1)]));if(!nn){nn=cabV3.n(cabV3.c(t,Math.abs(t[1])<0.9?[0,1,0]:[1,0,0]));}else nn=cabV3.n(cabV3.c(cabV3.c(t,nn),t));const bb=cabV3.c(t,nn),R=rf?rf(i):r;if(i)L+=Math.hypot(...cabV3.s(pts[i],pts[i-1]));
+    for(let j=0;j<=seg;j++){const a=j/seg*6.2832,d=cabV3.a(cabV3.k(nn,Math.cos(a)),cabV3.k(bb,Math.sin(a)));cabV(G,cabV3.a(pts[i],cabV3.k(d,R)),d,[L,j/seg*6.2832*R],m,id);}}
+  for(let i=0;i<N-1;i++)for(let j=0;j<seg;j++){const a=base+i*(seg+1)+j,b=a+seg+1;G.x.push(a,b,a+1,a+1,b,b+1);}}
+function cabSheet(G,fn,nu,nv,m,id,U){const base=G.p.length/3; // a cloth (or any surface) from fn(u, v) → position, its normals from its own slopes
+  for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const u=i/nu,v=j/nv,p=fn(u,v),e=1e-3,a=cabV3.s(fn(Math.min(1,u+e),v),fn(Math.max(0,u-e),v)),b=cabV3.s(fn(u,Math.min(1,v+e)),fn(u,Math.max(0,v-e)));cabV(G,p,cabV3.n(cabV3.c(a,b)),U?U(u,v):[u,v],m,id);}
+  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=base+j*(nu+1)+i,b=a+nu+1;G.x.push(a,a+1,b,a+1,b+1,b);}}
+const CAB_VS=`attribute vec3 aP,aN;attribute vec2 aU;attribute float aM,aI;uniform mat4 uVP,uLVP;varying vec3 vP,vN;varying vec2 vU;varying float vM,vI;varying vec4 vL;
+void main(){vP=aP;vN=aN;vU=aU;vM=aM;vI=aI;vL=uLVP*vec4(aP,1.);gl_Position=uVP*vec4(aP,1.);}`;
+const CAB_FS=`#extension GL_OES_standard_derivatives : enable
+precision highp float;varying vec3 vP,vN;varying vec2 vU;varying float vM,vI;varying vec4 vL;
+uniform vec3 uEye,uLp[7],uLc[7],uSky,uChroma;uniform vec4 uSp[2];uniform float uT,uHov;uniform sampler2D uAt,uPool,uSh;
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n2(p);p*=2.03;a*=.5;}return s;}
+vec3 slab(vec2 uv,out float b){vec2 p=uv*vec2(1.,3.); // one solid board, polished: its grain wandering along it (cathedral arches, flame and pores), never repeating
+ float w=fbm(p*vec2(.35,.9))*1.8+fbm(p*vec2(2.,4.)+7.)*.22,y=p.y+w+.45*sin(p.x*.7+fbm(p*.4+2.)*4.),g=fract(y*1.7),ln=smoothstep(0.,.06,g)*smoothstep(.55,.12,g),fl=fbm(vec2(p.x*.6,y*6.)),pr=n2(vec2(p.x*2.5,y*90.));
+ vec3 c=mix(vec3(.30,.12,.05),vec3(.56,.27,.11),smoothstep(.2,.8,fbm(p*.5+3.)));c=mix(c,vec3(.17,.06,.025),(1.-ln)*.5);c*=.88+.24*fl;c=mix(c,c*.72,step(.82,pr)*.5);b=(1.-ln)*.012+step(.82,pr)*.004;return c;}
+vec3 wood(vec2 uv,float tone,out float b){float pw=.23,row=floor(uv.y/pw),x=uv.x+h2(vec2(row,3.))*5.,seg=floor(x/1.6),gy=fract(uv.y/pw),gx=fract(x/1.6); // planks: long grain lines that wander along each board, a knot now and then, a tone of its own, butt joints and seams
+ float n=fbm(vec2(x*.7,uv.y*5.+row*7.)),g=.5+.5*sin((gy*3.2+n*1.6+sin(x*.6+row*2.)*.4)*3.1416),fine=n2(vec2(x*40.,gy*60.)),kd=length(vec2((fract(x*.45+row*.37)-.5)*3.,gy-.5)),knot=smoothstep(.22,.0,kd)*step(.7,h2(vec2(row,floor(x*.45+row*.37))));
+ vec3 c=mix(vec3(.36,.21,.1),vec3(.5,.31,.16),g*.35+n*.65)*(.94+.05*fine)*tone*(.8+.32*h2(vec2(row,seg)));c=mix(c,vec3(.16,.08,.03)*tone,knot*.75);
+ float gap=smoothstep(0.,.035,gy)*smoothstep(1.,.965,gy)*smoothstep(0.,.003,gx)*smoothstep(1.,.997,gx);c*=mix(.25,1.,gap);b=g*.25+knot*.4-(1.-gap)*1.;return c;}
+vec3 bumpN(vec3 N,vec3 P,float h,float k){vec3 dx=dFdx(P),dy=dFdy(P),r1=cross(dy,N),r2=cross(N,dx);float det=dot(dx,r1),hx=dFdx(h),hy=dFdy(h);vec3 g=sign(det)*(hx*r1+hy*r2);return normalize(abs(det)*N-k*g);}
+float unp(vec4 c){return dot(c,vec4(1.,1./255.,1./65025.,1./16581375.));}
+float shadow(){vec3 s=vL.xyz/vL.w*.5+.5;if(vL.w<=0.||s.x<0.||s.x>1.||s.y<0.||s.y>1.)return 1.;float r=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)r+=s.z-.0025>unp(texture2D(uSh,s.xy+vec2(float(i),float(j))/1024.))?0.:1.;return r/9.;}
+void main(){int m=int(vM+.5);vec3 N=normalize(vN),V=normalize(uEye-vP);if(dot(N,V)<0.)N=-N;float hv=(abs(vI-uHov)<.5&&uHov>.5)?.25:.75; // (alpha: .25 what the cursor is on (its outline), .75 the rest; +.24 what glows (its bloom), +.16 what glows half as far (the hoard: its remnants stay apart in their own light))
+ vec3 base=vec3(.5);float sp=.15,sh=24.,met=0.,b=0.,bk=0.,em=0.,ns=0.;vec3 emc=vec3(0.);
+ if(m==25){base=slab(vU,b);bk=.0009;sp=1.;sh=160.;}else if(m==0||m==1||m==12){base=wood(vU,m==1?.55:1.,b);bk=.0012;sp=.22;sh=36.;if(m==12){base=vec3(.2,.18,.3)*(.95+.1*n2(vU*3.));b=0.;bk=0.;sp=.35;sh=60.;}}
+ else if(m==2||m==17){base=m==17?vec3(1.,.76,.33):vec3(.86,.63,.32);float n=n2(vec2(vU.x*3.,vU.y*160.));base*=.9+.12*n;sp=1.5;sh=m==17?140.:80.;met=1.;}
+ else if(m==3){base=vec3(.97,.97,.95);sp=.9;sh=110.;em=1.;emc=vec3(.22)*(.66+.34*dot(N,V));} // (the tools' white: lit as everything is, with a little light of its own, a little less toward its edges, so what is round reads round)
+ else if(m==4){float n=fbm(vU*25.);base=vec3(.36,.15,.08)*(.8+.3*n);sp=.3;sh=22.;b=n;bk=.0004;}
+ else if(m==5){float st=step(.5,fract(vU.x*3.5));base=mix(vec3(.86,.78,.62),vec3(.68,.2,.16),st);float w=fbm(vU*vec2(40.,20.));base*=.9+.12*w;b=w;bk=.0003;sp=.05;sh=8.;}
+ else if(m==6||m==22){base=m==22?vec3(.35,.6,.75):vec3(.05,.08,.2);sp=2.;sh=160.;emc=m==6?vec3(.02,.03,.08):vec3(.02,.05,.06);em=1.;}
+ else if(m==7){base=texture2D(uAt,vU).rgb*.9+vec3(.05,.07,.09);sp=1.5;sh=200.;em=1.;emc=base*.35;}
+ else if(m==8||m==21){vec4 a=texture2D(uAt,vU);base=a.rgb;sp=0.;sh=10.;if(m==21){float n=fbm(vU*300.);base*=.92+.12*n;}}
+ else if(m==18){vec4 a=texture2D(uAt,vU);if(a.a<.5){if(vU.x>.24&&vU.x<.51){base=vec3(.36,.15,.08);}else{base=wood(vec2(vP.y,atan(vP.z-2.2,vP.x+1.05)*.45),1.,b);bk=.0025;}}else base=a.rgb;sp=.2;sh=30.;if(a.a>=.5&&vU.x>.24&&vU.x<.51){sp=1.2;sh=90.;met=1.;}}
+ else if(m==9){float f=.84+.08*sin(uT*3.2+vP.y*60.)+.05*sin(uT*7.7)+.03*sin(uT*13.1);gl_FragColor=vec4(vec3(1.,.72,.32)*1.6*f+vec3(.4,.3,.1)*smoothstep(.0,.04,vP.y-floor(vP.y)),hv);return;}
+ else if(m==10){float n=fbm(vU*12.);base=vec3(.13,.13,.14)*(.8+.3*n);sp=.7;sh=40.;met=.6;b=n;bk=.0003;}
+ else if(m==11){base=vec3(.66,.55,.38)*(.8+.3*sin(vU.x*300.+vU.y*20.));sp=.05;sh=6.;}
+ else if(m==13){N=normalize(cross(dFdx(vP),dFdy(vP)));gl_FragColor=vec4(vec3(1.,.99,.97)*(.5+.55*pow(abs(dot(N,V)),2.)),hv+.16);return;} // (jewels like the remnants you collect: white, lit from within, in no shadow, each face flat and its own brightness so every one of them shows; their glow is the Bright Remnant's, drawn over them in the picture's pass)
+ else if(m==26||m==14){if(m==14){vec2 g=fract(vU);if(min(min(g.x,1.-g.x),min(g.y,1.-g.y))>.06)discard;} /* (the net's thin, dense straps) */vec3 t=.5+.5*cos(6.2832*(dot(vP,vec3(.35,.2,.25))+uT/31.+vec3(0.,.33,.67)));
+   gl_FragColor=vec4(mix(vec3(1.,.99,.97),t,.28)*(.66+.28*pow(abs(dot(N,V)),2.)),hv+.16);return;} // the Pen's and the Net's white: lit from within like the hoard's jewels, no shine and no shade, smooth round its curves; soft tints of the chromatic light drifting along it, and it glows as the hoard does (half as far)
+ else if(m==24){base=vec3(.78,.8,.84);sp=1.6;sh=150.;met=1.;}
+ else if(m==23){float w=n2(vP.xz*14.+uT*.6)*.5+n2(vP.xz*31.-uT*.9)*.5;base=vec3(.06,.16,.22);sp=2.2;sh=180.;b=w;bk=.0004;em=1.;emc=vec3(.02,.05,.07)+uSky*.08;} // fresh water: dark, clear, rippling, catching the lights
+ else if(m==15){vec2 d=vU*2.-1.;float hz=.08*sin(uT*.6+vP.x)+.04*sin(uT*1.1),sd=sign(vP.x);vec3 c; // through the porthole: the lake outside, rising and falling with the buoy
+   if(d.y>hz){float t=clamp((d.y-hz)/1.2,0.,1.);c=mix(uSky*1.25+.06,uSky*.7,t)+uChroma*.3*exp(-pow((d.x-.35*sd)*3.,2.)-pow((d.y-hz)*12.,2.));} // its sky in the time of day, The Point's light on the horizon
+   else{float dd=hz-d.y,w=sin(d.x*14./(dd+.12)+uT*1.6)*.5+.5;c=mix(uSky*.55,vec3(.02,.05,.08),clamp(dd*1.4,0.,1.))*(.8+.35*w);c+=step(.9,n2(vec2(d.x*9.+uT*.05+sd*3.,dd*24.)))*smoothstep(.5,0.,dd)*(.5+.5*cos(6.2832*(n2(d*7.)+vec3(0.,.33,.67))))*.7;} // its water: waves, and the spills of the hexes round you glinting on it
+   gl_FragColor=vec4(c+step(abs(d.y-hz),.012)*.12,hv);return;}
+ else if(m==16){base=vec3(.95,.9,.78);em=1.;emc=vec3(.35,.25,.12);sp=.2;sh=20.;}
+ else if(m==19){vec3 c=texture2D(uPool,vU).rgb;float r=length(vU-.5)*2.;gl_FragColor=vec4(c*(1.-.35*r*r)+uChroma*.06,hv);return;}
+ else if(m==20){gl_FragColor=vec4(uSky*1.3+.15,hv);return;}
+ if(bk>0.)N=bumpN(N,vP,b,bk*120.);
+ vec3 col=base*(vec3(.10,.08,.07)+uChroma*.14)+emc*em;float shd=shadow(); // (everything in the same light: the room's warm ambient and its chromatic light, which now and then washes all of it white)
+ for(int i=0;i<7;i++){vec3 L=uLp[i]-vP;float d=length(L);L/=d;float att=1./(1.+d*d*.9);float df=max(dot(N,L),0.);vec3 Hh=normalize(L+V);float s=pow(max(dot(N,Hh),0.),sh)*sp;float k=i==0?mix(shd,1.,ns):1.;if(i==3||i==4){vec4 S=i==3?uSp[0]:uSp[1];k*=smoothstep(S.w,S.w+.08,dot(-L,S.xyz));} /* (a porthole: a beam, a spot of the day's light) */
+  vec3 sc=met>.5?base:vec3(1.);col+=k*att*uLc[i]*(base*df*(1.-met*.6)+sc*s*(df>0.?1.:0.));}
+ float fr=pow(1.-max(dot(N,V),0.),4.);col+=fr*(met>.5?base*.25:vec3(.04))+(met>.5?base*vec3(.09,.07,.05):vec3(0.)); // (metal catches the room's warm light from everywhere)
+ gl_FragColor=vec4(pow(col,vec3(.9)),hv+(m==3?.24:0.));}`;
+const CAB_PVS=`attribute vec2 aQ;varying vec2 vQ;void main(){vQ=aQ;gl_Position=vec4(aQ,0.,1.);}`;
+// the bloom: what glows (as drawn, so only what can be seen of it) spread out soft at a quarter size, overlapping to white and see-through at its edges (the hoard's chromatic glow is laid over it by the same visibility)
+const CAB_BFS=`precision highp float;varying vec2 vQ;uniform sampler2D uS;uniform vec2 uD;uniform float uM;
+void main(){vec2 s=vQ*.5+.5;vec3 o=vec3(0.);float w=0.;for(int i=-6;i<=6;i++){float g=exp(-float(i*i)/18.);vec4 c=texture2D(uS,s+uD*float(i));o+=g*(uM>.5?c.rgb*clamp((mod(c.a,.5)-.31)/.18,0.,1.):c.rgb);w+=g;}gl_FragColor=vec4(o/w,1.);}`;
+function cabChroma(now){const c=chromaRGB(now,0.2).map(v=>v/255),w=Math.pow(0.5+0.5*Math.sin(now/7300),8);return c.map(v=>(v+(1-v)*w)*(0.55+1.1*w));} // the room's chromatic light: the wheel's colour drifting, now and then surging to a brilliant white that washes everything out
+// ── The Fountain Pen: its shape, round about one straight axis along +z, its gold collar and its calligraphy nib of gold at the far end (cabin.js lays it on the desk;
+// the Journal's pen writes with it: inkPen). PEN.rr(z): its barrel's radius there; penGeo(G, ax): built into G, ax(z) its axis' height at z ──
+const PEN={z0:-1.6,z1:1.05,rr:z=>0.018+0.042*Math.exp(-(1.05-z)/0.17)};
+function penGeo(G,ax){const x=0,{z0,z1,rr}=PEN,pts=[],N=60;
+    for(let i=0;i<=N;i++){const z=z0+(z1-z0)*Math.pow(i/N,0.6);pts.push([x,ax(z),z]);}cabTube(G,pts,1,22,CM.lit,'pen',i=>rr(pts[i][2])); // its barrel: swelling by the nib, tapering away fast then ever more slowly, a long tail running off past you
+    cabTube(G,[z1-0.014,z1-0.01,z1+0.05,z1+0.054].map(z=>[x,ax(z),z]),1,22,CM.gold,'pen',i=>i%3?0.063:0.05);cabTube(G,[z1+0.05,z1+0.17,z1+0.174].map(z=>[x,ax(z),z]),1,22,CM.lit,'pen',i=>[0.05,0.033,0.006][i]); // a gold collar round its widest part (closed onto the barrel and the section: no open end); its section, tapering to the nib and closed round it
+    const NL=0.52,nz=z1+0.16,wd=u=>u<0.1?0.032-0.04*u:u<0.22?0.028+0.034*Math.sin((u-0.1)/0.12*Math.PI/2):0.062*Math.pow(1-(u-0.22)/0.78,1.35)+0.0012, // its outline: out to its shoulders, then a long, slightly hollow taper to a fine point
+      nib=(u,v,k)=>{const w=wd(u),a=(v-0.5)*2.6;return[x+Math.sin(a)/Math.sin(1.3)*w,ax(nz+u*NL)+0.006+(Math.cos(a)-Math.cos(1.3))*w*0.28-0.038*u-k,nz+u*NL];}; // curved across (a slice of a tube), dipping a little to its point
+    cabSheet(G,(u,v)=>nib(u*0.9,v,0),18,10,CM.gold,'pen');cabSheet(G,(u,v)=>nib(u*0.9,v,0.003),18,10,CM.gold,'pen');cabSheet(G,(u,v)=>nib(0.9+u*0.1,v,0),4,6,CM.steel,'pen'); // gold, its tip steel
+    const top=u=>nib(u,0.5,-0.0012);cabLathe(G,top(0.3),[[0,0.007],[0.0006,0.007],[0.0006,0]],12,CM.iron,'pen');const sl2=[];for(let i=0;i<=10;i++)sl2.push(top(0.3+0.68*i/10));cabTube(G,sl2,0.0016,4,CM.iron,'pen');} // its breather hole, its slit to the point
+// a geometry's buffers (gl: the cabin's, or the Journal's pen's), and drawing them
+function cabBuf(G,old,gl=CABIN.gl,ext=CABIN.ext){const B=old||{v:gl.createBuffer(),e:gl.createBuffer()},n=G.p.length/3,D=new Float32Array(n*10);for(let k=0;k<n;k++){D.set(G.p.slice(k*3,k*3+3),k*10);D.set(G.n.slice(k*3,k*3+3),k*10+3);D[k*10+6]=G.u[k*2];D[k*10+7]=G.u[k*2+1];D[k*10+8]=G.m[k];D[k*10+9]=G.i[k];}
+  gl.bindBuffer(gl.ARRAY_BUFFER,B.v);gl.bufferData(gl.ARRAY_BUFFER,D,old?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,B.e);const big=n>65535&&ext;gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,big?new Uint32Array(G.x):new Uint16Array(G.x),old?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);B.n=G.x.length;B.t=big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT;return B;}
+function cabDraw(P,B,attrs,gl=CABIN.gl){for(let l=0;l<8;l++)gl.disableVertexAttribArray(l);gl.bindBuffer(gl.ARRAY_BUFFER,B.v);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,B.e);for(const[n,sz,off]of attrs){const l=gl.getAttribLocation(P,n);if(l<0)continue;gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,sz,gl.FLOAT,false,40,off*4);}gl.drawElements(gl.TRIANGLES,B.n,B.t,0);}
+// ── The Journal's pen (inkPen): the desk's Fountain Pen itself — its shape (penGeo), its materials and the cabin's own shader (CAB_VS, CAB_FS: its white lit from within with
+// the chromatic light drifting along it, its gold collar and nib catching the light) and bloom (CAB_BFS: it glows as it does below deck, the title's colours drifting through
+// the glow) — on a canvas of its own that goes with the nib (inkNib, content.js). At a notebook's scale (T.inkPenLines lines of the writing long), held in the left hand: its
+// barrel leans down and to the left of its nib (T.inkPenAngle) and up off the page toward you (T.inkPenTilt). Its light falls on the page under it as it writes: a soft pool
+// along it, brightest under the nib where it is nearest, in its own chromatic light (inkPenLight) ──
+const INKP={};
+const INKP_CFS=`precision highp float;varying vec2 vQ;uniform sampler2D uS,uB;uniform float uBs,uT;
+void main(){vec2 s=vQ*.5+.5;vec4 c=texture2D(uS,s);vec3 b=texture2D(uB,s).rgb*uBs;float an=atan(vQ.y,vQ.x)/6.2832;vec3 ch=1.-(1.-(.5+.5*cos(6.2832*(an+uT/33.+vec3(0.,.33,.67))))*.35)*(1.-(.5+.5*cos(6.2832*(-an+uT/36.+vec3(.67,.33,0.))))*.35);b*=mix(vec3(1.),ch,.6);
+ float g=clamp(max(b.r,max(b.g,b.b)),0.,1.);gl_FragColor=c.a>.05?vec4(min(c.rgb+b,1.),1.):vec4(b/max(g,.001),g);}`; // (the pen as the cabin draws it, its bloom round it; off the pen, the bloom alone, as see-through as it is faint)
+function inkPenInit(){if(INKP.gl!==undefined)return !!INKP.gl;INKP.gl=null; // its two canvases, each on the page itself (so the light can lighten what is under it): its light, and the pen over it; false: no WebGL here (the nib still lights the page)
+  const lt=document.createElement('canvas'),cv=document.createElement('canvas');lt.className='inkP inkL';cv.className='inkP';document.body.append(lt,cv);INKP.lt=lt;INKP.cv=cv;INKP.els=[lt,cv];
+  const gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:true});if(!gl)return false;gl.getExtension('OES_standard_derivatives');
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error('pen shader:',gl.getShaderInfoLog(o));return o;},pr=(a,b)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,a));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,b));gl.linkProgram(p);return p;};
+  INKP.P=pr(CAB_VS,CAB_FS);INKP.BP=pr(CAB_PVS,CAB_BFS);INKP.CP=pr(CAB_PVS,INKP_CFS);INKP.qb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,INKP.qb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const tex=(w,h)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(([a,b])=>gl.texParameteri(gl.TEXTURE_2D,a,b));gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);return t;};
+  INKP.tex=tex;INKP.t1=tex(1,1);INKP.gl=gl;return true;}
+function inkPenFB(w,h){const gl=INKP.gl,o=INKP.fb||{};if(o.w===w&&o.h===h)return o;o.w=w;o.h=h;o.bw=Math.max(8,w>>2);o.bh=Math.max(8,h>>2); // where the pen is drawn first (and two at a quarter size, for its bloom)
+  const fb=(t,d)=>{const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);if(d)gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,d);gl.bindFramebuffer(gl.FRAMEBUFFER,null);return f;};
+  o.t=INKP.tex(w,h);o.d=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,o.d);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);o.f=fb(o.t,o.d);o.bl=[0,1].map(()=>{const t=INKP.tex(o.bw,o.bh);return{t,f:fb(t)};});return INKP.fb=o;}
+function inkPenGeo(){const t=T,a=(t.inkPenAngle!=null?t.inkPenAngle:124)*Math.PI/180,b=(t.inkPenTilt!=null?t.inkPenTilt:40)*Math.PI/180,key=a+','+b;if(INKP.key===key)return INKP.B; // the pen, turned to lie as it is held (page space: x right, y up the page, z up off it toward you), its nib's point at 0
+  const G=cabGeo();penGeo(G,()=>0);let tip=0;for(let k=1;k<G.p.length/3;k++)if(G.p[k*3+2]>G.p[tip*3+2])tip=k;const P0=[G.p[tip*3],G.p[tip*3+1],G.p[tip*3+2]],V=cabV3;
+  const f=V.n([Math.cos(b)*Math.cos(a),-Math.cos(b)*Math.sin(a),Math.sin(b)]),u=V.n(V.s([0,0,1],V.k(f,f[2]))),r=V.c(u,V.k(f,-1)),M=p=>V.a(V.a(V.k(r,p[0]),V.k(u,p[1])),V.k(f,-p[2])); // its tail runs along f; its nib's top (its slit) faces up off the page
+  for(let k=0;k<G.p.length/3;k++){const p=M(V.s(G.p.slice(k*3,k*3+3),P0)),n=M(G.n.slice(k*3,k*3+3));G.p.splice(k*3,3,...p);G.n.splice(k*3,3,...n);}
+  INKP.len=P0[2]-PEN.z0;INKP.a=a;INKP.b=b;INKP.key=key;return INKP.B=cabBuf(G,INKP.B,INKP.gl,null);}
+function inkPenDraw(x,y,now,L){inkPenInit(); // the pen drawn with its nib at x, y (L: its length there, px)
+  const a=(T.inkPenAngle!=null?T.inkPenAngle:124)*Math.PI/180,b=(T.inkPenTilt!=null?T.inkPenTilt:40)*Math.PI/180,Lc=L*Math.cos(b),S=Math.ceil(Lc*1.15+L*0.3),dx=Math.cos(a),dy=Math.sin(a),nx=S/2-0.5*Lc*dx,ny=S/2-0.5*Lc*dy,dp=Math.min(2,window.devicePixelRatio||1),W=Math.round(S*dp);
+  for(const c of [INKP.lt,INKP.cv]){if(c.width!==W){c.width=c.height=W;}c.style.width=c.style.height=S+'px';c.style.transform=`translate(${(x-nx).toFixed(1)}px,${(y-ny).toFixed(1)}px)`;}
+  const ch=cabChroma(now),cc=ch.map(v=>Math.round(255*Math.min(1,0.55+0.45*v)));inkPenLight(INKP.lt.getContext('2d'),W/S,nx,ny,dx,dy,Lc,L,cc);
+  const gl=INKP.gl;if(!gl)return;const B=inkPenGeo(),k=L/INKP.len,th=Math.sin(now/210)*0.035,c=Math.cos(th),s=Math.sin(th),fb=inkPenFB(W,W); // (a hand's slight sway)
+  const VP=new Float32Array([2*k*c/S,2*k*s/S,0,0,-2*k*s/S,2*k*c/S,0,0,0,0,-1/(1.3*INKP.len),0,2*nx/S-1,1-2*ny/S,0,1]); // page space onto the canvas: the nib at its place, k px a unit
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fb.f);gl.viewport(0,0,W,W);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);
+  const P=INKP.P,u=n=>gl.getUniformLocation(P,n);gl.useProgram(P);gl.uniformMatrix4fv(u('uVP'),false,VP);gl.uniformMatrix4fv(u('uLVP'),false,new Float32Array(16)); // (no shadow: nothing over it)
+  const Lp=[[-1.4,2.6,4.2],[0.5,0.6,1.6]],Lcol=[[15,14,12],ch.map(v=>v*5)];while(Lp.length<7){Lp.push([0,0,50]);Lcol.push([0,0,0]);} // a warm light over the page, and the chromatic light near the nib
+  gl.uniform3fv(u('uEye'),[0,0,40]);gl.uniform3fv(u('uLp'),Lp.flat());gl.uniform3fv(u('uLc'),Lcol.flat());gl.uniform3fv(u('uSky'),[0.5,0.5,0.5]);gl.uniform3fv(u('uChroma'),ch);gl.uniform4fv(u('uSp'),[0,-1,0,2,0,-1,0,2]);gl.uniform1f(u('uT'),now/1000);gl.uniform1f(u('uHov'),0);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,INKP.t1);for(const n of ['uAt','uPool','uSh'])gl.uniform1i(u(n),0);cabDraw(P,B,[['aP',3,0],['aN',3,3],['aU',2,6],['aM',1,8],['aI',1,9]],gl);
+  gl.disable(gl.DEPTH_TEST);const quad=Pg=>{for(let l=0;l<8;l++)gl.disableVertexAttribArray(l);gl.bindBuffer(gl.ARRAY_BUFFER,INKP.qb);const l=gl.getAttribLocation(Pg,'aQ');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,8,0);gl.drawArrays(gl.TRIANGLES,0,3);};
+  {const BP=INKP.BP,v=n=>gl.getUniformLocation(BP,n),sp=T.cabinBloomR||2.2;gl.useProgram(BP);gl.viewport(0,0,fb.bw,fb.bh);gl.uniform1i(v('uS'),0); // its bloom, as the cabin's: what glows picked out and spread, across then down, twice
+    [[fb.t,0,[sp/W*4,0],1],[fb.bl[0].t,1,[0,sp/W*4],0],[fb.bl[1].t,0,[sp*1.8/W*4,0],0],[fb.bl[0].t,1,[0,sp*1.8/W*4],0]].forEach(([src,dst,d,m])=>{gl.bindFramebuffer(gl.FRAMEBUFFER,fb.bl[dst].f);gl.bindTexture(gl.TEXTURE_2D,src);gl.uniform2f(v('uD'),d[0],d[1]);gl.uniform1f(v('uM'),m);quad(BP);});}
+  {const CP=INKP.CP,v=n=>gl.getUniformLocation(CP,n);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,W);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(CP);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,fb.t);gl.uniform1i(v('uS'),0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,fb.bl[1].t);gl.uniform1i(v('uB'),1);gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1f(v('uBs'),T.cabinBloom!=null?T.cabinBloom:1);gl.uniform1f(v('uT'),now/1000);quad(CP);}}
+function inkPenLight(c,q,nx,ny,dx,dy,Lc,L,cc){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,c.canvas.width,c.canvas.height);c.setTransform(q,0,0,q,0,0); // the pen's light on the page: a soft pool under it, brightest and tightest under the nib (nearest the page), wider and fainter toward its tail (higher off it)
+  const k=T.inkPenLight!=null?T.inkPenLight:0.7;if(!(k>0))return;for(let i=0;i<=10;i++){const t=i/10,x=nx+dx*Lc*t*0.85,y=ny+dy*Lc*t*0.85,r=L*(0.05+0.16*t),al=k*(0.55*(1-t)+0.12),g=c.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,`rgba(${cc.join()},${al.toFixed(3)})`);g.addColorStop(1,`rgba(${cc.join()},0)`);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill();}}
+function inkPenOn(on){for(const c of INKP.els||[])c.classList.toggle('on',on);} // shown while it writes (it fades away when it stops)

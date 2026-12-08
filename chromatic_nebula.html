@@ -2144,7 +2144,8 @@ function remnantValue(p,kind){const e=!!p.enriched,pr=gearOn('proc_'+(kind==='di
   // infected with (each stacked status) as well; a relic is worth 10 × as much unprocessed, as before processed, and Relic refinery × more again
   if(kind==='bright'||kind==='dim')return pr||e?Math.max(1,Math.ceil((p.energy||0)*(pr?k:10)*rf)):1;if(runBad(runState,'exo1'))return 1; // (a dim fortune: exotic remnants collect as 1)
   return (e?(pr?100:10)*rf:1)+(pr?((p._stB&&p._stB.length)||0)*Math.ceil(T.statusEnergy*k):0);}
-let surfaceTally={},surfaceLost={},surfaceFull={}; // (surfaceTally: what was collected, room or not — it opens the pop-up shops; surfaceFull: the kinds whose purse filled, part of what was collected not added)
+let surfaceTally={},surfaceLost={},surfaceFull={},surfaceEv={}; // (surfaceEv: how many times each event happened on this surface, for the Journal's account of it)
+ // (surfaceTally: what was collected, room or not — it opens the pop-up shops; surfaceFull: the kinds whose purse filled, part of what was collected not added)
 function tallyLost(p){const k=collectKindOf(p);if(k)surfaceLost[k]=(surfaceLost[k]||0)+remnantValue(p,k);}
 function boomBust(n){return runBonus(runState,'boom')?(Math.random()<0.5?n*5:0):n;} // a Boom or Bust day: ×5 or nothing
 function collectRemnantsToInventory(whiteCount,brownCount,activeCounts){const c=Object.assign({},activeCounts,{bright:whiteCount,dim:brownCount}); // everything left at a Surface Clear: filled up to each cap, the rest skipped (as a net's catch)
@@ -6444,7 +6445,7 @@ function rebuild(seed,pic){if(!pic)_evSurfAt=performance.now(); // (a new surfac
   nebDirty=false;
   dormant=new Array(GW*GH).fill(null);voidLocked=new Uint8Array(GW*GH);settleFades.length=0;glideById.clear();interpList.length=0;interpByCell.clear();transitions.length=0;pausePaths.clear();orbitTrack={};leashTrack={};
   active=[];pressedIDs.clear();lastActivatedId=-1;pidCounter=0;maxWhites=0;fpsCount=0;fpsLast=performance.now();dispersions.length=0;flashes.length=0;blackHole=null;riftForms=[];buildDarks=[];
-  levelCleared=false;clearInfo=null;totalActivations=0;levelStartTime=performance.now();simulationStarted=false;surfaceTally={};surfaceLost={};surfaceFull={};goods.length=0;ducks.length=0;
+  levelCleared=false;clearInfo=null;totalActivations=0;levelStartTime=performance.now();simulationStarted=false;surfaceTally={};surfaceEv={};surfaceLost={};surfaceFull={};goods.length=0;ducks.length=0;
   {const dockEl=document.getElementById('dock');if(dockEl)dockEl.classList.remove('dr-hidden');}
   buildSeed=typeof seed==='number'?seed:(hubLevel?hubLevel.seed:Math.random()*100);lvOff=lvHex?mapFieldOff(lvHex[0],lvHex[1]):null;
   prepareImageSample();
@@ -6595,7 +6596,7 @@ function clearStage(){
   nebDirty=false;
   dormant=new Array(GW*GH).fill(null);voidLocked=new Uint8Array(GW*GH);dormantCount=0;settleFades.length=0;glideById.clear();interpList.length=0;interpByCell.clear();transitions.length=0;pausePaths.clear();orbitTrack={};leashTrack={};
   active=[];pressedIDs.clear();lastActivatedId=-1;pidCounter=0;maxWhites=0;fpsCount=0;fpsLast=performance.now();dispersions.length=0;flashes.length=0;blackHole=null;riftForms=[];buildDarks=[];
-  levelCleared=false;clearInfo=null;totalActivations=0;levelStartTime=performance.now();simulationStarted=false;surfaceTally={};surfaceLost={};surfaceFull={};goods.length=0;ducks.length=0;
+  levelCleared=false;clearInfo=null;totalActivations=0;levelStartTime=performance.now();simulationStarted=false;surfaceTally={};surfaceEv={};surfaceLost={};surfaceFull={};goods.length=0;ducks.length=0;
   {const dockEl=document.getElementById('dock');if(dockEl)dockEl.classList.remove('dr-hidden');}
   buildSeed=Math.random()*100;
   rebuildNebula(); // bakes the (now-empty) dormant array into a blank nebula image
@@ -6673,7 +6674,7 @@ function serializeMap(full){
     blackHole:blackHole?JSON.parse(JSON.stringify(plainCopy(blackHole))):null,
     totalActivations,simulationStarted,levelCleared,maxWhites,invDisabled:[...invDisabled],
     // full = a session save (leaving a Surface Map hex): every feature of the surface at this exact moment
-    extra:full?{shapes:fixedShapes.map(plainCopy),fields:placedFields.map(plainCopy),tally:surfaceTally,lost:surfaceLost,ducks:ducks.map(d=>({x:d.x,y:d.y,vx:d.vx,vy:d.vy,rot:d.rot,wx:d.wx,wy:d.wy,q:d.q,spin:d.spin,type:d.type,ph:d.ph})),goods:goods.map(g=>({x:g.x,y:g.y,vx:g.vx,vy:g.vy,q:g.q,spin:g.spin,kind:g.kind,shop:g.shop,open:g.open,give:g.give})),invert:invertMode,speed:speedMult,level:hubLevel,elapsed:performance.now()-levelStartTime}:null,
+    extra:full?{shapes:fixedShapes.map(plainCopy),fields:placedFields.map(plainCopy),tally:surfaceTally,evs:surfaceEv,lost:surfaceLost,ducks:ducks.map(d=>({x:d.x,y:d.y,vx:d.vx,vy:d.vy,rot:d.rot,wx:d.wx,wy:d.wy,q:d.q,spin:d.spin,type:d.type,ph:d.ph})),goods:goods.map(g=>({x:g.x,y:g.y,vx:g.vx,vy:g.vy,q:g.q,spin:g.spin,kind:g.kind,shop:g.shop,open:g.open,give:g.give})),invert:invertMode,speed:speedMult,level:hubLevel,elapsed:performance.now()-levelStartTime}:null,
   };
 }
 async function saveMap(){
@@ -13000,7 +13001,7 @@ const COLL_TABS=[['buoy',txt('coll.tab.buoy')]]; // Status (your buoy, its slot 
 // where an entry's own section (RULES[i][1]) shows: How to play / How to clean up are Discoveries; particles, points and remnants are the Taxonomy
 const RULE_HOME={start:['disc','How to play'],touch:['disc','How to clean up'],things:['map','Taxonomy'],bright:['map','Taxonomy'],rem:['map','Taxonomy'],items:['items','Items'],shapes:['shapes','Shapes'],surf:['surf','Surface Map'],shops:['shops','Shops'],ducks:['ducks','Ducks']};
 // [id, tab, name, picture, one-line summary, [[label,text],…]]
-const RULES=csvRead('guide').map(r=>[r.id,r.tab,r.name,r.icon,r.text,r.details?r.details.split('\n').map(l=>{const i=l.indexOf(' | ');return i<0?['',l]:[l.slice(0,i),l.slice(i+3)];}):[],r.note]); // the Guide's entries: content/guide.csv (details: one line each, its label | its text)
+const RULES=csvRead('guide').map(r=>[r.id,r.tab,r.name,r.icon,r.text,r.details?r.details.split('\n').map(l=>{const i=l.indexOf(' | ');return i<0?['',l]:[l.slice(0,i),l.slice(i+3)];}):[],r.note,r.know,r.needs]); // the Guide's entries: content/guide.csv (details: one line each, its label | its text)
 function rulesCol(r,g,b){const q=invRGB(r,g,b);return `rgb(${q.r|0},${q.g|0},${q.b|0})`;}
 function rulesDraw(cv,k){
   const c=cv.getContext('2d'),S=cv.width,m=S/2,inv=!!invertMode;
@@ -13084,9 +13085,9 @@ const CONV={
  unwind:{t:'Spindle unwind',f:()=>['every '+tvE(T.unwindMs,'unwindMs')+' ms the target gives back '+tvE(T.unwindPct,'unwindPct')+'% of its starting mass as particles, so any size unwinds in '+tvE((Math.ceil(100/T.unwindPct)*T.unwindMs/1000).toFixed(1),'unwindMs unwindPct')+' s','while it unwinds nothing touches it and it touches nothing: no collisions, no effects either way','each lump carries energy = lump mass × (target energy ÷ target mass), so energy is conserved per mass','a still target spreads up to '+tvE(T.unwindMaxWidth,'unwindMaxWidth')+' px over '+tvE(T.unwindGrowMs,'unwindGrowMs')+' ms; when its mass is gone it disappears (no remnant)']}
 };
 // ── Events: the first time something happens, a card pauses the game and unlocks its Guide entries ──
-const EVENTS=csvRead('events').map(r=>{const f=r.facts.split('\n');return{id:r.id,name:r.name,type:r.type,rar:r.rarity,scene:r.scene,ico:r.icon,capture:r.capture,facts:()=>f.map(x=>String(x).replace(/\{([^{}]+)\}/g,(m,e)=>{const w=/^\d+$/.test(e)?'':VAL[e]||e,n=[...new Set((String(w).match(/\bT\.(\w+)|runT\('(\w+)'\)/g)||[]).map(v=>v.replace(/^T\.|runT\('|'\)/g,'')))].join(' ');return tvE(tpl(m),n);})),flavor:r.flavor,seen:r.witnessed,note:r.note};}); // (each value tagged with the variables it comes from: tvHTML) // content/events.csv (facts: one line each; {…} worked out as it shows; seen: what was witnessed, its page's first line)
+const EVENTS=csvRead('events').map(r=>{const f=r.facts.split('\n');return{id:r.id,name:r.name,type:r.type,rar:r.rarity,scene:r.scene,ico:r.icon,capture:r.capture,facts:()=>f.map(x=>String(x).replace(/\{([^{}]+)\}/g,(m,e)=>{const w=/^\d+$/.test(e)?'':VAL[e]||e,n=[...new Set((String(w).match(/\bT\.(\w+)|runT\('(\w+)'\)/g)||[]).map(v=>v.replace(/^T\.|runT\('|'\)/g,'')))].join(' ');return tvE(tpl(m),n);})),flavor:r.flavor,seen:r.witnessed,note:r.note,know:r.know,needs:r.needs};}); // (each value tagged with the variables it comes from: tvHTML) // content/events.csv (facts: one line each; {…} worked out as it shows; seen: what was witnessed, its page's first line)
 let _evOpen=false,_evPausedIt=false,_evReview=false,_evDraw=false; // a card is open (a Guide card, a secret's, a box's); _evDraw: a Carnival draw is showing (it closes only by picking)
-function fireEvent(id,at,src){if(!window.__SCENE&&!BUILD)stat('ev:'+id);if(window.__SCENE||BUILD||discSeen.has('ev:'+id)||[_evCap,..._evBg].some(c=>c&&c.id===id)||!EVENTS.some(e=>e.id===id))return; // (one being captured is not taken twice)
+function fireEvent(id,at,src){if(!window.__SCENE&&!BUILD){stat('ev:'+id);surfaceEv[id]=(surfaceEv[id]||0)+1;}if(window.__SCENE||BUILD||discSeen.has('ev:'+id)||[_evCap,..._evBg].some(c=>c&&c.id===id)||!EVENTS.some(e=>e.id===id))return; // (one being captured is not taken twice)
   evCapStart(id,at||{x:W/2,y:H/2},EV_FRAME[id]||'f',src);} // every event is captured, with no exception: framed where it happened (the whole surface if nowhere is said) as it unfolds (src: what its subject came of: the Point a remnant formed from, the two that merged, a Pattern's Points), over its own time (evCapMs). It is discovered only if its capture holds to the end (evCapTick): a moment that did not last is not witnessed, and can be another time. No card stops play: it goes to your Journal to review (the Journal's slot in Home counts what is new)
 // ── Event capture: the moment an event first happens, the game does not stop at once. A frame (a faint line with sparkles, brighter as it starts) follows it
 // round the surface (wrapping with it), sized by its kind (EV_FRAME: small for a pigment or Point, large for a Dark Remnant or a nova, the whole screen for a
@@ -13467,7 +13468,7 @@ function skTick(cv,now){const a=cv.parentNode,lv=a.querySelector('.lv'),f=lv&&lv
   if(cv._get&&f){let sk=null;try{sk=f.contentWindow.__evSk;}catch(e){}if(sk){const g=cv._get;cv._get=null;if(sk.length>1)cv._S=skStrokes(sk,cv._seed);else cv._glyph();if(g.id){g.sk=sk;IDB.put('evrec:'+g.id,g).catch(()=>{});}else{_evSk[g]=sk;IDB.put('evsk',_evSk).catch(()=>{});}
       if(a._ink&&now>a._ink[0])a._ink=[now,a._ink[1]];}}
   if(!cv._S||!w||!h)return;const p=a._ink?Math.max(0,Math.min(1,(now-a._ink[0])/a._ink[1])):1;if(p===cv._p&&cv.width===w)return;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}cv._p=p;
-  const nib=inkStrokes(cv,cv._S,p,cv._S.a);if(nib&&p>0&&!a.classList.contains('live'))inkNib(nib[0],nib[1]);}
+  const nib=inkStrokes(cv,cv._S,p,cv._S.a);if(nib&&p>0&&!a.classList.contains('live'))inkNib(nib[0],nib[1],(parseFloat(getComputedStyle(a.closest('.bk-c')||a).fontSize)||16)*1.3);}
 // ── A page of notes' sketch (jSketch): what the notes speak of, drawn by hand in the Journal's ink, washed with a little colour — the sky at its time of day, the weather, the buoy
 // crossing or going down, a tile cleaned or gone dark, a tear, the barrel, the batteries, a shop, a parcel, the trash bag, a sprout, a flower, a card, the falling-in, a wreck, a
 // bottle, a duck, the anchor, a sign, the armoire, the tide. Its strokes (inkStrokes) in units of half its height, 1.4 wide to 1 high; seeded by its page (never twice the same) ──
@@ -13559,57 +13560,59 @@ const jId=x=>typeof x==='string'?x:x&&x.id;
 let _jlog=[];
 const jList=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' '+txt('jn.and')+' '+L[L.length-1],jRing=n=>n>1?txt('jn.ringn',n):txt('jn.ring'+(n|0)),jTod=h=>h>24?h-24:h||9;
 function jT(J,s){return String(s).replace(/\[\[(\w+)\.(\w+)\]\]/g,(m,g,f)=>{const v=txt('jn.t.'+g+'.'+f).split('|'),nw=!J.known.has(g);J.known.add(g);return nw&&v[1]?v[1]:v[0];}).replace(/(^|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase());} // a thing as it is first described, then by its short name (each sentence begun with a capital)
+const JW={};for(const r of csvRead('journal'))JW[r.id]=r; // the Journal's words for every state and happening (content/journal.csv): as first witnessed (see), as seen again (again), and as understood once what it relates to has been discovered (know, when its needs are)
+const jHas=(J,n)=>String(n||'').split(/\s+/).filter(Boolean).every(t=>/^(ev:|g_)/.test(t)?J.disc.has(t):t.startsWith('f:')?J.known.has('w:'+t.slice(2))||J.known.has(t.slice(2)):true); // (needs: discoveries made by then; f:<id> a thing already written of)
+const jAlt=(J,s)=>{const L=String(s||'').split(' || ').filter(Boolean);return L.length?L[(J.n=(J.n||0)+1)%L.length]:'';}; // (one of its wordings, in turn)
+function jWord(J,id,a){const r=JW[id];if(!r)return '';const s=!J.known.has('w:'+id)?r.see:r.know&&jHas(J,r.needs)?jAlt(J,r.know):jAlt(J,r.again)||r.see;J.known.add('w:'+id);return s?jT(J,tpl(s,a||[])):'';} // a thing told: the first time as witnessed; after, in the light of what is known of it, else briefly
+const jPhrase=(J,id,n)=>{const r=JW[id];if(!r)return '';const s=r.know&&jHas(J,r.needs)?r.know:r.see;return s?jT(J,tpl(s,[n])):'';}; // a count of something, named as well as it is understood
+function jRecap(J,e){const L=[],G=[]; // what happened down on a sheet, and what came up from it (counted when its tile was finished)
+  for(const id in e.ev||{}){const p=e.ev[id]>0&&jPhrase(J,'ev.'+id,e.ev[id]);if(p)L.push(p);}for(const k in e.t||{}){const p=e.t[k]>0&&jPhrase(J,'got.'+k,e.t[k]);if(p)G.push(p);}
+  return[L.length?jWord(J,'recap.down',[jList(L)]):'',G.length?jWord(J,'recap.got',[jList(G)]):''].filter(Boolean);}
 function jTell(log,d,J,first){ // a stretch of the day's log (first: the day's opening) as notes: [{t: its words, sk: a sketch of what it is about, c: its time of day}]
-  const S=[],say=(k,sk,...a)=>S.push({t:jT(J,txt(k,...a)),sk,c:J.c}),nw=g=>!J.known.has(g)&&!!J.known.add(g),WXT=['wind','rain','hot','cold','fog'],w0=first?log.findIndex(e=>e.k==='wake'):-1;
-  if(first){if(w0<0)J.sleep=0;const w=log[w0]||log.find(e=>!/^(sleep|day|end|tod)$/.test(e.k)),pc=(log.find(e=>e.k==='day')||{}).pct||0;J.c=w?jTod(w.c):9;
-    if(!J.days++)say('jn.wake_first','buoy',txt('jn.at.'+J.c));else{say('jn.wake_day','sky:'+J.c,txt('jn.at.'+J.c));say(pc>0?'jn.spill_up':pc<0?'jn.spill_down':'jn.spill_same','spill',Math.abs(pc));}}
-  for(let i=0;i<log.length;i++){const e=log[i];if(i<=w0&&/^(sleep|tod|wake)$/.test(e.k)){J.sleep=i<w0;continue;} /* (asleep until the day's waking, told above) */J.c=jTod(e.c);switch(e.k){
-    case 'tod':if(J.sleep)break;say(nw('sky'+J.c)?'jn.sky.'+J.c:'jn.sky_r.'+J.c,'sky:'+J.c);
-      if(e.ring&&(e.ring>(J.far||0)||J.sd!==d)){J.far=Math.max(J.far||0,e.ring);J.sd=d;say(nw('spread')?'jn.spread_first':'jn.spread','spill',e.ring);}if(e.fog)say('jn.fog_see','wx:fog',e.fog);break;
-    case 'move':{const r=e.ring||0;say(nw('move')?'jn.move_first':'jn.move.'+((J.mv=(J.mv||0)+1)%4),'move',jRing(r));if(J.out!=null&&r>J.out)say('jn.move_out','move');J.out=Math.max(J.out||0,r);
-      if(e.wd>0)say(nw('wback')?'jn.wind_back_first':'jn.wind_back','wx:wind');else if(e.wd<0)say(nw('wagainst')?'jn.wind_against_first':'jn.wind_against','wx:wind');else if(e.dk>1)say(nw('heatdrink')?'jn.heat_drink_first':'jn.heat_drink','wx:hot');break;}
-    case 'dive':say(nw('dive')?'jn.dive_first':'jn.dive','dive',jRing(e.ring||0));break;
-    case 'clear':{const b=e.kind!=='dark';say((b?'jn.clear_b':'jn.clear_d')+(nw(b?'clrb':'clrd')?'_first':''),b?'clean':'darktile',jRing(e.ring||0));break;}
-    case 'rift':say(nw('rift')?'jn.rift':'jn.rift_r','tear',jRing(e.ring||0));break;
-    case 'water':if(e.s==='dry')say(nw('dry')?'jn.water.dry_first':'jn.water.dry','barrel');else if(e.s==='rain')say(nw('wrain')?'jn.water.rain_first':'jn.water.rain','barrel');
-      else if(e.why==='clear'&&J.known.has('fill'))say('jn.water.fill_clear','barrel');else say(nw('fill')?'jn.water.fill_first':'jn.water.fill','barrel',e.max||3);break;
-    case 'wx':{const w=e.w||{},on=t=>(w[t]||0)>0,was=J.wx||{},big=e.bz?'bliz':e.st?'storm':e.sn?'snow':null,k=t=>w[t]>1?txt('jn.wx.k'+Math.min(3,w[t])):'',gone=WXT.filter(t=>(was[t]||0)>0&&!on(t));
-      const nb=big&&J.big!==big,cov={storm:['wind','rain','hot'],snow:['cold','rain'],bliz:['cold','rain','fog']}[nb?big:'']||[];
-      for(const t of WXT)if(on(t)&&!((was[t]||0)>0)&&!cov.includes(t)){if(nw('wx'+t))say('jn.wx.'+t,'wx:'+t,k(t));else say('jn.wx.again','wx:'+t,txt('jn.wx.nm.'+t),k(t));} // (each kind of weather that set in: at length the first time; one a storm, snow or a blizzard brought, told as that)
-      if(nb){if(nw('wx'+big))say('jn.wx.'+big,'wx:'+big);else say('jn.wx.again','wx:'+big,txt('jn.wx.nm.'+big),'');}
-      if(!WXT.some(on)){if(gone.length)say('jn.wx.calm','wx:calm');}else if(gone.length)say('jn.wx.end','wx:calm',jList(gone.map(t=>txt('jn.wx.nm.'+t).toLowerCase())));J.wx=w;J.big=big;break;}
-    case 'tornado':say('jn.tornado','tornado',jRing(e.ring||0));break;
-    case 'fling':say('jn.fling','tornado',jRing(e.ring||0));break;
-    case 'shoplost':say(e.why==='tornado'?'jn.shoplost':'jn.shopgone','tornado',(SHOPS[e.id]||{}).n||'');break;
-    case 'bolt':say('jn.bolt','wx:storm',(SHOPS[e.id]||{}).n||'');break;
-    case 'struck':say(e.n?'jn.struck_lost':'jn.struck','wx:storm',e.n);break;
-    case 'ice':say('jn.ice','ice');if(e.sn)say('jn.ice_snow','ice');break;
-    case 'batt':say(e.off?'jn.batt_off':'jn.batt','battery',e.left);break;
-    case 'anchor':say(e.down?'jn.anchor_down':'jn.anchor_up','anchor');break;
-    case 'tide':say(e.held?'jn.tide_held':'jn.tide','wave');break;
-    case 'shop':{const s=SHOPS[e.id];if(!s)break;J.shops=J.shops||new Set();say(J.shops.has(e.id)?'jn.shop':'jn.shop_first','shop',s.n);J.shops.add(e.id);break;}
-    case 'buy':case 'order':{const it=shopItem(e.id);if(it)say('jn.'+e.k,'parcel',it.n);break;}
-    case 'trash':{const M=[e.m];while(log[i+1]&&log[i+1].k==='trash')M.push(log[++i].m);say('jn.trash','bag',jList([...new Set(M)].map(m=>txt('trash.'+m))));J.tr=(J.tr||0)+M.length;if(J.tr>=4&&nw('litter'))say('jn.trash_many','bag');break;}
-    case 'seed':say('jn.seed','sprout');break;
-    case 'feed':{let n=1;while(log[i+1]&&log[i+1].k==='feed'&&log[i+1].m===e.m){n++;i++;}say('jn.feed','sprout',n,txt('trash.'+e.m));break;}
-    case 'bloom':say(e.picked?'jn.bloom_picked':'jn.bloom','flower',txt('trash.'+e.m));break;
-    case 'sing':if(e.n)say('jn.sing','card',e.n);break;
-    case 'letter':say('jn.letter','bottle',e.f||'',e.t||'');break;
-    case 'bduck':say(e.nw?'jn.bduck_new':'jn.bduck','duck',e.n||'');break;
-    case 'sign':case 'armoire':say('jn.'+e.k,e.k);break;
-    case 'sleep':if(!J.sleep)say('jn.sleep','sleep',txt('jn.tod.'+jTod(e.until)));J.sleep=1;break;
-    case 'wake':if(J.sleep)say('jn.wake','sleep',txt('jn.at.'+J.c));J.sleep=0;break;
-    case 'wreck':if(e.n)say('jn.wreck','wreck',e.n);break;
-    case 'end':say(J.sleep?'jn.end_asleep':nw('end')?'jn.end_first':'jn.end','fall');break;}}
-  if(!S.length&&!first&&log.length)say('jn.quiet');return S;}
-function jSaw(id,J){const m=/^(g_|ev:)(.*)$/.exec(id)||[];let s=''; // what was made of a discovery, in the same words (its page faces it)
-  if(m[1]==='g_'){const e=RULES.find(x=>x[0]===m[2]);s=e?e[6]||e[4]:'';}else if(String(m[2]).slice(0,5)==='shop_'){const S=SHOPS[m[2].slice(5)]||{};s=txt('jn.shop_new',S.n||'',(S.tag||'').replace(/[.!]$/,''));}else{const e=EVENTS.find(x=>x.id===m[2]);s=e?e.note||e.seen||'':'';}
-  return s?{t:jT(J,s),c:J.c}:null;}
+  const S=[],say=(id,a,sk)=>{const t=jWord(J,id,a);if(t)S.push({t,sk:sk!=null?sk:(JW[id]||{}).sketch,c:J.c});},WXT=['wind','rain','hot','cold','fog'],w0=first?log.findIndex(e=>e.k==='wake'):-1;
+  if(first){if(w0<0)J.sleep=0;const w=log[w0]||log.find(e=>!/^(sleep|day|end|tod)$/.test(e.k)),pc=(log.find(e=>e.k==='day')||{}).pct||0;J.c=w?jTod(w.c):9;const at=txt('jn.at.'+J.c);
+    if(!J.days++)say('day.first',[at]);else{say('day.wake',[at],'sky:'+J.c);say(pc>0?'spill.up':pc<0?'spill.down':'spill.same',[Math.abs(pc)]);}}
+  for(let i=0;i<log.length;i++){const e=log[i];if(i<=w0&&/^(sleep|tod|wake)$/.test(e.k)){J.sleep=i<w0;continue;} /* (asleep until the day's waking, told above) */J.c=jTod(e.c);const R=()=>[jRing(e.ring||0)],sn=()=>(SHOPS[e.id]||{}).n||'';switch(e.k){
+    case 'tod':if(J.sleep)break;say('tod.'+J.c);if(e.ring&&(e.ring>(J.far||0)||J.sd!==d)){J.far=Math.max(J.far||0,e.ring);J.sd=d;say('spread',[e.ring]);}if(e.fog)say('fog',[e.fog]);break;
+    case 'move':{const r=e.ring||0,out=J.out!=null&&r>J.out;say('move',R());if(out)say('move.out');J.out=Math.max(J.out||0,r);if(e.wd>0)say('wind.back');else if(e.wd<0)say('wind.against');else if(e.dk>1)say('heat.drink');break;}
+    case 'dive':say('dive',R());break;
+    case 'clear':case 'rift':{say(e.k==='rift'?'rift':e.kind==='dark'?'clear.dark':'clear.bright',R());for(const t of jRecap(J,e))S.push({t,c:J.c});break;}
+    case 'water':say(e.s==='dry'?'water.dry':e.s==='rain'?'water.rain':e.why==='clear'&&J.known.has('w:water.fill')?'water.fill_clear':'water.fill',[e.max||3]);break;
+    case 'wx':{const w=e.w||{},on=t=>(w[t]||0)>0,was=J.wx||{},big=e.bz?'bliz':e.st?'storm':e.sn?'snow':null,k=t=>w[t]>1?txt('jn.wx.k'+Math.min(3,w[t])):'',gone=WXT.filter(t=>(was[t]||0)>0&&!on(t)),
+        nb=big&&J.big!==big,cov={storm:['wind','rain','hot'],snow:['cold','rain'],bliz:['cold','rain','fog']}[nb?big:'']||[];
+      for(const t of WXT)if(on(t)&&!((was[t]||0)>0)&&!cov.includes(t))say('wx.'+t,[k(t)]); // (each kind of weather that set in; one a storm, snow or a blizzard brought, told as that)
+      if(nb)say('wx.'+big);if(!WXT.some(on)){if(gone.length)say('wx.calm');}else if(gone.length)say('wx.end',[jList(gone.map(t=>txt('jn.wx.nm.'+t).toLowerCase()))]);J.wx=w;J.big=big;break;}
+    case 'tornado':case 'fling':say(e.k,R());break;
+    case 'shoplost':say(e.why==='tornado'?'shop.lost':'shop.gone',[sn()]);break;
+    case 'bolt':say('bolt',[sn()]);break;
+    case 'struck':say(e.n?'struck.lost':'struck',[e.n]);break;
+    case 'ice':say('ice');if(e.sn)say('ice.snow');break;
+    case 'batt':say(e.off?'batt.off':'batt',[e.left]);break;
+    case 'anchor':say(e.down?'anchor.down':'anchor.up');break;
+    case 'tide':say(e.held?'tide.held':'tide');break;
+    case 'shop':{const s=SHOPS[e.id];if(s)say(J.known.has('w:shop')&&J.disc.has('ev:shop_'+e.id)?'shop.known':'shop',[s.n,(s.tag||'').replace(/[.!]$/,'')]);break;} // (a shop already discovered: called by its sign and its motto)
+    case 'buy':case 'order':{const it=shopItem(e.id);if(it)say(e.k,[it.n]);break;}
+    case 'trash':{const M=[e.m];while(log[i+1]&&log[i+1].k==='trash')M.push(log[++i].m);say('trash',[jList([...new Set(M)].map(m=>txt('trash.'+m)))]);J.tr=(J.tr||0)+M.length;if(J.tr>=4&&!J.known.has('w:trash.many'))say('trash.many');break;}
+    case 'seed':say('seed');break;
+    case 'feed':{let n=1;while(log[i+1]&&log[i+1].k==='feed'&&log[i+1].m===e.m){n++;i++;}say('feed',[n,txt('trash.'+e.m)]);break;}
+    case 'bloom':say(e.picked?'bloom.picked':'bloom',[txt('trash.'+e.m)]);break;
+    case 'sing':if(e.n)say('sing',[e.n]);break;
+    case 'letter':say('letter',[e.f||'',e.t||'']);break;
+    case 'bduck':say(e.nw?'bduck.new':'bduck',[e.n||'']);break;
+    case 'sign':case 'armoire':case 'cabin':say(e.k);break;
+    case 'sleep':if(!J.sleep)say('sleep',[txt('jn.tod.'+jTod(e.until))]);J.sleep=1;break;
+    case 'wake':if(J.sleep)say('wake',[txt('jn.at.'+J.c)]);J.sleep=0;break;
+    case 'wreck':if(e.n)say('wreck',[e.n]);break;
+    case 'end':say(J.sleep?'end.asleep':'end');break;}}
+  if(!S.length&&!first&&log.length)say('quiet');return S;}
+function jSaw(id,J){const m=/^(g_|ev:)(.*)$/.exec(id)||[];let s='',e=null; // what was made of a discovery as it was witnessed (its page faces it), and more, if what it relates to is already known
+  if(m[1]==='g_'){const r=RULES.find(x=>x[0]===m[2]);if(r){s=r[6]||r[4];e={know:r[7],needs:r[8]};}}else if(String(m[2]).slice(0,5)==='shop_'){const S=SHOPS[m[2].slice(5)]||{};s=tpl(JW['shop.sign']?JW['shop.sign'].see:'',[S.n||'',(S.tag||'').replace(/[.!]$/,'')]);}else{e=EVENTS.find(x=>x.id===m[2]);s=e?e.note||e.seen||'':'';}
+  if(e&&e.know&&e.needs&&jHas(J,e.needs))s+=' '+e.know;J.disc.add(id);return s?{t:jT(J,s),c:J.c}:null;}
 function jNote(put,J,base,E){ // a note over as many pages as it needs (Journal: letters a page), each page with a sketch of one thing it speaks of (one never drawn before, first)
   const max=T.jnPageChars||560,pg=[];let cur=null;for(const e of E.filter(Boolean)){if(!cur||cur.n+e.t.length>max&&cur.st.length){cur={st:[],sk:[],n:0,c:e.c};pg.push(cur);}cur.st.push(e.t);if(e.sk)cur.sk.push(e.sk);cur.n+=e.t.length;}
   pg.forEach((p,i)=>{const sk=p.sk.find(s=>!J.sk.has(s))||p.sk[0];if(sk)J.sk.add(sk);put(Object.assign(i?{ch:base.ch,k:'jn'}:base,{n:i||base.k!=='day'?txt('jn.head',base.d,txt('jn.tod.'+(p.c||9))):base.n,st:p.st,sk,nk:base.nk+(i?':'+(i+1):''),tx:p.st.join(' ')}));});}
 function jDays(P,put,nm){const D=Object.keys(runState.jd||{}).map(Number).sort((a,b)=>a-b);if(!D.length)return;if(P.length%2)P.push({ch:'days',k:'blank'});if(!_jSpan.has('days.chap1'))P.push({ch:'days',k:'blank'});put({ch:'days',k:'chap',n:nm});
-  const J={known:new Set(),sk:new Set(),days:0}; // what the writer has come to know, page by page (what has a name yet, what has been sketched)
+  const J={known:new Set(),sk:new Set(),disc:new Set(),days:0}; // what the writer has come to know, page by page (what has a name yet, what has been sketched)
   for(const d of D){const L=runState.jd[d].map(x=>typeof x==='string'?{id:x}:x).filter(x=>jName(x.id)),day=_jlog.filter(e=>e.day===d),at=x=>x&&x.at||0,first=L.find(at);
     jNote(put,J,{ch:'days',k:'day',id:d,key:'jd:'+d,nk:'jd:'+d,d,n:txt('journal.day',d),ok:true},jTell(first?day.filter(e=>e.at<=at(first)):day,d,J,true)); // how the day began, until the first thing came upon
     L.forEach((x,i)=>{const pv=i?at(L[i-1]):0,seg=at(x)&&pv?day.filter(e=>e.at>pv&&e.at<=at(x)):[];jNote(put,J,{ch:'days',k:'jn',d,nk:'jn:'+d+':'+i},(i?jTell(seg,d,J,false):[]).concat(jSaw(x.id,J))); // what led to it, and what was made of it
@@ -13929,7 +13932,7 @@ function restoreSession(d){
   for(const sh of (x.shapes||[])){fixedShapes.push(sh);if(sh.id>shapeSeq)shapeSeq=sh.id;}
   for(const h of (x.fields||[])){h.born=now-T.fieldGrowMs;placedFields.push(h);}
   rebuildGlassList();_shapeSet=new Set(fixedShapes);
-  surfaceTally=x.tally||{};surfaceLost=x.lost||{};levelStartTime=now-(x.elapsed||0);for(const d of (x.ducks||[]))if(DUCK_TYPES[d.type]){d.born=now-1e4;ducks.push(d);}for(const g of (x.goods||[]))spawnGood(g.x,g.y,now-1e4,g,g);
+  surfaceTally=x.tally||{};surfaceEv=x.evs||{};surfaceLost=x.lost||{};levelStartTime=now-(x.elapsed||0);for(const d of (x.ducks||[]))if(DUCK_TYPES[d.type]){d.born=now-1e4;ducks.push(d);}for(const g of (x.goods||[]))spawnGood(g.x,g.y,now-1e4,g,g);
   if(x.invert)toggleInvertMode();
   if(x.speed&&SPEED_LADDER.includes(x.speed)){speedMult=x.speed;setPauseTarget(speedMult,now);}
 }
@@ -13952,7 +13955,7 @@ async function quitTo(dest){ // the pause menu's Quit buttons
   const key=hubLevel&&hubLevel.key;hubIdle();
   hubPost({type:'quit',to:dest,key,cleared:!rec,img:rec?rec.img:null,T:Object.assign({},T),inv:Object.assign({},inventory),disc:[...discSeen]});
 }
-function hubLevelCleared(){if(!HUB||!hubLevel)return;{const kd=clearInfo&&clearInfo.type==='black'?(clearInfo.rift!=null?'rift':'dark'):'bright';lifeLog[kd]=(lifeLog[kd]||0)+1;}IDB.del('session').catch(()=>{});{const L=clearInfo&&clearInfo.type==='black'?[]:goods.filter(g=>g.kind!=='sign');if(L.length)hubPost({type:'trash',list:L.map(g=>({kind:g.kind,shop:g.shop,open:true}))});goods.length=0;} /* (packaging left here never stops a clear: it surfaces with you, as flotsam on the map) */hubPost({type:'cleared',key:hubLevel.key,kind:clearInfo&&clearInfo.type==='black'?(clearInfo.rift!=null?'rift':'dark'):'bright',ang:clearInfo&&clearInfo.rift,tally:Object.assign({clicks:totalActivations,remnants:['bright','dim','neutron','magnetic','pulsing'].reduce((a,k)=>a+(surfaceTally[k]||0),0)},surfaceTally)});} // the tally: what this surface collected, and how many times it was clicked alight (a pop-up shop may open on it)
+function hubLevelCleared(){if(!HUB||!hubLevel)return;{const kd=clearInfo&&clearInfo.type==='black'?(clearInfo.rift!=null?'rift':'dark'):'bright';lifeLog[kd]=(lifeLog[kd]||0)+1;}IDB.del('session').catch(()=>{});{const L=clearInfo&&clearInfo.type==='black'?[]:goods.filter(g=>g.kind!=='sign');if(L.length)hubPost({type:'trash',list:L.map(g=>({kind:g.kind,shop:g.shop,open:true}))});goods.length=0;} /* (packaging left here never stops a clear: it surfaces with you, as flotsam on the map) */hubPost({type:'cleared',evs:surfaceEv,key:hubLevel.key,kind:clearInfo&&clearInfo.type==='black'?(clearInfo.rift!=null?'rift':'dark'):'bright',ang:clearInfo&&clearInfo.rift,tally:Object.assign({clicks:totalActivations,remnants:['bright','dim','neutron','magnetic','pulsing'].reduce((a,k)=>a+(surfaceTally[k]||0),0)},surfaceTally)});} // the tally: what this surface collected, and how many times it was clicked alight (a pop-up shop may open on it)
 window.addEventListener('message',e=>{
   const m=e.data;if(!HUB||e.source!==window.parent||!m||!m.cmd)return;
   if(m.size)hubShotSize=m.size;

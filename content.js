@@ -162,11 +162,11 @@ function gameCursor(opt){GC.opt=opt||{};if(GC.cv)return; // opt.hide(el): the pa
 // What is discovered is written in with the Fountain Pen. inkWrite(el, key, ms, o): the element is drawn in as you would note it yourself — each letter in turn, each
 // picture (an icon, a canvas, a frame) drawn across (T.inkCharMs a letter, ms at most: T.inkMaxMs; o.at: not before then, so pages are written one after the other;
 // o.from: the letters already written stay as they are; INK.live keeps where each is, so one redrawn while it is written carries on from there). The pen that writes is the
-// white Fountain Pen of the desk, a ghost of it at a notebook's scale (as long as T.inkPenLines lines of the writing), held in the left hand: its barrel leans down and to the
-// left of its nib (T.inkPenAngle), it glows as the desk's does, and its nib scribes each letter (inkNib). inkStrokes draws a drawing (strokes of points) on a canvas the same way.
+// desk's Fountain Pen itself, drawn as the cabin draws it (inkPenDraw, shared.js), at a notebook's scale, in the left hand, its light falling on the page as it writes; its nib
+// scribes each letter (inkNib). inkStrokes draws a drawing (strokes of points) on a canvas the same way.
 // What has never been opened, entered or looked at is new (ilNew / ilSee: 'sn:<id>', kept with the discoveries; 'dr:<id>': drawn in once): a button or a
 // tab pulses gold until it is first used (.isnew, the one sign everywhere), a card lies face down until it is turned over (.mtg.fd).
-const INK={live:{},jobs:[],nib:null,at:0};
+const INK={live:{},jobs:[],on:false,at:0};
 const ilQuiet=()=>!!window.__SCENE||(typeof SCENE!=='undefined'&&!!SCENE)||(typeof BUILD!=='undefined'&&!!BUILD); // (a demo, a recording, Build mode: nothing is new there)
 const ilSeenSet=()=>typeof discSeen!=='undefined'?discSeen:typeof disc!=='undefined'?disc:null; // the discoveries (the surface's own, or the map's copy of them)
 const ilNew=id=>{const s=ilSeenSet();return !!s&&!ilQuiet()&&!s.has('sn:'+id);};
@@ -174,16 +174,11 @@ function ilSee(id,pre){const s=ilSeenSet(),k=(pre||'sn:')+id;if(!s||!id||ilQuiet
 {const st=document.createElement('style');st.textContent=`.ink-c{-webkit-text-fill-color:transparent;text-shadow:none!important;background:linear-gradient(100deg,currentColor 50%,transparent 50%) 100% 0/220% 100% no-repeat;-webkit-background-clip:text;background-clip:text;animation:inkC var(--d) linear var(--w) forwards}.ink-c.ink-o{-webkit-text-fill-color:currentColor;background:none;opacity:0;animation-name:inkO}
 .ink-v{clip-path:inset(-4px 100% -4px -4px);animation:inkV var(--d) linear var(--w) forwards}@keyframes inkC{to{background-position:0 0}}@keyframes inkO{to{opacity:1}}@keyframes inkV{to{clip-path:inset(-4px -4px -4px -4px)}}
 .isnew{animation:isNew 1.7s ease-in-out infinite}@keyframes isNew{0%,100%{outline:1px solid rgba(255,214,110,.95);outline-offset:1px;box-shadow:0 0 0 0 rgba(255,214,110,.55)}50%{outline:1px solid rgba(255,214,110,.3);outline-offset:1px;box-shadow:0 0 10px 2px rgba(255,214,110,.6)}}
-#inkNib{position:fixed;left:0;top:0;width:0;height:0;z-index:2147483600;pointer-events:none;opacity:0;transition:opacity .45s}#inkNib.on{opacity:var(--g,.55)}#inkNib svg{position:absolute;left:0;top:-7px;width:100px;height:14px;overflow:visible}`;(document.head||document.documentElement).appendChild(st);}
-function inkNib(x,y,lh){let n=INK.nib;const t=_gcT(),now=performance.now();if(!n){n=INK.nib=document.createElement('div');n.id='inkNib'; // the ghost pen, its nib's tip at x, y (lh: the height of the line it writes: the pen is drawn to its scale); it fades when nothing has moved it for a moment
-    n.innerHTML='<svg viewBox="0 -7 100 14"><defs><linearGradient id="inkPG" x1="0" y1="-1" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#e8b93e"/><stop offset="1" stop-color="#9a7414"/></linearGradient><linearGradient id="inkPW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f6f4ee"/><stop offset="1" stop-color="#dcdad2"/></linearGradient></defs>'
-      +'<path d="M20 -5.3C27 -6 35 -5.8 50 -5.1L96 -3.7Q100.6 0 96 3.7L50 5.1C35 5.8 27 6 20 5.3Z" fill="url(#inkPW)"/><path d="M23 -3.3C36 -4 62 -3.3 94 -2.4" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/>' // the barrel, swelling by the nib and tapering away to its tail
-      +'<rect x="15" y="-4.9" width="5.4" height="9.8" rx="1.3" fill="url(#inkPG)"/><path d="M0 0L15.4 -3.5Q17.8 0 15.4 3.5Z" fill="url(#inkPG)"/><path d="M1.6 0H11.6" stroke="#6f520c" stroke-width=".5"/><circle cx="11.8" cy="0" r=".75" fill="#6f520c"/></svg>';document.body.appendChild(n);} // its gold collar and nib
-  if(lh)INK.lh=lh;const L=(INK.lh||22)*(t.inkPenLines||15),fresh=!n.classList.contains('on')||now-INK.at>400;
+.inkP{position:fixed;left:0;top:0;z-index:2147483600;pointer-events:none;opacity:0;transition:opacity .45s}.inkP.on{opacity:var(--inkg,.85)}.inkL{z-index:2147483599;mix-blend-mode:screen}.inkL.on{opacity:1}`;(document.head||document.documentElement).appendChild(st);}
+function inkNib(x,y,lh){const t=_gcT(),now=performance.now(); // the pen's nib is at x, y (lh: the height of the line it writes: the pen is drawn to its scale: inkPenDraw, shared.js); it fades when nothing has moved it for a moment
+  if(lh)INK.lh=lh;const L=(INK.lh||22)*(t.inkPenLines||15),fresh=!INK.on||now-INK.at>400;
   if(fresh){INK.px=x;INK.py=y;}else{INK.px+=(x-INK.px)*0.55;INK.py+=(y-INK.py)*0.55;} // (a hand: it follows the writing, never jumps with it)
-  n.classList.add('on');n.style.setProperty('--g',t.inkPenGhost!=null?t.inkPenGhost:0.55);const k=L/100,h=(now/45)%360;
-  n.style.transform=`translate(${INK.px.toFixed(1)}px,${INK.py.toFixed(1)}px) rotate(${((t.inkPenAngle||124)+Math.sin(now/210)*2.2).toFixed(2)}deg) scale(${k.toFixed(3)})`;
-  n.style.filter=`drop-shadow(0 0 ${(1.2).toFixed(1)}px rgba(255,255,255,.95)) drop-shadow(0 0 4px hsla(${h.toFixed(0)},90%,74%,.65))`;INK.at=now;} // lit from within, the chromatic light drifting through its glow
+  if(typeof inkPenDraw==='function'){inkPenDraw(INK.px,INK.py,now,L);document.documentElement.style.setProperty('--inkg',t.inkPenGhost!=null?t.inkPenGhost:0.85);if(!INK.on)inkPenOn(true);}INK.on=true;INK.at=now;}
 function inkWrite(el,key,ms,o){ // el is written in (key: which writing it is; ms: its longest; o.at: when it may start; o.from: how many of its letters and pictures are written already). An element inside with data-ink="<ms>" is drawn by its owner in that time (its window: el._ink = [start, ms]). Returns when it will be done (false: nothing to write); el._inkN: how many letters and pictures it holds
   o=o||{};if(!el||el._inkKey===key||!el.getClientRects().length)return false;const t=_gcT(),now=performance.now(),L=INK.live[key]||(INK.live[key]={t0:Math.max(now,o.at||0),from:o.from||0}),items=[];el._inkKey=key;let n=0;const old=()=>n++<L.from;
   const vis=c=>/^(canvas|img|svg|iframe|input|select|hr)$/i.test(c.tagName)||c.classList.contains('art')||c.classList.contains('rl-live');
@@ -198,8 +193,9 @@ function inkTick(now){ // the nib goes with the newest writing; a writing that i
   for(const j of INK.jobs)if(now>=j.end||!j.el.isConnected){j.done=1;if(now>=j.end)delete INK.live[j.key];for(const[e]of j.items){if(e.classList.contains('ink-c')){if(e.isConnected)e.replaceWith(e.textContent);}else e.classList.remove('ink-v');}if(j.el.isConnected){j.el.normalize();if(now<j.end)j.el._inkKey=null;}}
   INK.jobs=INK.jobs.filter(j=>!j.done);const j=INK.jobs.filter(j=>now>=j.t0).pop(),i=j&&j.items.find(i=>now-j.t0<i[1]+i[2]); // (the writing under way: one waiting its turn has not started)
   if(i&&!i[0]._ink&&now-j.t0>=i[1]){const r=i[0].getBoundingClientRect(),u=(now-j.t0-i[1])/i[2],w=u*9.42; // the nib scribes the letter: along it and round, up and back down, as a hand writes it
-    if(r.width){if(i[0].classList.contains('ink-c'))inkNib(r.left+r.width*(u+Math.sin(w)*0.14),r.bottom-r.height*(0.24+0.34*(0.5-0.5*Math.cos(w))),r.height);else inkNib(r.left+r.width*u,r.top+r.height*(0.5+0.45*Math.sin(u*31)));}}
-  if(INK.nib&&now-INK.at>160)INK.nib.classList.remove('on');if(INK.jobs.length||INK.nib&&INK.nib.classList.contains('on'))requestAnimationFrame(inkTick);}
+    if(j.lh==null)j.lh=(parseFloat(getComputedStyle(j.el).fontSize)||16)*1.3; // (the pen keeps one size for the whole writing: its page's line, not each letter's)
+    if(r.width){if(i[0].classList.contains('ink-c'))inkNib(r.left+r.width*(u+Math.sin(w)*0.14),r.bottom-r.height*(0.24+0.34*(0.5-0.5*Math.cos(w))),j.lh);else inkNib(r.left+r.width*u,r.top+r.height*(0.5+0.45*Math.sin(u*31)),j.lh);}}
+  if(INK.on&&now-INK.at>160){INK.on=false;if(typeof inkPenOn==='function')inkPenOn(false);}if(INK.jobs.length||INK.on)requestAnimationFrame(inkTick);}
 function inkDisc(el,id,lock){ // a discoverable element, as applyDisc finds it: written in the first time it shows (found, or free from the start: as the scene is set up), and new until it is first used
   const s=ilSeenSet();if(!s||lock||ilQuiet()){el.classList.remove('isnew');return 0;}el.classList.toggle('isnew',!s.has('sn:'+id));
   const ms=el.closest('.bk-p')?1e9:el.closest('.mtg')?0:900;if(!s.has('dr:'+id)){if(inkWrite(el,id,ms)){s.add('dr:'+id);return 1;}}else if(INK.live[id])inkWrite(el,id,ms);return 0;} // (a line of a page or a card takes its time; a button is quick)
