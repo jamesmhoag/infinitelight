@@ -1649,3 +1649,5 @@ jn.lg.w,Saving toward,the Journal (my words),the evening ledger
 jn.lg.ready,within my means now,the Journal (my words),the evening ledger
 map.drone.fetch,The drone goes to fetch it,Surface Map,the drone fetching something floating out of reach
 jn.wish,Tick to save for this: it is listed each evening until bought,the Journal (my words),the box beside a thing seen on the shelves
+map.wash,Washed up at first light,Surface Map,the morning wash: what yesterday's rings took in floats back out
+map.wash.d,"What went into the light yesterday floats back out on the first ring. Gather it before Noon, when it sinks.",Surface Map,the morning wash: how it works

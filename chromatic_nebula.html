@@ -13745,6 +13745,7 @@ function jTell(log,d,J,first){ // a stretch of the day's log (first: the day's o
     case 'letter':J.ds.let++;jMark(J,'bottle');say('letter',[e.f||'',e.t||'']);break;
     case 'bduck':J.ds.duck++;if(e.n)(J.duckNames=J.duckNames||new Set()).add(e.n);jMark(J,'bottle');say(e.nw?'bduck.new':'bduck',[e.n||'']);break;
     case 'sign':case 'armoire':case 'cabin':say(e.k);break;
+    case 'wash':say('wash.'+e.kind);break; // the morning wash gathered: what yesterday's circle gave back
     case 'sleep':if(e.purse)J.ds.purse=e.purse;if(!J.sleep)say(e.c!=null&&e.c<=6&&e.day>1?'sleep.after':'sleep',[txt('jn.tod.'+jTod(e.until))]);J.sleep=1;break; // (asleep straight after the falling-in: the night's sleep, not a day given up)
     case 'wake':if(J.sleep)say('wake',[txt('jn.at.'+J.c)]);J.sleep=0;break;
     case 'wreck':if(e.n)say('wreck',[e.n,jPick(J,'things',jBk(e.n,[1,2,5]))]);break;

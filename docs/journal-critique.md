@@ -419,7 +419,7 @@ Four runs, each a new game over 7 days with moderate yield. Each run could make 
 4. **The Motor's second gear:** two pools per time of day in a straight line.
 5. **A tow:** an order's life preserver, or a duck, can pull the buoy a pool toward the shop it came from.
 
-### Morning wash (point 6): proposal (not built)
+### Morning wash (point 6): built in round 18 (see README)
 Yesterday's collapses leave goods in the first circles as the spill clears at Twilight, Dawn and Morning:
 - a bright circle leaves gem flotsam;
 - a dark circle leaves spools of string;

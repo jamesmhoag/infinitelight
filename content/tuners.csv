@@ -806,3 +806,7 @@ loadSpinInMs,300,Spinner fade in ms,0,2000,10,Loading screen,theme,,,,How long t
 loadSpinOutMs,250,Spinner fade out ms,0,2000,10,Loading screen,theme,,,,Once the scene is ready: how long the spinner takes to fade out,
 loadBgOutMs,250,Black fade out ms,0,2000,10,Loading screen,theme,,,,Then: how long the black takes to fade off the ready scene,
 loadMinMs,250,Least shown ms,0,2000,10,Loading screen,theme,,,,The least time the loading screen stays up once shown,
+mapWash,1,Morning wash,0,1,1,Surface Map — items,map,,,,"1: what each of yesterday's rings took into the Point floats back out on ring 1 at Twilight (a bright ring: gems; a dark ring: string; a torn ring: spindles), drifting out with the spill",
+mapWashBright,25,Wash: gems a ring,0,200,5,Surface Map — items,map,,,,"Gems washed up for each ring number a bright ring collapse reached (ring 3: three times this)",
+mapWashDial,1,Wash: string a ring,0,5,1,Surface Map — items,map,,,,"String washed up for each ring number a dark ring collapse reached; a torn ring gives a spindle for every two",
+mapWashEndH,12,Wash ends (hour),6,24,3,Surface Map — items,map,,,,"The hour the morning wash sinks if not gathered (12: Noon)",
