@@ -2144,7 +2144,8 @@ function remnantValue(p,kind){const e=!!p.enriched,pr=gearOn('proc_'+(kind==='di
   // infected with (each stacked status) as well; a relic is worth 10 × as much unprocessed, as before processed, and Relic refinery × more again
   if(kind==='bright'||kind==='dim')return pr||e?Math.max(1,Math.ceil((p.energy||0)*(pr?k:10)*rf)):1;if(runBad(runState,'exo1'))return 1; // (a dim fortune: exotic remnants collect as 1)
   return (e?(pr?100:10)*rf:1)+(pr?((p._stB&&p._stB.length)||0)*Math.ceil(T.statusEnergy*k):0);}
-let surfaceTally={},surfaceLost={},surfaceFull={},surfaceEv={}; // (surfaceEv: how many times each event happened on this surface, for the Journal's account of it)
+let surfaceTally={},surfaceLost={},surfaceFull={},surfaceEv={},surfaceTL={}; // (surfaceEv: how many times each event happened on this surface, for the Journal's account of it; surfaceTL: the dive as it went, for the Journal's story of it)
+let _mopAt=0;const dlog=(k,n)=>{if(window.__SCENE||BUILD||!levelStartTime)return;const b=Math.floor((performance.now()-levelStartTime)/10000),o=surfaceTL[b]||(surfaceTL[b]={});o[k]=(o[k]||0)+(n||1);}; // (what the hand did, and what happened, in ten-second spells; surfaceTL.m: what was nearly seen and lost)
  // (surfaceTally: what was collected, room or not — it opens the pop-up shops; surfaceFull: the kinds whose purse filled, part of what was collected not added)
 function tallyLost(p){const k=collectKindOf(p);if(k)surfaceLost[k]=(surfaceLost[k]||0)+remnantValue(p,k);}
 function boomBust(n){return runBonus(runState,'boom')?(Math.random()<0.5?n*5:0):n;} // a Boom or Bust day: ×5 or nothing
@@ -5382,7 +5383,7 @@ function netKeep(c){if(!c||!c.p||c.p._collected||c.p._netAt||!c.kind||heatBlocke
 c.p._netAt=performance.now();c.j=Math.random()*6.2832;unbond(c.p);NET.held.push(c);if(NET.held.length>1)playScaleStep();} // gathered into the net while the press is held (a rising glissando links them)
 function netScoop(cs,x,y,R,dbl){const now=performance.now(),list=cs.filter(c=>c&&c.p&&!c.p._collected&&!c.p._netAt);if(!list.length)return false;let R1=NET.R;
   for(const c of list){c.p._netAt=now;c.ox=_wrapD(c.p.x-x,W);c.oy=_wrapD(c.p.y-y,H);if(dbl)R1=Math.max(R1,Math.min(R,Math.hypot(c.ox,c.oy)+placedRadius(c.p)+4));} // a double dab's hoop swells just far enough to take in every one
-  NET.dips.push({x,y,R0:NET.R,R1,dbl,cs:list,t0:now,bx:-NET.fx,by:-NET.fy});NET.v=0;netRipple(x,y,NET.R,1);splashRing(NET.spl,x,y,NET.R*(T.netSplashR||2.2),T.netSplashN||12);return true;} // (bx, by: back along the path it came, where the net trails)
+  NET.dips.push({x,y,R0:NET.R,R1,dbl,cs:list,t0:now,bx:-NET.fx,by:-NET.fy});dlog('net',list.length);NET.v=0;netRipple(x,y,NET.R,1);splashRing(NET.spl,x,y,NET.R*(T.netSplashR||2.2),T.netSplashN||12);return true;} // (bx, by: back along the path it came, where the net trails)
 function netTick(now){const D=Math.max(60,T.netScoopMs||750);
   for(const d of NET.dips){const P=NET_PH[d.dbl?'dbl':'one'],u=(now-d.t0)/(D*P[5]),k=netSm((u-P[0])/(P[1]-P[0]));
     if(!d.done)for(const c of d.cs)if(!c.p._collected&&!c.p.dying){c.p.x=d.x+c.ox*(1-k);c.p.y=d.y+c.oy*(1-k);c.p.vx=c.p.vy=0;} // drawn in to the hoop's middle (a double dab's as it shrinks back)
@@ -6445,7 +6446,7 @@ function rebuild(seed,pic){if(!pic)_evSurfAt=performance.now(); // (a new surfac
   nebDirty=false;
   dormant=new Array(GW*GH).fill(null);voidLocked=new Uint8Array(GW*GH);settleFades.length=0;glideById.clear();interpList.length=0;interpByCell.clear();transitions.length=0;pausePaths.clear();orbitTrack={};leashTrack={};
   active=[];pressedIDs.clear();lastActivatedId=-1;pidCounter=0;maxWhites=0;fpsCount=0;fpsLast=performance.now();dispersions.length=0;flashes.length=0;blackHole=null;riftForms=[];buildDarks=[];
-  levelCleared=false;clearInfo=null;totalActivations=0;levelStartTime=performance.now();simulationStarted=false;surfaceTally={};surfaceEv={};surfaceLost={};surfaceFull={};goods.length=0;ducks.length=0;
+  levelCleared=false;clearInfo=null;totalActivations=0;levelStartTime=performance.now();simulationStarted=false;surfaceTally={};surfaceEv={};surfaceTL={};surfaceLost={};surfaceFull={};goods.length=0;ducks.length=0;
   {const dockEl=document.getElementById('dock');if(dockEl)dockEl.classList.remove('dr-hidden');}
   buildSeed=typeof seed==='number'?seed:(hubLevel?hubLevel.seed:Math.random()*100);lvOff=lvHex?mapFieldOff(lvHex[0],lvHex[1]):null;
   prepareImageSample();
@@ -6596,7 +6597,7 @@ function clearStage(){
   nebDirty=false;
   dormant=new Array(GW*GH).fill(null);voidLocked=new Uint8Array(GW*GH);dormantCount=0;settleFades.length=0;glideById.clear();interpList.length=0;interpByCell.clear();transitions.length=0;pausePaths.clear();orbitTrack={};leashTrack={};
   active=[];pressedIDs.clear();lastActivatedId=-1;pidCounter=0;maxWhites=0;fpsCount=0;fpsLast=performance.now();dispersions.length=0;flashes.length=0;blackHole=null;riftForms=[];buildDarks=[];
-  levelCleared=false;clearInfo=null;totalActivations=0;levelStartTime=performance.now();simulationStarted=false;surfaceTally={};surfaceEv={};surfaceLost={};surfaceFull={};goods.length=0;ducks.length=0;
+  levelCleared=false;clearInfo=null;totalActivations=0;levelStartTime=performance.now();simulationStarted=false;surfaceTally={};surfaceEv={};surfaceTL={};surfaceLost={};surfaceFull={};goods.length=0;ducks.length=0;
   {const dockEl=document.getElementById('dock');if(dockEl)dockEl.classList.remove('dr-hidden');}
   buildSeed=Math.random()*100;
   rebuildNebula(); // bakes the (now-empty) dormant array into a blank nebula image
@@ -6674,7 +6675,7 @@ function serializeMap(full){
     blackHole:blackHole?JSON.parse(JSON.stringify(plainCopy(blackHole))):null,
     totalActivations,simulationStarted,levelCleared,maxWhites,invDisabled:[...invDisabled],
     // full = a session save (leaving a Surface Map hex): every feature of the surface at this exact moment
-    extra:full?{shapes:fixedShapes.map(plainCopy),fields:placedFields.map(plainCopy),tally:surfaceTally,evs:surfaceEv,lost:surfaceLost,ducks:ducks.map(d=>({x:d.x,y:d.y,vx:d.vx,vy:d.vy,rot:d.rot,wx:d.wx,wy:d.wy,q:d.q,spin:d.spin,type:d.type,ph:d.ph})),goods:goods.map(g=>({x:g.x,y:g.y,vx:g.vx,vy:g.vy,q:g.q,spin:g.spin,kind:g.kind,shop:g.shop,open:g.open,give:g.give})),invert:invertMode,speed:speedMult,level:hubLevel,elapsed:performance.now()-levelStartTime}:null,
+    extra:full?{shapes:fixedShapes.map(plainCopy),fields:placedFields.map(plainCopy),tally:surfaceTally,evs:surfaceEv,tl:surfaceTL,lost:surfaceLost,ducks:ducks.map(d=>({x:d.x,y:d.y,vx:d.vx,vy:d.vy,rot:d.rot,wx:d.wx,wy:d.wy,q:d.q,spin:d.spin,type:d.type,ph:d.ph})),goods:goods.map(g=>({x:g.x,y:g.y,vx:g.vx,vy:g.vy,q:g.q,spin:g.spin,kind:g.kind,shop:g.shop,open:g.open,give:g.give})),invert:invertMode,speed:speedMult,level:hubLevel,elapsed:performance.now()-levelStartTime}:null,
   };
 }
 async function saveMap(){
@@ -8817,7 +8818,7 @@ function heldActivateAt(mx,my,heldSeen,now){ // a held press sweeping at (mx,my)
   if(fromDormant){removeDormant(bestIdx,now);initWoken(best,0);active.push(best);}
   best.touchStart=now;
   if(!best.collapsed)best.wakeProgress=0;
-  pressedIDs.add(best.id);lastActivatedId=best.id;totalActivations++;ruleLearn('wipe');if(!best.isRemnant)ruleLearn(pointFxName(best),best);
+  pressedIDs.add(best.id);lastActivatedId=best.id;totalActivations++;ruleLearn('wipe');dlog('wipe');if(!best.isRemnant)ruleLearn(pointFxName(best),best);
   if(activationSounds.has('wipe')){if(activationSounds.get('wipe').ci!==best.ci)retuneActivationSound('wipe',best.ci);} // wiping: ONE violin chord that glides to each new colour
   else playViolin(best.ci,best.mass,true,'wipe');
   enforceMaxActivePoints();
@@ -8947,7 +8948,7 @@ function activateAt(mx,my,now,allowToggleOff,exact){
   } else {
     bestP.touchStart=now;
     if(!bestP.collapsed)bestP.wakeProgress=0;
-    pressedIDs.add(bestP.id);ruleLearn(dragMode?'wipe':'dab');if(!bestP.isRemnant)ruleLearn(pointFxName(bestP),bestP);
+    pressedIDs.add(bestP.id);ruleLearn(dragMode?'wipe':'dab');dlog(dragMode?'wipe':'dab');if(!bestP.isRemnant)ruleLearn(pointFxName(bestP),bestP);
     lastActivatedId=bestP.id;
     totalActivations++;
     playViolin(bestP.ci,bestP.mass,true,bestP.id); // activate: violin note
@@ -9487,7 +9488,7 @@ wrap.addEventListener('dblclick',e=>{
   if(!overUI&&selTool()){selSame(e.clientX-wrapRect.left,e.clientY-wrapRect.top);return;} // Select: every one of the same type and variation
   if(overUI||pressConsumed||uiPress||collectHold||blackHole||conMode||armedInvItem||createActive())return;
   const mx=e.clientX-wrapRect.left,my=e.clientY-wrapRect.top;
-  autoSelectClosestTargets(mx,my,performance.now());ruleLearn('dbl');
+  autoSelectClosestTargets(mx,my,performance.now());ruleLearn('dbl');dlog('dbl');
 });
 // Right-click is now the ONLY way to restart a cleared level. Otherwise it
 // deselects everything currently activated (without opening the browser's
@@ -10198,7 +10199,7 @@ _pm('collisions');
             _hdAny=true;let h=p._hd;if(!h)h=p._hd={l0:p.lifespan,t:0,Td:Math.max(250,T.holdDrainK*704*Math.pow(Math.max(0.5,p.lifespan/1000),0.648))};
             if(!_mopTick){_mopTick=true;_mopAcc+=heatK('mop')*dt/Math.max(20,T.mopHeatMs||250);if(_mopAcc>=1){heatAdd(_mopAcc|0,performance.now());_mopAcc%=1;}} // mopping heats the cursor as wiping does: a heat each Mop heat ms
             h.t+=dt;const f=Math.min(1,h.t/h.Td);
-            p.lifespan=Math.min(p.lifespan-dt,h.l0*(1-f*f));_holdDrainUsed=true;ruleLearn('mop');
+            p.lifespan=Math.min(p.lifespan-dt,h.l0*(1-f*f));_holdDrainUsed=true;ruleLearn('mop');{const n2=performance.now();if(n2-_mopAt>1000){_mopAt=n2;dlog('mop');}}
           } else p.lifespan-=dt;
         }
         if(p.lifespan<=0){
@@ -13087,7 +13088,7 @@ const CONV={
 // ── Events: the first time something happens, a card pauses the game and unlocks its Guide entries ──
 const EVENTS=csvRead('events').map(r=>{const f=r.facts.split('\n');return{id:r.id,name:r.name,type:r.type,rar:r.rarity,scene:r.scene,ico:r.icon,capture:r.capture,facts:()=>f.map(x=>String(x).replace(/\{([^{}]+)\}/g,(m,e)=>{const w=/^\d+$/.test(e)?'':VAL[e]||e,n=[...new Set((String(w).match(/\bT\.(\w+)|runT\('(\w+)'\)/g)||[]).map(v=>v.replace(/^T\.|runT\('|'\)/g,'')))].join(' ');return tvE(tpl(m),n);})),flavor:r.flavor,seen:r.witnessed,note:r.note,know:r.know,needs:r.needs};}); // (each value tagged with the variables it comes from: tvHTML) // content/events.csv (facts: one line each; {…} worked out as it shows; seen: what was witnessed, its page's first line)
 let _evOpen=false,_evPausedIt=false,_evReview=false,_evDraw=false; // a card is open (a Guide card, a secret's, a box's); _evDraw: a Carnival draw is showing (it closes only by picking)
-function fireEvent(id,at,src){if(!window.__SCENE&&!BUILD){stat('ev:'+id);surfaceEv[id]=(surfaceEv[id]||0)+1;}if(window.__SCENE||BUILD||discSeen.has('ev:'+id)||[_evCap,..._evBg].some(c=>c&&c.id===id)||!EVENTS.some(e=>e.id===id))return; // (one being captured is not taken twice)
+function fireEvent(id,at,src){if(!window.__SCENE&&!BUILD){stat('ev:'+id);surfaceEv[id]=(surfaceEv[id]||0)+1;dlog('ev:'+id);}if(window.__SCENE||BUILD||discSeen.has('ev:'+id)||[_evCap,..._evBg].some(c=>c&&c.id===id)||!EVENTS.some(e=>e.id===id))return; // (one being captured is not taken twice)
   evCapStart(id,at||{x:W/2,y:H/2},EV_FRAME[id]||'f',src);} // every event is captured, with no exception: framed where it happened (the whole surface if nowhere is said) as it unfolds (src: what its subject came of: the Point a remnant formed from, the two that merged, a Pattern's Points), over its own time (evCapMs). It is discovered only if its capture holds to the end (evCapTick): a moment that did not last is not witnessed, and can be another time. No card stops play: it goes to your Journal to review (the Journal's slot in Home counts what is new)
 // ── Event capture: the moment an event first happens, the game does not stop at once. A frame (a faint line with sparkles, brighter as it starts) follows it
 // round the surface (wrapping with it), sized by its kind (EV_FRAME: small for a pigment or Point, large for a Dark Remnant or a nova, the whole screen for a
@@ -13146,7 +13147,7 @@ function evFollow(c,now){const s=c.at;if(!evLive(s)&&ducks.indexOf(s)<0){if(c.ob
       if(b){c.at=b;c.ids.add(b.id);}}}
   if(c.id&&!c.gone&&timeScale>0.0005){const s=c.at,h=EV_HOLD[c.id];let bad=!!h&&!h(c,now); // is it still a good shot (only while play runs: nothing changes at a stop)? what happened still going on…
     if(!bad&&c.obj){const rs=pointVisibleRadius(s);for(const o of active){if(o===s||o.dying||o.captured||o._bhGone||o._fxBy===s.id&&now-o._fxT<150)continue;if(Math.hypot(_wrapD(o.x-s.x,W),_wrapD(o.y-s.y,H))<rs+pointVisibleRadius(o)){bad=true;break;}}} // …and nothing over it or under it (what its own effect has hold of is part of it)
-    c.lost=bad?c.lost||now:0;} // (lost: since when it has not been)
+    if(bad)c.why=h&&!h(c,now)?'hold':'cover';c.lost=bad?c.lost||now:0;} // (lost: since when it has not been; why: what went wrong, for the Journal: it stopped, or something came over it)
   const a=c.at,x=a.x,y=a.y,z=evZoomK(c,now),B=evFrameR(c);if(a.id!=null)c.ids.add(a.id);c.ux+=_wrapD(x-c.px,W);c.uy+=_wrapD(y-c.py,H);c.px=x;c.py=y;Object.assign(c.rect,{x,y,rw:B.rw/z,rh:B.rh/z});} // the frame keeps on its subject, wherever it goes (how far, unwrapped: across an edge it is one journey), closing in on it
 function evStill(c){const{x,y,rw,rh}=c.rect,k=canvas.width/W,w=Math.max(4,rw-4),h=Math.max(4,rh-4),el=document.createElement('canvas'),g=el.getContext('2d');el.width=320;el.height=Math.round(320*h/w); // how it ended: what is in its frame now (just inside its line), joined across the surface's edges and corners
   for(const ox of[-W,0,W])for(const oy of[-H,0,H])if(x-w+ox<W&&x+w+ox>0&&y-h+oy<H&&y+h+oy>0)g.drawImage(canvas,(x-w+ox)*k,(y-h+oy)*k,2*w*k,2*h*k,0,0,el.width,el.height);try{return el.toDataURL('image/jpeg',0.82);}catch(e){return '';}}
@@ -13155,10 +13156,11 @@ function evCapSave(c){const S=c.snap;if(!S)return;const{rw,rh}=evFrameR(c),cx=W/
   const ins=_evIn.filter(e=>e.t>=S.t).map(e=>({t:e.t,ty:e.ty,dx:e.x-cx,dy:e.y-cy,b:e.b,bs:e.bs,d:e.d})),st=S.st&&Object.assign({},S.st,S.st.x<-999?{dx:-9999,dy:-9999}:{dx:S.st.x-cx,dy:S.st.y-cy}); // (the cursor off the surface stays off)
   const rec={id:c.id,w:Math.round(W),h:Math.round(H),fw:Math.round(2*rw),fh:Math.round(2*rh),path:[[Math.round(c.t0),Math.round(c.x0-cx),Math.round(c.y0-cy)]],obj:c.obj,src:S.L.map((q,i)=>c.ids.has(q.oid)?i:-1).filter(i=>i>=0),still:evStill(c),sk:evSketch(c.rect,new Set([c.at&&c.at.id,...c.ids])),inv:invertMode?1:0,end:Math.round(now),dur:Math.round(now-S.t+(T.evReplayTail||900)),objs,dorm,at:Date.now(), // (path: where its subject was as it began; obj: a thing, not a place; src: which of objs it came of; still: how it ended; sk: what was in its frame then, for its page's drawing; end: when)
     t0:S.t,cap0:c.t0,st,ins,T:Object.assign({},T),purse:Object.assign({},inventory),ups:[...discSeen].filter(d=>d.slice(0,3)==='up:'),run:JSON.parse(JSON.stringify(runState||{}))};_evRecs[c.id]=rec;IDB.put('evrec:'+c.id,rec).catch(()=>{});} // (and everything it ran on: every setting, your purse, upgrades and day)
+function evMissLog(c){if(window.__SCENE||BUILD||!levelStartTime)return;const b=Math.floor((performance.now()-levelStartTime)/10000),A=surfaceTL[b]||{},act=['dab','wipe','dbl','mop','net'].filter(k=>A[k]).sort((x,y)=>A[y]-A[x])[0]||'',L=surfaceTL.m||(surfaceTL.m=[]);if(L.length<8)L.push({id:c.id,why:c.gone?'gone':c.why||'cover',a:act,h:c.at&&pressedIDs.has(c.at.id)?1:0,n:active.length,b});} // an event nearly caught and lost, as the Journal will tell it: what it was, what went wrong, what the hand was doing, whether the pen was on it, how crowded the sheet was, when
 const evLostEnd=(c,now,end)=>c.gone||!!c.lost&&(end||now-c.lost>=(T.evLostMs!=null?T.evLostMs:350)); // a capture to cancel: its subject gone, or not a good shot (evFollow) for too long, or as it ends
 function evCapTick(now){for(const c of[..._evBg,_evCap]){if(!c)continue;evFollow(c,now);const fg=c===_evCap,end=now-c.t0>=c.ms,lost=evLostEnd(c,now,end),ev=c.id.slice(0,3)!=='rl_'&&EVENTS.find(e=>e.id===c.id);if(!end&&!lost)continue;
     if(fg)_evCap=null;else _evBg.splice(_evBg.indexOf(c),1);
-    if(lost){if(ev){const{x,y,rw,rh}=c.rect;wrapCopies(x,y,Math.max(rw,rh),(ox,oy)=>{const P=[[-rw,-rh],[rw,-rh],[rw,rh],[-rw,rh]].map(q=>({x:x+ox+q[0],y:y+oy+q[1]}));P.forEach((p,i)=>spawnEdgeSparks(p,P[(i+1)%4],[255,255,255],now));});flashSaveStatus(txt('ev.lost'));playClarinet(0,20,T.volChainBreak*0.6,0.5);} // cancelled: its frame shatters into sparks; nothing is kept, and it is not discovered
+    if(lost){if(ev)evMissLog(c);if(ev){const{x,y,rw,rh}=c.rect;wrapCopies(x,y,Math.max(rw,rh),(ox,oy)=>{const P=[[-rw,-rh],[rw,-rh],[rw,rh],[-rw,rh]].map(q=>({x:x+ox+q[0],y:y+oy+q[1]}));P.forEach((p,i)=>spawnEdgeSparks(p,P[(i+1)%4],[255,255,255],now));});flashSaveStatus(txt('ev.lost'));playClarinet(0,20,T.volChainBreak*0.6,0.5);} // cancelled: its frame shatters into sparks; nothing is kept, and it is not discovered
       const i=FX_EV_IDS.indexOf(c.id);setTimeout(()=>{if(i>=0)_fxEv[i]=0;delete _fxEvO[c.id];},c.ms);continue;} // (an effect's event can be tried again, after a while)
     evCapSave(c);if(!ev)continue; // (a Journal entry's own picture: saved, no more)
     discSeen.add('ev:'+c.id);saveInventory();updateInventoryUI();flashSaveStatus(txt('ev.kept',ev.name));playTriangleNote(0,4,true,0,0.06);_evLock.push({rect:Object.assign({},c.rect),sz:c.sz,t:now});}} // (its frame locks in: evFrameLock) // it held to the end: discovered, its recording kept as it is now (its still), and added to what there is to review in your Journal. Play goes on
@@ -13572,7 +13574,7 @@ function jSketch(O,seed){O=typeof O==='string'?{k:O}:O||{};const tp=String(O.k||
       N.forEach((nm,i)=>{const t=-Math.PI/2+(i+0.5)/n*A,x=Math.cos(t)*1.86,y=Math.sin(t)*0.65,s=0.15;wash(box(x,y,s,s*0.75,'120,90,50',1),x,y,s*1.1,'235,215,180',0.35); // the shop front, its awning (striped), door and two lit windows
         pl([[x-s*1.15,y-s*0.75],[x-s*0.9,y-s*1.15],[x+s*0.9,y-s*1.15],[x+s*1.15,y-s*0.75]],'180,70,60',1);for(let k=-2;k<=2;k++)ln(x+k*s*0.4,y-s*0.75,x+k*s*0.36,y-s*1.15,'180,70,60',0.7);
         box(x,y+s*0.4,s*0.2,s*0.35,'120,90,50',0.8);for(const d of[-0.6,0.6])wash(box(x+d*s,y+s*0.05,s*0.2,s*0.18,'120,90,50',0.7),x+d*s,y+s*0.05,s*0.3,'255,214,110',0.6);
-        const ox=x>=0?1:-1,oy=y>=0?1:-1;S.push({p:[[x+ox*s*0.6,y+oy*s*(oy>0?0.8:1.2)],[x+ox*0.3,y+oy*0.32]],w:0.4,tx:nm});});LB.length=0;break;}
+        const ox=x>=0?1:-1,oy=y>=0?1:-1;S.push({p:[[x+ox*s*0.6,y+oy*s*(oy>0?0.8:1.2)],[x+ox*0.3,y+oy*0.32]],w:0.4,tx:String(nm).split(":")[0]});});LB.length=0;break;}
     case 'ducks':{ // the ducks met so far, side by side, each by its name
       const n=N.length,step=Math.min(0.9,3.6/Math.max(1,n)),x0=-step*(n-1)/2;N.forEach((nm,i)=>{const x=x0+i*step,y=0.05,s3=0.55;wash(pl([[x-0.3*s3,y+0.1*s3],[x-0.25*s3,y+0.3*s3],[x+0.2*s3,y+0.3*s3],[x+0.32*s3,y+0.12*s3],[x+0.25*s3,y],[x-0.3*s3,y+0.1*s3]],'200,150,40',1),x,y+0.15*s3,0.3*s3,'255,215,80',0.5);
         wash(ci(x+0.12*s3,y-0.12*s3,0.13*s3,'200,150,40',1),x+0.12*s3,y-0.12*s3,0.15*s3,'255,215,80',0.5);pl([[x+0.24*s3,y-0.13*s3],[x+0.38*s3,y-0.1*s3],[x+0.24*s3,y-0.06*s3]],'210,100,40',0.9);ci(x+0.15*s3,y-0.16*s3,0.015,null,0.8);
@@ -13585,16 +13587,18 @@ function jSketch(O,seed){O=typeof O==='string'?{k:O}:O||{};const tp=String(O.k||
         else if(kd==='pulsing'){pl([[x,y-z],[x+z*0.9,y+z*0.7],[x-z*0.9,y+z*0.7],[x,y-z]],'60,150,180',1.2);ln(x,y-z,x,y-z*2.2,'60,150,180',0.6);}
         S.push({p:[[x,y+z*1.2],[x,y+z*2.4]],w:0.4,tx:LB[i]||'',al:'c'});});LB.length=0;break;}
     case 'chart':{const P=N.map(s=>[s[0]+s[1]/2,s[1]*0.866,s[2]||'',s[3]]),X=[0,...P.map(p=>p[0])],Y=[0,...P.map(p=>p[1])],x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),
-        sc=Math.min(3.6/Math.max(1,x1-x0),1.5/Math.max(1,y1-y0),0.75),cx=(x0+x1)/2,cy=(y0+y1)/2,M=(x,y)=>[(x-cx)*sc,(y-cy)*sc]; // the day's course on a chart: the light, each station, the way between, what was done there
-      const L0=M(0,0);for(let q=Math.floor(x0-y1)-1;q<=Math.ceil(x1-y0)+1;q++)for(let r=Math.floor(y0/0.866)-1;r<=Math.ceil(y1/0.866)+1;r++){const[x,y]=M(q+r/2,r*0.866);if(Math.abs(x)<2.15&&Math.abs(y)<0.95)hx(x,y,0.5*sc,'200,185,150',0.35);}const seen=new Set();light(L0[0],L0[1],0.12);for(let i=1;i<P.length;i++){const a=M(P[i-1][0],P[i-1][1]),b=M(P[i][0],P[i][1]),n=Math.max(2,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/0.06));for(let k=0;k<n;k+=2)ln(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n,a[0]+(b[0]-a[0])*(k+1)/n,a[1]+(b[1]-a[1])*(k+1)/n,null,0.8);}
-      P.forEach((p,i)=>{const[x,y]=M(p[0],p[1]);hx(x,y,0.07,null,0.6);if(p[2].includes('dive')){ln(x-0.05,y-0.05,x+0.05,y+0.05,'60,90,140',1.1);ln(x-0.05,y+0.05,x+0.05,y-0.05,'60,90,140',1.1);}if(p[2].includes('dark'))wash(ci(x,y,0.04,null,0.8,'35,25,40',0.9),x,y,0.08,DARK_RING_COLS[0],0.4);
-        if(p[2].includes('shop'))pl([[x-0.05,y+0.04],[x-0.05,y-0.02],[x,y-0.07],[x+0.05,y-0.02],[x+0.05,y+0.04],[x-0.05,y+0.04]],'150,70,60',0.9);if(p[2].includes('tear'))pl([[x-0.07,y],[x-0.03,y-0.04],[x,y+0.03],[x+0.04,y-0.03],[x+0.07,y]],'40,30,45',1.1);if(p[2].includes('dry'))ci(x,y+0.1,0.03,'90,140,190',0.8);if(p[2].includes('bottle'))box(x+0.08,y,0.03,0.015,'90,140,120',0.8);
+        sc=Math.min(3.6/Math.max(1,x1-x0),1.5/Math.max(1,y1-y0),1.1),cx=(x0+x1)/2,cy=(y0+y1)/2,M=(x,y)=>[(x-cx)*sc,(y-cy)*sc]; // the day's course on a chart: the light, each station, the way between, what was done there
+      const L0=M(0,0);for(let q=Math.floor(x0-y1)-1;q<=Math.ceil(x1-y0)+1;q++)for(let r=Math.floor(y0/0.866)-1;r<=Math.ceil(y1/0.866)+1;r++){const[x,y]=M(q+r/2,r*0.866);if(Math.abs(x)<2.15&&Math.abs(y)<0.95)hx(x,y,0.5*sc,'200,185,150',0.35);}const seen=new Set(),sg=new Set();light(L0[0],L0[1],0.12);for(let i=1;i<P.length;i++){const ky=[P[i-1][0],P[i-1][1],P[i][0],P[i][1]],k1=ky.join(),k2=[ky[2],ky[3],ky[0],ky[1]].join();if(ky[0]===ky[2]&&ky[1]===ky[3]||sg.has(k1)||sg.has(k2))continue;sg.add(k1);const a=M(P[i-1][0],P[i-1][1]),b=M(P[i][0],P[i][1]),n=Math.max(2,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/0.06));for(let k=0;k<n;k+=2)ln(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n,a[0]+(b[0]-a[0])*(k+1)/n,a[1]+(b[1]-a[1])*(k+1)/n,null,0.8);}
+      const U={};P.forEach(p=>{const k=p[0]+','+p[1];U[k]=U[k]?Object.assign(U[k],{2:U[k][2]+' '+p[2],3:U[k][3]||(p[2].trim()?p[3]:0)}):[p[0],p[1],p[2],p[2].trim()?p[3]:0];}); /* (a place visited again and again is one station on the chart: its marks drawn once, the way between two places once) */
+      Object.values(U).forEach((p,i)=>{const[x,y]=M(p[0],p[1]),at=!p[0]&&!p[1];if(!at)hx(x,y,0.07,null,0.6); /* each station once; what was done there set out in a row beneath it, one mark each, never on top of one another (nor on the light) */
+        const G={dive:(x,y)=>{ln(x-0.04,y-0.04,x+0.04,y+0.04,'60,90,140',1.1);ln(x-0.04,y+0.04,x+0.04,y-0.04,'60,90,140',1.1);},dark:(x,y)=>wash(ci(x,y,0.035,null,0.8,'35,25,40',0.9),x,y,0.07,DARK_RING_COLS[0],0.4),shop:(x,y)=>pl([[x-0.04,y+0.035],[x-0.04,y-0.015],[x,y-0.055],[x+0.04,y-0.015],[x+0.04,y+0.035],[x-0.04,y+0.035]],'150,70,60',0.9),
+          tear:(x,y)=>pl([[x-0.05,y],[x-0.02,y-0.035],[x,y+0.025],[x+0.03,y-0.025],[x+0.05,y]],'40,30,45',1.1),dry:(x,y)=>ci(x,y,0.028,'90,140,190',0.8),bottle:(x,y)=>box(x,y,0.03,0.015,'90,140,120',0.8)},F=Object.keys(G).filter(f=>p[2].includes(f)),oy=at?0.2:0.13;F.forEach((f,j)=>G[f](x+(j-(F.length-1)/2)*0.13,y+oy));
         if(p[3]&&p[2].trim()&&!seen.has(p[0]+','+p[1])){seen.add(p[0]+','+p[1]);const up=i%2?1:-1;S.push({p:[[x,y],[x+0.04,y+up*0.16]],w:0.35,tx:String(txt('jn.tod.'+p[3]))});}});
       {const a=M(P[0][0],P[0][1]),b=M(P[P.length-1][0],P[P.length-1][1]);LB[1]=LB[1]||'';LB[2]=LB[2]||'';JLPX.chart=[[L0[0],L0[1],L0[0]-0.3,L0[1]-0.3],[a[0],a[1],a[0]-0.25,a[1]+0.25],[b[0],b[1],b[0]+0.25,b[1]+0.25]];}break;}
     default:buoy(0,0.25,1.2);}
   const JLP0={sky:[[0,0,0.35,0.32],sunAt?[sunAt[0],sunAt[1],sunAt[0]+(sunAt[0]>0?-0.35:0.35),sunAt[1]-0.12]:null],buoy:[[0.2,-0.8,0.65,-0.88],[0.1,-0.28,0.75,-0.2],[-1.05,-0.05,-1.05,-0.55]],move:[[-0.7,0.56,-0.9,0.88],[0.7,0.56,0.9,0.88],[0.7,0.0,1.05,-0.55]],
     dive:[[0.35,0.42,0.95,0.78],[0.75,0.1,1.05,-0.35]],clean:[[0.5,0.1,0.95,-0.62]],darktile:[[0.3,0.1,0.9,-0.6]],tear:[[0.4,0.15,0.9,-0.55]],barrel:[[0.3,-0.6,0.85,-0.82],[0.95,0.03,1.1,0.55]],battery:[[0.5,0.05,1.0,-0.6]],tornado:[[0.45,-0.55,1.0,-0.8]],
-    ice:[[0.1,0.3,0.55,0.85]],sleep:[[0,0.12,0.5,0.75]],shop:[[0,-0.6,0.95,-0.88]],parcel:[[0.6,0.1,1.05,-0.6],[0,0.05,-0.95,-0.6]],bag:[[0.4,0.3,0.95,0.65]],sprout:[[0.3,-0.3,0.85,-0.65]],flower:[[0.2,-0.35,0.8,-0.75]],card:[[0.3,0,0.95,0.6]],
+    ice:[[0.1,0.3,0.55,0.85]],sleep:[[0,0.12,0.5,0.75]],shop:[[0,-0.6,0.95,-0.88]],parcel:[[0.6,0.1,1.05,-0.6],[0,0.05,-0.95,-0.6]],bag:[[0.4,0.3,0.95,0.65]],sprout:[[0.3,-0.3,0.85,-0.65]],flower:[[0.2,-0.35,0.8,-0.75]],card:[[-0.3,0,-0.75,0.85]],
     fall:[[0,0,0.6,-0.78]],wreck:[[0.85,0.05,1.1,-0.55]],bottle:[[-0.2,0,-0.6,-0.55]],duck:[[0.2,-0.3,0.8,-0.72]],anchor:[[0,-0.68,0.6,-0.86]],sign:[[0.6,-0.3,1.05,-0.75]],armoire:[[0.3,-0.3,0.95,-0.65]],wave:[[-0.95,-0.7,-0.95,-0.95],[0.3,-0.7,0.5,-0.95]],
     wx:[[0.45,-0.3,1.0,-0.8]],spill:[[0,0,0.6,-0.78],[1.0,0,1.15,0.72]],haul:[[-0.6,0,-1.25,0.58],[-0.2,0.15,0.15,0.9],[-0.3,0.2,-1.25,0.22]],lake:[[-0.4,0.28,-0.85,0.85],[0.4,0.05,0.5,-0.5],[0.95,0.3,1.1,-0.35],[0,0.62,0.45,0.9]]},JLP=JLPX[k]||JLP0[k]||[];
   JLP.forEach((q,i)=>{if(q&&LB[i])S.push({p:[[q[0],q[1]],[q[2],q[3]]],w:0.55,tx:LB[i]});}); // its labels, each on a fine line from what it names
@@ -13642,14 +13646,20 @@ const jMany=(J,n)=>jPick(J,'n.many',jBk(n,[1,2,5,15,60,200,1500])),jTimes=(J,n)=
 const JSAL=['dark','rift','duck','brightrelic','dimrelic','pulsing','magnetic','neutron','pat_lens','pat_key','pat_gate','pat_knot','pat_prism','weave','string','spindle','fx_eclipse','fx_crystalize','point','dim','pigment']; // (what a sheet's story leads with: the rarest first)
 const JKEPT=['bright','dim','neutron','magnetic','pulsing'];
 const JACT=['dab','wipe','dbl','mop','net'],JRARE=['dark','rift','duck','brightrelic','dimrelic','pulsing','magnetic','neutron','pat_lens','pat_key','pat_gate','pat_knot','pat_prism','weave','string','spindle'];
-function jDive(J,e){const tl=e.tl;if(!tl)return null;const B=Object.keys(tl).map(Number).sort((a,b)=>a-b);if(!B.length)return null; // the dive as it went: three spells (beginning, middle, end) or fewer as dives grow routine, each the hand's work and what came of it
-  const n=(J.dvn=(J.dvn||0)+1),last=B[B.length-1]+1,ph=n<=1?3:n<=3?2:1,parts=[];
-  for(let p=0;p<ph;p++){const lo=Math.floor(last*p/ph),hi=Math.floor(last*(p+1)/ph),A={},E={};for(const b of B)if(b>=lo&&b<hi||p===ph-1&&b>=hi){for(const k in tl[b]){if(k.startsWith('ev:'))E[k.slice(3)]=(E[k.slice(3)]||0)+tl[b][k];else A[k]=(A[k]||0)+tl[b][k];}}
+function jDive(J,e){const tl=e.tl;if(!tl)return null;const B=Object.keys(tl).map(Number).filter(Number.isFinite).sort((a,b)=>a-b);if(!B.length)return null; // the dive as it went: three spells (beginning, middle, end) or fewer as dives grow routine, each the hand's work and what came of it
+  const n=(J.dvn=(J.dvn||0)+1),last=B[B.length-1]+1,ph=n<=1?3:n<=3?2:1,parts=[],hid=new Set(((tl.m)||[]).map(m=>m.id).filter(id=>!J.disc.has('ev:'+id)));let pb=''; // (hid: what was only half seen is not told here as if it were understood; its own note follows)
+  for(let p=0;p<ph;p++){const lo=Math.floor(last*p/ph),hi=Math.floor(last*(p+1)/ph),A={},E={};for(const b of B)if(b>=lo&&b<hi||p===ph-1&&b>=hi){for(const k in tl[b]){if(k.startsWith('ev:')){if(!hid.has(k.slice(3)))E[k.slice(3)]=(E[k.slice(3)]||0)+tl[b][k];}else A[k]=(A[k]||0)+tl[b][k];}}
     const act=JACT.filter(k=>A[k]).sort((x,y)=>A[y]-A[x]),acts=act.slice(0,2).map(k=>jPick(J,'act.'+k,0)),tot=Object.values(E).reduce((a,b)=>a+b,0),tm=k=>E[k]>1?jTimes(J,E[k]):'',rare=JRARE.filter(k=>E[k]).slice(0,2).map(k=>jPhrase(J,'evs.'+k,[E[k],tm(k),jMany(J,E[k])]).trim()).filter(Boolean);
     let ev='';if(tot){const kinds=Object.keys(E).filter(k=>!JRARE.includes(k)&&JW['evs.'+k]).sort((x,y)=>E[y]-E[x]),common=kinds.slice(0,tot>60?0:2).map(k=>jPhrase(J,'evs.'+k,[E[k],tm(k),jMany(J,E[k])]).trim());
-      const body=tot>60?jPick(J,'busy',jBk(tot,[150,600])):jList(common);ev=jList([body,...rare].filter(Boolean));} // (a few things: named; a great many: summed up as the sheet's state)
+      let body=tot>60?jPick(J,'busy',jBk(tot,[150,600])):jList(common);if(tot>60&&body===pb)body=jPick(J,'busy',jBk(tot,[150,600]));pb=body;ev=jList([body,...rare].filter(Boolean));} // (a few things: named; a great many: summed up as the sheet's state)
     parts.push(jWord(J,(ph===1?'ph.all':'ph.'+(p===0?1:p===ph-1?3:2))+(ev?'':'.q'),[acts.length?jList(acts):jPick(J,'act.none',0),ev]));}
   return [jWord(J,'dv.open',[jPick(J,'dv.dur',jBk(last*10,[60,180,420]))]),...parts].filter(Boolean).join(' ');}
+function jGlimpse(J,e){const M=(e.tl&&e.tl.m)||[],seen=new Set(),O=[];J.gl=J.gl||{}; // what was nearly seen below and lost: what it seemed to be, when it came (what the hand was doing, whether the pen was on it, how crowded the sheet was), how it was lost (and whether it may have been the writer's own doing), and the resolve to find it again; a second time, briefly
+  for(const m of M){if(seen.has(m.id)||J.disc.has('ev:'+m.id))continue;seen.add(m.id);const nw=J.gl[m.id]==null,id=JW['gl.'+m.id]?'gl.'+m.id:'gl.any',why='gl.why.'+m.why+(m.h?'.h':'');
+    if(nw){J.gl[m.id]=J.days;const at=jWord(J,'gl.when',[m.a?jPick(J,'act.'+m.a,0):jPick(J,'act.none',0),m.h?jPhrase(J,'gl.held',[]):'',jPick(J,'gl.crowd',jBk(m.n||0,[40,150,400]))]);O.push([jWord(J,id,[]),at,jWord(J,JW[why]?why:'gl.why.'+m.why,[]),jPick(J,'gl.seek',0)].filter(Boolean).join(' '));}
+    else O.push([jWord(J,id,[]),jWord(J,JW[why]?why:'gl.why.'+m.why,[])].filter(Boolean).join(' '));
+    if(J.ds)(J.ds.gl=J.ds.gl||[]).push(m.id);}
+  return O;}
 function jRecap(J,e,noWork){const ev=e.ev||{},t=e.t||{},O=[],story=!noWork&&jDive(J,e);if(story)O.push({t:story}); // a finished sheet told: what stood out (two things at most, each as it was seen or as it is understood), what the net brought up and how heavy it was, and under it all a tally kept for the record
   for(const id of story?[]:JSAL.filter(id=>ev[id]>0).slice(0,2)){const x=jWord(J,'tell.'+id,[ev[id],jTimes(J,ev[id]),jMany(J,ev[id])]);if(x)O.push({t:x});}
   const tot=JKEPT.reduce((a,k)=>a+(t[k]||0),0);if(tot>0){const main=(t.bright||0)>=(t.dim||0)?'bright':'dim',ex=JKEPT.slice(2).filter(k=>t[k]>0),
@@ -13668,7 +13678,7 @@ function jRemarks(J,d){const D=J.ds;if(!D)return[];const P=[[],[],[]],w=(n,id,a)
   for(const g in G){const n=G[g].length;if(n>=3&&JW['dng.'+g])L.push(jPhrase(J,'dng.'+g,[n,jMany(J,n)]));else for(const id of G[g])L.push(jPhrase(J,'dn.'+id,[]));}
   if(L.length)w(1,'rem.learnt',[jList(L.length>6?L.slice(0,5).concat(jPhrase(J,'dn.more',[])):L)]);
   {const th=Object.keys(JW).filter(k=>k.startsWith('theory.')&&!J.known.has('w:'+k)&&jHas(J,JW[k].needs)).sort();if(th.length)w(1,th[th.length-1],[]);for(const k of th)J.known.add('w:'+k);} // the writer's working theory of the place, restated as it grows (the deepest one the day's knowledge supports; the ones it supersedes are not written)
-  w(2,'self',[J.days]); // (the writer on themselves: how the place is changing them)
+  if(D.gl&&D.gl.length){const L=[...new Set(D.gl)].filter(id=>J.gl&&J.gl[id]!=null).map(id=>jPhrase(J,JW['gn.'+id]?'gn.'+id:'gn.any',[]));if(L.length)w(2,'rem.gl',[jList(L)]);}w(2,'self',[J.days]); // (the writer on themselves: how the place is changing them)
   w(2,D.dry?'mood.dry':D.wx.includes('storm')||D.wx.length>1?'mood.rough':D.dk?'mood.dark':L.length>2?'mood.rich':D.mv<=1&&!D.dv?'mood.idle':'mood.fair');
   const Q=Object.keys(J.q).map(q=>jPhrase(J,'q.'+q,[])).filter(Boolean);if(Q.length)w(2,'rem.open',[jList(Q)]);
   const pl=D.dry?'dry':D.far>=4?'far':D.wx.length>1?'wx':D.dv?'more':'dive';w(2,'plan.'+pl);J.plan=pl;J.pland=d;
@@ -13694,12 +13704,12 @@ function jTell(log,d,J,first){ // a stretch of the day's log (first: the day's o
     case 'move':{const r=e.ring||0,out=J.out!=null&&r>J.out;J.lastDir=jDir(e);J.ds.mv++;J.ds.far=Math.max(J.ds.far,r);J.pq=e.q;J.pr=e.r;J.ds.path.push([e.q,e.r,'',J.c]);J.here=r;say('move',[jFar(J,r),jPick(J,'dir',jDir(e)),jPaint(J,e.v||0)],'');if(e.w!=null&&e.w<=1&&(J.lw==null||J.lw>1))say('water.low',[jWater(J,e.w,e.c+3)]);J.lw=e.w;if(out&&J.outd!==d){J.outd=d;say('move.out',[],'');}J.out=Math.max(J.out||0,r);if(e.wd>0)say('wind.back');else if(e.wd<0)say('wind.against');else if(e.dk>1)say('heat.drink');break;}
     case 'dive':J.ds.dv++;jMark(J,'dive');say('dive',R());break;
     case 'look':{const L=[e];while(log[i+1]&&log[i+1].k==='look')L.push(log[++i]);if(J.sleep)break; // what was stopped and looked at, together
-      const it=[...new Set(L.map(x=>jPhrase(J,'look.'+x.what+(x.what==='duck'&&!x.n?'.new':''),[jFar(J,x.ring||0),x.v!=null?jPaint(J,x.v):'',x.n||jShop(x.id)])).filter(Boolean))].slice(0,4);if(!it.length)break;say('looks',[jList(it)]);
+      const it=[...new Set(L.map((x,i)=>jPhrase(J,'look.'+x.what+(x.what==='duck'&&!x.n?'.new':''),[i?jPick(J,'far.s',jBk(x.ring||0,[0,1,2,4,7])):jFar(J,x.ring||0),x.v!=null?jPaint(J,x.v):'',x.n||jShop(x.id)])).filter(Boolean))].slice(0,4);if(!it.length)break;say('looks',[jList(it)]);
       {const H=L.filter(x=>x.d!=null&&x.d>=1),B=H.map(x=>jReach(J,x)&&(J.fog&&x.d>J.fog?5:x.d<=1?0:x.d<=Math.min(Math.floor((24-jTod(x.c))/3),x.w!=null?x.w:99)?1:2));if(H.length){const ok=B.filter(b=>b<=1).length;say(B.includes(5)&&!ok?'look.reach.fog':!ok?'look.reach.none':ok===H.length?'look.reach.all':'look.reach.some',[H.length]);}}break;}
     case 'see':{const o=e,p=J.obs||{},it=[];J.obs=o;if(J.sleep||!J.seen1){J.seen1=1;break;} // what was there after the turn, against what was there before it
       for(const k of ['bottle','box','duck','pop','shops','ice','chest','trash','flot']){const a=o[k]||0,b=p[k]||0;if(k==='shops'&&a!==b){if(J.shd===d)continue;J.shd=d;}if(a>b)it.push(jPhrase(J,'obs.'+k,[a]));else if(!a&&b&&JW['obs.'+k+'.gone'])it.push(jPhrase(J,'obs.'+k+'.gone',[b]));}
       const L=it.filter(Boolean).slice(0,3);if(L.length)say('obs',[jList(L)],{k:'lake',a:[o.duck||0,o.bottle||0,o.box||0,o.ice||0],lb:jLab(J,'lake',[])});break;}
-    case 'clear':case 'rift':{if(e.k==='rift'){J.ds.tear++;jMark(J,'tear');}else if(e.kind==='dark'){J.ds.dk++;jMark(J,'dark');}else for(const k in e.t||{})J.ds.kept[k]=(J.ds.kept[k]||0)+e.t[k];say(e.k==='rift'?'rift':e.kind==='dark'?'clear.dark':'clear.bright',R());{const O=jRecap(J,e,e.k==='rift');for(const o of O)S.push(Object.assign({c:J.c},o));}break;}
+    case 'clear':case 'rift':{if(e.k==='rift'){J.ds.tear++;jMark(J,'tear');}else if(e.kind==='dark'){J.ds.dk++;jMark(J,'dark');}else for(const k in e.t||{})J.ds.kept[k]=(J.ds.kept[k]||0)+e.t[k];{const O=jRecap(J,e,e.k==='rift'),st=O.length&&!O[0].sk&&!O[0].rec&&e.tl?O.shift():null;if(st)S.push(Object.assign({c:J.c},st));say(e.k==='rift'?'rift':e.kind==='dark'?'clear.dark':'clear.bright',R());for(const o of O)S.push(Object.assign({c:J.c},o));} /* (the dive as it went, then how it ended, then the haul) */for(const t of jGlimpse(J,e))S.push({t,c:J.c,cls:'jn'});break;}
     case 'water':if(e.s==='dry'){J.ds.dry++;jMark(J,'dry');}say(e.s==='dry'?'water.dry':e.s==='rain'?'water.rain':e.why==='clear'&&J.known.has('w:water.fill')?'water.fill_clear':'water.fill',[jWater(J,e.max||3,e.c)]);break;
     case 'wx':{for(const t of ['wind','rain','hot','cold','fog'])if((e.w||{})[t]>0&&!J.ds.wx.includes(t))J.ds.wx.push(t);const w=e.w||{},on=t=>(w[t]||0)>0,was=J.wx||{},big=e.bz?'bliz':e.st?'storm':e.sn?'snow':null,k=t=>w[t]>1?txt('jn.wx.k'+Math.min(3,w[t])):'',gone=WXT.filter(t=>(was[t]||0)>0&&!on(t)),
         nb=big&&J.big!==big,cov={storm:['wind','rain','hot'],snow:['cold','rain'],bliz:['cold','rain','fog']}[nb?big:'']||[];
@@ -13729,8 +13739,8 @@ function jTell(log,d,J,first){ // a stretch of the day's log (first: the day's o
     case 'end':say(J.sleep?'end.asleep':'end');break;}}
   if(!S.length&&!first&&log.length)say('quiet');return S;}
 function jSaw(id,J){const m=/^(g_|ev:)(.*)$/.exec(id)||[];let s='',e=null; // what was made of a discovery as it was witnessed (its page faces it), and more, if what it relates to is already known
-  if(m[1]==='g_'){const r=RULES.find(x=>x[0]===m[2]);if(r){s=r[6]||r[4];e={know:r[7],needs:r[8]};}}else if(String(m[2]).slice(0,5)==='shop_'){const S=SHOPS[m[2].slice(5)]||{};s=tpl(JW['shop.sign']?JW['shop.sign'].see:'',[S.n||'',(S.tag||'').replace(/[.!]$/,'')]);}else{e=EVENTS.find(x=>x.id===m[2]);s=e?e.note||e.seen||'':'';}
-  if(e&&e.know&&e.needs&&jHas(J,e.needs))s+=' '+e.know;J.disc.add(id);if(J.ds){(J.ds.learnt=J.ds.learnt||[]).push(id.replace(/^ev:/,''));}const art=JW['art.'+id.replace(/^ev:/,'')];return s?{t:jT(J,s),c:J.c,sk:art?{k:art.see,lb:jLab(J,art.see,[])}:null}:null;} // (a set piece drawn for the moment: art.<discovery>)
+  if(m[1]==='g_'){const r=RULES.find(x=>x[0]===m[2]);if(r){s=r[6]||r[4];e={know:r[7],needs:r[8]};}}else if(String(m[2]).slice(0,5)==='shop_'){const S=SHOPS[m[2].slice(5)]||{};s=tpl(JW['shop.sign']?jAlt(J,JW['shop.sign'].see):'',[S.n||'',(S.tag||'').replace(/[.!]$/,'')]);}else{e=EVENTS.find(x=>x.id===m[2]);s=e?e.note||e.seen||'':'';}
+  if(e&&e.know&&e.needs&&jHas(J,e.needs))s+=' '+e.know;if(m[1]==='ev:'&&J.gl&&J.gl[m[2]]!=null&&s){s+=' '+jWord(J,'gl.got',[jPick(J,'gl.ago',jBk(J.days-J.gl[m[2]],[0,1]))]);delete J.gl[m[2]];}J.disc.add(id);if(J.ds){(J.ds.learnt=J.ds.learnt||[]).push(id.replace(/^ev:/,''));}const art=JW['art.'+id.replace(/^ev:/,'')];return s?{t:jT(J,s),c:J.c,sk:art?{k:art.see,lb:jLab(J,art.see,[])}:null}:null;} // (a set piece drawn for the moment: art.<discovery>)
 function jNote(put,J,base,E){ // a note over as many pages as it needs (Journal: letters a page); its sketches go in among its paragraphs, by what they show (one never drawn before first; a second on a page with room)
   const max=T.jnPageChars||560,pg=[],kk=x=>typeof x==='string'?x:x.k,key=x=>{const k=kk(x);return/^(sky|haul|lake|chart|plate|promenade|ducks)/.test(k)?k.split(':')[0]+'@'+base.d:k+':'+JSON.stringify(typeof x==='string'?[]:x.a||[]);};let cur=null;
   for(const e of E.filter(Boolean)){if(!cur||cur.n+e.t.length>max&&cur.it.length){cur={it:[],n:0,c:e.c};pg.push(cur);}cur.it.push(Object.assign({},e));cur.n+=e.t.length;}
@@ -14059,7 +14069,7 @@ function restoreSession(d){
   for(const sh of (x.shapes||[])){fixedShapes.push(sh);if(sh.id>shapeSeq)shapeSeq=sh.id;}
   for(const h of (x.fields||[])){h.born=now-T.fieldGrowMs;placedFields.push(h);}
   rebuildGlassList();_shapeSet=new Set(fixedShapes);
-  surfaceTally=x.tally||{};surfaceEv=x.evs||{};surfaceLost=x.lost||{};levelStartTime=now-(x.elapsed||0);for(const d of (x.ducks||[]))if(DUCK_TYPES[d.type]){d.born=now-1e4;ducks.push(d);}for(const g of (x.goods||[]))spawnGood(g.x,g.y,now-1e4,g,g);
+  surfaceTally=x.tally||{};surfaceEv=x.evs||{};surfaceTL=x.tl||{};surfaceLost=x.lost||{};levelStartTime=now-(x.elapsed||0);for(const d of (x.ducks||[]))if(DUCK_TYPES[d.type]){d.born=now-1e4;ducks.push(d);}for(const g of (x.goods||[]))spawnGood(g.x,g.y,now-1e4,g,g);
   if(x.invert)toggleInvertMode();
   if(x.speed&&SPEED_LADDER.includes(x.speed)){speedMult=x.speed;setPauseTarget(speedMult,now);}
 }
@@ -14082,7 +14092,7 @@ async function quitTo(dest){ // the pause menu's Quit buttons
   const key=hubLevel&&hubLevel.key;hubIdle();
   hubPost({type:'quit',to:dest,key,cleared:!rec,img:rec?rec.img:null,T:Object.assign({},T),inv:Object.assign({},inventory),disc:[...discSeen]});
 }
-function hubLevelCleared(){if(!HUB||!hubLevel)return;{const kd=clearInfo&&clearInfo.type==='black'?(clearInfo.rift!=null?'rift':'dark'):'bright';lifeLog[kd]=(lifeLog[kd]||0)+1;}IDB.del('session').catch(()=>{});{const L=clearInfo&&clearInfo.type==='black'?[]:goods.filter(g=>g.kind!=='sign');if(L.length)hubPost({type:'trash',list:L.map(g=>({kind:g.kind,shop:g.shop,open:true}))});goods.length=0;} /* (packaging left here never stops a clear: it surfaces with you, as flotsam on the map) */hubPost({type:'cleared',evs:surfaceEv,key:hubLevel.key,kind:clearInfo&&clearInfo.type==='black'?(clearInfo.rift!=null?'rift':'dark'):'bright',ang:clearInfo&&clearInfo.rift,tally:Object.assign({clicks:totalActivations,remnants:['bright','dim','neutron','magnetic','pulsing'].reduce((a,k)=>a+(surfaceTally[k]||0),0)},surfaceTally)});} // the tally: what this surface collected, and how many times it was clicked alight (a pop-up shop may open on it)
+function hubLevelCleared(){if(!HUB||!hubLevel)return;{const kd=clearInfo&&clearInfo.type==='black'?(clearInfo.rift!=null?'rift':'dark'):'bright';lifeLog[kd]=(lifeLog[kd]||0)+1;}IDB.del('session').catch(()=>{});{const L=clearInfo&&clearInfo.type==='black'?[]:goods.filter(g=>g.kind!=='sign');if(L.length)hubPost({type:'trash',list:L.map(g=>({kind:g.kind,shop:g.shop,open:true}))});goods.length=0;} /* (packaging left here never stops a clear: it surfaces with you, as flotsam on the map) */hubPost({type:'cleared',evs:surfaceEv,tl:surfaceTL,key:hubLevel.key,kind:clearInfo&&clearInfo.type==='black'?(clearInfo.rift!=null?'rift':'dark'):'bright',ang:clearInfo&&clearInfo.rift,tally:Object.assign({clicks:totalActivations,remnants:['bright','dim','neutron','magnetic','pulsing'].reduce((a,k)=>a+(surfaceTally[k]||0),0)},surfaceTally)});} // the tally: what this surface collected, and how many times it was clicked alight (a pop-up shop may open on it)
 window.addEventListener('message',e=>{
   const m=e.data;if(!HUB||e.source!==window.parent||!m||!m.cmd)return;
   if(m.size)hubShotSize=m.size;

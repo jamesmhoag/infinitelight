@@ -45,7 +45,10 @@ def scenario(name,seed,days,style):
                 tl={'bright':ev['bright']*R.randint(8,25),'dim':ev['dim']*R.randint(2,6)}
                 for k in ('neutron','magnetic','pulsing'):
                     if ev.get(k):tl[k]=ev[k]
+                miss=[]
                 for k in ['surface','pigment','dim','point','bright']+[k for k in ev if k not in('pigment','dim','point','bright')]:
+                    if k not in('surface','pigment','dim','point','bright') and 'ev:'+k not in disc and R.random()<style.get('miss',0.45):
+                        miss.append(dict(id=k,why=R.choice(['cover','cover','gone','hold']),a=R.choice(style.get('acts',['dab','wipe','dbl','mop','net'])),h=R.choice([0,0,1]),n=R.randint(20,600),b=0));continue
                     if k=='surface' or ev.get(k): found(d,'ev:'+k)
                 if not seen_sheet: found(d,'g_dab');found(d,'g_goal');seen_sheet=True
                 nb=R.randint(5,40);TL={}
@@ -60,7 +63,7 @@ def scenario(name,seed,days,style):
                     for _ in range(min(n,60)):
                         b=min(nb-1,int(abs(R.gauss(0.5,0.25))*nb)) if k not in('dark','rift','duck') else int(nb*R.uniform(0.6,0.95))
                         TL[b]['ev:'+k]=TL[b].get('ev:'+k,0)+max(1,n//60)
-                E(d,c,'clear',kind='dark' if dark else 'bright',v=1.2,ring=ring,ev=ev,t={} if dark else tl,tl={str(k):v for k,v in TL.items()})
+                E(d,c,'clear',kind='dark' if dark else 'bright',v=1.2,ring=ring,ev=ev,t={} if dark else tl,tl=dict({str(k):v for k,v in TL.items()},**({'m':miss} if miss else {})))
                 found(d,'ev:cleared' if not dark else 'ev:dark');found(d,'ev:map_clear')
                 if not dark:E(d,c,'water',s='fill',why='clear',max=3);water=3
                 if R.random()<0.1:E(d,c,'rift',ring=ring,ev={'point':R.randint(1,4)});found(d,'ev:rift')
