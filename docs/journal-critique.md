@@ -321,6 +321,42 @@ Everything happens within one day, because midnight takes the map:
 - **Closing a circle ends the day at once** ("All of one kind… and the day is over"). After a Morning success, the rest of the day is spent asleep. Consider letting the day go on, or making the early close the reward (a bonus) rather than the cost.
 - **Ice and cold** can make a whole day impossible for the goal; that is fine as a hazard, but the Journal could note it as the reason.
 
+## Round 15 — the fourth circle, three ways; collapses keep the hour; ice is local
+
+### Game changes
+- **A collapse no longer moves the clock.** Closing the outermost circle (or clearing everything) was a Win that set the clock to Midnight and began a new day. Now the Win is counted for the day (`dayCnt.wins`, shown on the day report as "won ×n"), a new spill bursts out under fireworks, and the day goes on at the same hour. The Full Circle and Full Collapse cards say so. A circle closing inside the spill never ended the day; its card wrongly said it did, and now reads correctly.
+- **Ice matters only to what is next to it.** It still stops the buoy moving onto it, but:
+  - A tear beside ice shatters it, and it goes pale with the tear's fringe.
+  - A pool cleared in light beside ice loosens it back to open water.
+  - So ice no longer has to spoil a circle for the day.
+  - The Journal notes both (`jot('melt',{n,by})`, `melt.tear` and `melt.clear`, always kept, never treated as common).
+
+### The plan, and what happened (`tools/playtest_circle.js`; new game each run, saved daily)
+**Common to all three:** circle 4 is not there in the morning. The spill grows by one circle each time of day, and day 1 starts with three. So the plan begins by **waiting for the spill**: crossing inside it, touching nothing that would hold it back, until all 24 pools of circle 4 exist. That took until Noon on most days, and until Night on some.
+
+**Circle 4 in light** (tear circle 3 beside it, dive circle 4, strings between, spindles to unwind; one tear in circles 1 and 2 keeps them from closing first):
+
+| Day | Result |
+|---|---|
+| 1 | 2 pools short at Noon, hemmed in with no straight string out |
+| 2 | 15 short |
+| 3 | 14 short |
+| 4 | 21 short |
+
+**Not closed in 4 days.** 72 tears and dives went into it. Circle 3 has 18 pools to tear from and circle 4 has 24, so the corners of circle 4 each need their own dive, and the buoy ends up boxed among its own pale water far out, where a straight string is rarely available.
+
+**Circle 4 dark** (dive every pool of it dark, strings between): **closed on day 2 at Noon**, all 24 pools in a single hour by string. It came within 16 of closing on day 1, at Night. Dark clears don't pale their neighbours, so nothing gets in the way. They pay no gems, but strings and spindles still come from the dives.
+
+**Circle 4 all tears** (tear every pool of it): **not closed in 4 days**; the best was 9 short, on day 3. Each tear pales its two neighbours on the same circle, and a pale pool cannot be torn until a spindle unwinds it (3 spindles each). Spindles arrive at about one every three dives, and tears earn nothing to buy them with, so about two-thirds of the circle is always waiting to be unwound.
+
+### What it shows
+- **Dark is now the easy way out to the far circles,** bright is the hard way, and tears are nearly impossible.
+- **Possible tunings, if you want the three ways closer:**
+  - A tear could leave pools on its own circle open (pale only inward and outward), so that a circle of tears is a real undertaking but not a spindle grind.
+  - Bright circles beyond the third could get help reaching their corners, for example a string that may bend once.
+  - A dark circle could cost something, since it is currently free.
+- **The spill's growth sets the pace for circles 4 and beyond.** Half the day is spent waiting for the circle to exist. A Clock smith time *forward* (rather than back) would be the tool for that; it exists, but the plan never had the gems for it on a dark or tear run.
+
 ## What remains (for the next pass)
 - ~~**The dive itself is still a count.**~~ (done in round 4) The sheets are where most of the play happens, but the surface only reports how many of each thing happened, not their order or the player's hand in them; the most vivid writing (a chain of collisions, a rescue from darkness) needs the surface to log its moments.
 - **Character.** The writer's holiday, the office left behind, are mentioned on the first page and in an occasional mood line; a longer run (a week) would want the person to change too — more at ease, more possessive of the place, homesick or not.

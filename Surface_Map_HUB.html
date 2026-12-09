@@ -445,8 +445,8 @@ function riftWreck(k){ // you tore a Rift: your buoy is wrecked (things go overb
 let wreckNote=null;
 function riftCell(k,ang,mine,evs,tl){ // a Rift tore the surface: the hex is gone (a scar), and the open hexes beside it are brightened, cleared as a bright clear is (their value theirs, kept). Gone at Midnight (a new map). mine: you tore it (riftWreck)
   const c=cells[k];if(!c||c.cap||c.isVoid)return;const lost=c.v;Object.assign(c,{isVoid:true,v:0,rift:{a:ang||0,t0:performance.now()}});
-  for(const[q,r]of neighbors(c.q,c.r)){const nk=K(q,r),n=cells[nk];if(!n||n.isVoid||n.cap)continue;Object.assign(n,{cap:true,capVal:n.v,kind:'bright',shop:null,tally:{}});delete n.shot;delete n._im;dayCnt.b++;score=Math.round((score+n.v)*100)/100;captureOrder.push({keys:[nk],mergeId:null});clearFx[nk]={t0:null};}riftFxAdd(k,[]);
-  pool=Math.max(0,pool-lost);nebulaCellKey=null;phase='captured';detectMerges();redistribute();feed(txt('map.rift'),txt('map.rift_tore'));jot('rift',{ring:cellRing(...parseK(k)),ev:evs||null,tl:tl||null});if(!(mine&&!SCENE&&!MP.on&&riftWreck(k)))riftEvict(k);dangerift();if(ringCheck()){updateHint();saveMap();return;}updateHint();saveMap();}
+  let melt=0;for(const[q,r]of neighbors(c.q,c.r)){const nk=K(q,r),n=cells[nk];if(!n||n.isVoid||n.cap)continue;if(n.ice){delete n.ice;melt++;}Object.assign(n,{cap:true,capVal:n.v,kind:'bright',shop:null,tally:{}});delete n.shot;delete n._im;dayCnt.b++;score=Math.round((score+n.v)*100)/100;captureOrder.push({keys:[nk],mergeId:null});clearFx[nk]={t0:null};}riftFxAdd(k,[]);
+  pool=Math.max(0,pool-lost);nebulaCellKey=null;phase='captured';detectMerges();redistribute();feed(txt('map.rift'),txt('map.rift_tore'));jot('rift',{ring:cellRing(...parseK(k)),ev:evs||null,tl:tl||null});if(melt)jot('melt',{n:melt,by:'tear'}); /* (ice beside a tear shatters into its bright fringe) */if(!(mine&&!SCENE&&!MP.on&&riftWreck(k)))riftEvict(k);dangerift();if(ringCheck()){updateHint();saveMap();return;}updateHint();saveMap();}
 function dangerift(){ // the dim fortune Dangerift (checked after every clear, of any kind): a bright clear beside a Rift is removed, a dark one becomes Rift too, and so on
   if(!runBad(run,'dangerift'))return;let n=0,more=true;const now=performance.now();
   while(more){more=false;for(const k in cells){const c=cells[k];if(!c.rift)continue;for(const[q,r]of neighbors(c.q,c.r)){const nk=K(q,r),d=cells[nk];if(!d||!d.cap||d.isVoid)continue;
@@ -470,6 +470,7 @@ function completeCaptureForCell(cellKey,kind,tally,evs,tl){
   phase='captured';
   
   nebulaCellKey=null;
+  if(kind!=='dark'){let melt=0;for(const[q,r]of neighbors(...parseK(cellKey))){const n=cells[K(q,r)];if(n&&n.ice){delete n.ice;melt++;}}if(melt)jot('melt',{n:melt,by:'clear'});} // (a pool cleared in light loosens the ice beside it: ice is only a matter for what is next to it)
   detectMerges();dangerift(); // (the dim fortune Dangerift: this clear may be beside a Rift)
   clearFx[cellKey]={t0:null}; // its picture resolves into the clear when the map is next on screen
   if(ringCheck()){updateHint();hubEvent('map_clear',a2w(c.q,c.r),()=>c.cap&&cells[K(c.q,c.r)]===c);saveMap();return;}
@@ -740,15 +741,14 @@ function shrinkRings(n,P){ // the rings past n close in: ring n+1 becomes ring 1
   if(!SCENE)focusCam(true); // (the camera goes in with your buoy, never to the middle)
   if(phase==='move'&&!tired()&&!getMoves().length&&!stringEscape()){phase='gameover';gameOverReason=txt('map.go.nomoves');}updateHint();saveMap();}
 let fireworks=[]; // a Win's fireworks: one over each hex of the new spill, its light reflected in the water under it
-function winDay(P){ // everything fell in: Midnight, the run's day logged as a Win, a new spill bursts out under fireworks (each hex stained with its particles as its burst goes off), and at Twilight a new day
-  dayLog.push({day,end:'win',ring:0,b:dayCnt.b,d:dayCnt.d,win:true,col:dayCnt.col});dayCnt={b:0,d:0};hubEvent('map_end',[0,0,4]);clock=24;showTurn();
+function winDay(P){ // everything fell in: a Win, counted for the day; a new spill bursts out under fireworks (each hex stained with its particles as its burst goes off), and the day goes on at the hour it was (a collapse is not the clock's doing)
+  dayCnt.wins=(dayCnt.wins||0)+1;hubEvent('map_end',[0,0,4]);showTurn();
   newMap();{const o=cells[K(pQ,pR)];if(o)o.isP=false;const h=slotHex(1,P.s,0,1);[pQ,pR]=h;cells[K(pQ,pR)].isP=true;buoyGo('sail');} // (the buoy: on the first ring, the same way round)
   const now=performance.now(),ks=Object.keys(cells).filter(k=>!cells[k].isVoid).sort((a,b)=>{const A=cells[a],B=cells[b];return cellRing(A.q,A.r)-cellRing(B.q,B.r)||Math.random()-0.5;});phase='collapse';
   ks.forEach((k,i)=>{const t=now+600+i*140+Math.random()*90,[x,y]=a2w(cells[k].q,cells[k].r);cells[k].stain=t+450;fireworks.push({x,y,t,c:[EFFECT_HEX[(Math.random()*6)|0],EFFECT_HEX[(Math.random()*6)|0]],ps:Array.from({length:42},()=>{const u=Math.random()*2-1,a=Math.random()*6.2832,s=Math.sqrt(1-u*u);return[s*Math.cos(a),s*Math.sin(a),u,0.7+0.6*Math.random()];})});});
   const end=600+ks.length*140+1800;if(!SCENE)focusCam(true);
-  at(end,()=>{for(const k in cells)delete cells[k].stain;saveMap();if(SCENE)winRest();else showDayReport();}); // (the report: Rest starts the new day)
+  at(end,()=>{for(const k in cells)delete cells[k].stain;popSoonOpen();phase='move';feed(txt('map.win.new'),txt('map.win.new2'));showTurn();updateHint();saveMap();});
   saveMap();}
-function winRest(){document.getElementById('day-report').classList.remove('show');clock=3;day++;neb({cmd:'day',day});popSoonOpen();phase='move';feed(txt('map.win.new',day),txt('map.win.new2'));showTurn();updateHint();saveMap();} // after a Win's fireworks: Rest, and the new day begins at Twilight
 function fireworksDraw(now){ // over the scene (the beam's layer): a rocket up from its hex, a burst of pigment light, falling and fading; under the water's surface, the same faint and upside down (its reflection)
   if(!fireworks.length||!cam)return;const c=beamCx,sp=v=>{const p=m4.tx(cam.pv,[v[0],v[1],v[2],1]);return[(p[0]/p[3]+1)/2*SW,(1-p[1]/p[3])/2*SH];};fireworks=fireworks.filter(f=>now-f.t<2600);c.save();c.globalCompositeOperation='lighter';
   for(const f of fireworks){const u=now-f.t;if(u<0)continue;const[px,py]=w2s(f.x,f.y),X=px-MW/2,Y=py-MH/2,Hh=HEX*2.4;
@@ -780,19 +780,19 @@ function fallRing(i,dur){ // one ring falls into the source
   burstFx={t0:performance.now(),kind:'fall',r:i,dur};}
 function finishDay(){ // after Midnight's flash: the day goes into the log, a new spill bursts out and a new day begins at Twilight
   const e=pendingEnd;if(!e)return;pendingEnd=null;
-  dayLog.push({day,end:e.how,ring:0,b:dayCnt.b,d:dayCnt.d,win:false,col:dayCnt.col,lost:e.lost&&e.lost.length?e.lost:undefined,fl:e.fl&&e.fl.length?e.fl:undefined});lastFlowers=(e.fl||[]).filter(f=>!f.picked);plants={};pond=pond.filter(d=>!d.plant);if(e.spill)spill=e.spill;if(e.sing&&e.sing.length){deck=deck.concat(e.sing);feed(txt('map.sing.dealt',e.sing.length),txt('map.sing.deck',deck.length));}if(e.toys&&e.toys.shuffle)reshuffles+=e.toys.shuffle;const wreck=e.lost&&e.lost.length?e.lost.map(id=>(shopItem(id)||{n:id}).n).join(', '):'';dayCnt={b:0,d:0};
+  dayLog.push({day,end:e.how,ring:0,b:dayCnt.b,d:dayCnt.d,wins:dayCnt.wins||0,col:dayCnt.col,lost:e.lost&&e.lost.length?e.lost:undefined,fl:e.fl&&e.fl.length?e.fl:undefined});lastFlowers=(e.fl||[]).filter(f=>!f.picked);plants={};pond=pond.filter(d=>!d.plant);if(e.spill)spill=e.spill;if(e.sing&&e.sing.length){deck=deck.concat(e.sing);feed(txt('map.sing.dealt',e.sing.length),txt('map.sing.deck',deck.length));}if(e.toys&&e.toys.shuffle)reshuffles+=e.toys.shuffle;const wreck=e.lost&&e.lost.length?e.lost.map(id=>(shopItem(id)||{n:id}).n).join(', '):'';dayCnt={b:0,d:0};
   if(wreck)jot('wreck',{n:e.lost.length});jot('end',{how:e.how,purse:jotPurse()});clock=3;day++;jot('day',{pct:spill.pct||0});batteryDay();neb({cmd:'day',day});popSoonOpen();newMap();feed(txt('map.day_ended_at_midnight',day-1),txt('map.bright_dark_a_new',dayLog[dayLog.length-1].b,dayLog[dayLog.length-1].d));
   focusCam(true);showTurn();updateHint();saveMap();if(!SCENE&&!MP.on&&T.jnNightly!==0&&nebReady&&currentView==='map'){nightSleep=wakeH();nightSing=e.toys;openGuide(true);}else{setTimeout(()=>singDraw(e.toys),900);if(!SCENE&&!MP.on)sleepUntil(wakeH());} /* (the day done: before sleep, the Journal leafs through what is new in it to the evening's reckoning; closing it, you sleep, then the day's cards are dealt) */if(wreck)setTimeout(()=>feed(txt('map.wreck.tossed'),txt('map.wreck.lost',wreck),'no'),1200);} // (wrecked: said as you fall asleep, and kept in the day's log) // asleep until Morning (a wake-up call for today: Dawn)
 function dayLogHTML(){
   if(!dayLog.length)return '<div class="dsum">'+txt('map.days.none')+'</div>';let tb=0,td=0;
-  const rows=dayLog.map(e=>{tb+=e.b;td+=e.d;return `<tr${e.win?' class="w"':''}><td>Day ${e.day}</td><td>${END_NAME[e.end]||e.end}${e.ring?' · ring '+e.ring:''}${e.win?' · won':''}</td><td>${e.b}</td><td>${e.d}</td></tr>`+(e.lost?`<tr class="lost"><td></td><td colspan="3">${txt('map.wreck.manifest',e.lost.map(id=>(shopItem(id)||{n:id}).n).join(', '))}</td></tr>`:'');}).join(''); // (a wreck's manifest: what went overboard that night)
+  const rows=dayLog.map(e=>{tb+=e.b;td+=e.d;return `<tr${e.wins?' class="w"':''}><td>Day ${e.day}</td><td>${END_NAME[e.end]||e.end}${e.ring?' · ring '+e.ring:''}${e.wins?' · won'+(e.wins>1?' ×'+e.wins:''):''}</td><td>${e.b}</td><td>${e.d}</td></tr>`+(e.lost?`<tr class="lost"><td></td><td colspan="3">${txt('map.wreck.manifest',e.lost.map(id=>(shopItem(id)||{n:id}).n).join(', '))}</td></tr>`:'');}).join(''); // (a wreck's manifest: what went overboard that night)
   return `<table class="dlog"><tr><th>${txt('map.days.day')}</th><th>${txt('map.days.ended')}</th><th>${txt('map.days.bright')}</th><th>${txt('map.days.dark')}</th></tr>${rows}<tr><th>${txt('map.days.all')}</th><th></th><th>${tb}</th><th>${td}</th></tr></table>`;}
 function showDayReport(){ // a day's report (or the run's, when won): how it ended, and the log of every day so far
-  const e0=dayLog[dayLog.length-1],won=!!(e0&&e0.win),e=dayLog[dayLog.length-1]||{day,end:'full',ring:0,b:0,d:0},el=document.getElementById('day-report'),b=el.querySelector('button');
+  const e0=dayLog[dayLog.length-1],won=!!(e0&&e0.wins),e=dayLog[dayLog.length-1]||{day,end:'full',ring:0,b:0,d:0},el=document.getElementById('day-report'),b=el.querySelector('button');
   el.querySelector('h2').textContent=(won?txt('map.win.h',e.day):txt('map.day_cleared_2',e.day));
   el.querySelector('.dsum').textContent=txt('map.bright_dark_this_day',END_NAME[e.end]||e.end,(e.ring?txt('map.at_ring',e.ring):''),e.b,e.d,'');
   el.querySelector('.dlogbox').innerHTML=dayLogHTML();
-  b.textContent=won&&clock===24?txt('map.ui.rest'):txt('map.day_twilight',day);b.onclick=won&&clock===24?winRest:closeDayReport;el.classList.add('show');}
+  b.textContent=txt('map.day_twilight',day);b.onclick=closeDayReport;el.classList.add('show');}
 function closeDayReport(){document.getElementById('day-report').classList.remove('show');if(phase==='collapse'&&!pendingEnd)phase='move';updateHint();saveMap();}
 // ── The 3D scene: the plane lies flat (x right, y down, z up out of it); the camera looks at it from T.mapTilt off straight down, at
 // T.mapPersp px away (the perspective), zoomed by viewZoom. proj / unproj are that camera in maths: plane canvas px ↔ screen px (clicks,

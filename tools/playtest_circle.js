@@ -1,11 +1,11 @@
 // A new game each run. Aims at closing circle N in light within a day, with the whole kit, and keeps a day-by-day timeline.
 // Plan: tear one pool of every circle inside N-1 first (so no inner circle can close and shift the rings), tear the pools of circle N-1 beside circle N (each scours up to three of N's pools), dive circle N's own pools in light, strings for moves that take no time, a spindle to unwind a pale pool of N-1 so it too can be torn; the Wake-up call, the Clock smith, and a Rudder/Motor to keep the helm through a tear.
-const {chromium}=require('playwright');const Y=+process.argv[2]||60,DAYS=+process.argv[3]||7,OUT=process.argv[4]||'circle.json',N=+process.argv[5]||3,SPD=+process.argv[6]||2;
+const KIND=process.argv[7]||'bright';const {chromium}=require('playwright');const Y=+process.argv[2]||60,DAYS=+process.argv[3]||7,OUT=process.argv[4]||'circle.json',N=+process.argv[5]||3,SPD=+process.argv[6]||2;
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:1300,height:850}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.addInitScript(()=>{try{if(!sessionStorage.getItem('x')){localStorage.clear();localStorage.setItem('il_name_v1','Tester');sessionStorage.setItem('x',1);}}catch(e){}});
 await p.goto('http://localhost:8765/Surface_Map_HUB.html',{waitUntil:'load'});
 await p.waitForFunction(()=>typeof nebReady!=='undefined'&&nebReady&&phase==='move',null,{timeout:60000});await p.waitForTimeout(3000);
-await p.evaluate((N)=>{const n=document.getElementById('nameAsk');if(n)n.classList.remove('show');if(currentView==='overlay'){currentView='map';showNeb(false);}T.mapSleepStepMs=40;T.mapCollapseMs=200;window._N=N;window._S={tears:0,unwound:0,strings:0,clears:0,bought:{},TL:[]};},N);
+await p.evaluate(([N,KIND])=>{window._K=KIND;const n=document.getElementById('nameAsk');if(n)n.classList.remove('show');if(currentView==='overlay'){currentView='map';showNeb(false);}T.mapSleepStepMs=40;T.mapCollapseMs=200;window._N=N;window._S={tears:0,unwound:0,strings:0,clears:0,bought:{},TL:[]};},[N,KIND]);
 let guard=0;
 while(guard++<30000){
   await p.evaluate(()=>{if(currentView==='overlay'){currentView='map';showNeb(false);if(nightSleep!=null){const h=nightSleep,ts=nightSing;nightSleep=nightSing=null;sleepUntil(h);setTimeout(()=>singDraw(ts),900);}evPump&&evPump();}if(shopUI)closeShop();const r=document.getElementById('day-report');if(r&&r.classList.contains('show'))closeDayReport();});
@@ -29,6 +29,18 @@ while(guard++<30000){
     {const left=Math.floor((24-clock)/3),need=Math.ceil(rNopen.length/2);if((S.clockN||0)<SPD&&S.clockDay!==day+':'+clock&&clock>=9&&clock<=18&&rNopen.length&&need>=left){const H={twilight:3,dawn:6,morning:9,noon:12,afternoon:15,dusk:18},back=CLOCK_HOURS[Math.max(0,CLOCK_HOURS.indexOf(clock)-1)],id=Object.keys(H).find(k=>H[k]===back);if(id&&buy(id,'turn the clock back an hour')){S.clockDay=day+':'+clock;S.clockN=(S.clockN||0)+1;}}}
     if(drinks<=1&&!bottle)buy('water');
     const k=K(pQ,pR),c=cells[k],rr=c?cellRing(c.q,c.r):0;
+    const KD=_K;
+    if(rN.length<6*N&&!tired()&&!dry()){ // the spill has not spread to circle N yet: let the hours pass (each crossing is one), staying inside it and touching nothing that would hold the spill back
+      const M0=getMoves().filter(m=>cellRing(m.q,m.r)<N);if(M0.length){const m=M0[(Math.random()*M0.length)|0];doMove(m.q,m.r);out.push('wait for the spill (circle '+N+': '+rN.length+' of '+6*N+')');return out;}}
+    if(KD!=='bright'){ // a circle of tears, or a dark one: every pool of the circle itself, nothing else touched
+      const bad=rN.filter(x=>KD==='dark'?(cells[x].rift||cells[x].cap&&cells[x].kind!=='dark'):(cells[x].cap&&cells[x].kind==='dark'));
+      if(c&&open(k)&&rr===N&&phase==='move'&&!bad.length){jot('dive',{ring:rr,v:+c.v.toFixed(2)});if(KD==='dark'){completeCaptureForCell(k,'dark',{},{pigment:300},null);S.clears++;}else{riftCell(k,Math.random()*Math.PI,true,{rift:1},null);S.tears++;}neb({cmd:'award',kind:'dial',n:2});S.dives=(S.dives||0)+1;if(S.dives%3===0)neb({cmd:'award',kind:'leash',n:1});if(phase==='captured')phase='move';out.push((KD==='dark'?'DARK':'TEAR')+' r'+N);return out;}
+      if(KD==='rift'&&!bad.length){const pale=rN.filter(x=>isB(x));if(pale.length&&(inv.leash||0)>=spinCost(pale[0])){const nearest=pale.sort((a,b)=>dist(pQ,pR,...parseK(a))-dist(pQ,pR,...parseK(b)))[0];unclear(nearest);S.unwound++;out.push('unwind '+nearest);return out;}}
+      const tg=bad.length?[]:rN.filter(open).map(x=>[x,2]);
+      if(!tg.length){if(canRest()){out.push('circle '+N+' left: '+rN.filter(x=>!(KD==='dark'?cells[x].cap&&cells[x].kind==='dark':cells[x].rift)).length+(bad.length?' (spoiled: '+bad.length+')':''));rest();out.push('rest');}else out.push('stuck');return out;}
+      for(const[x]of tg){const[q,r]=parseK(x);if((inv.dial||0)>=1&&straight(q,r)&&!riftBetween(pQ,pR,q,r)&&dist(pQ,pR,q,r)*MC('mapStringCost')<=(inv.dial||0)&&x!==k){stringMove(q,r);S.strings++;out.push('string to '+x);return out;}}
+      const M2=getMoves();if(dry()||tired()||!M2.length){if(canRest()){out.push('circle '+N+' left: '+tg.length);rest();out.push('rest');}else out.push('stuck');return out;}
+      const dd2=m=>Math.min(...tg.map(([x])=>dist(m.q,m.r,...parseK(x))));M2.sort((a,b)=>dd2(a)-dd2(b));doMove(M2[0].q,M2[0].r);out.push('move');return out;}
     if(c&&open(k)&&c.v>0&&phase==='move'&&!rNbad.length){
       const tearHere=(rr<N-1&&!innerSafe(rr))||(rr===N-1&&gain(k)>=1);
       if(tearHere){jot('dive',{ring:rr,v:+c.v.toFixed(2)});const g=gain(k);riftCell(k,Math.random()*Math.PI,true,{rift:1},null);S.tears++;if(phase==='captured')phase='move';out.push('TEAR r'+rr+(rr===N-1?' +'+g+' of circle '+N:' (keeps circle '+rr+' open)'));return out;}
@@ -51,6 +63,7 @@ while(guard++<30000){
   const iv=await p.evaluate(()=>({b:Math.round(inv.bright),dial:inv.dial,leash:inv.leash,rings:ringMax()}));
   if(r.some(a=>!/^move/.test(a))){console.log(st.day,st.clock,JSON.stringify(iv),r.join(' | '));await p.evaluate(([d,c,iv,r])=>_S.TL.push({d,c,iv,r}),[st.day,st.clock,iv,r]);}
   await p.evaluate(()=>{if(clock===3&&_S.lastDay!==day){_S.lastDay=day;_S.clockN=0;}});
+  if(st.day!==globalThis._lastSaved){globalThis._lastSaved=st.day;const fs=require('fs');fs.writeFileSync(OUT,JSON.stringify({partial:true,fin:{S:await p.evaluate(()=>_S),day:st.day},jlog:await p.evaluate(()=>jlog)}));} // (saved each day, so a run cut short still has its record)
   await p.waitForTimeout(r.some(a=>/buy|rest/.test(a))?700:150);
 }
 const fin=await p.evaluate(()=>({S:_S,day,dayLog:dayLog.map(d=>({day:d.day,b:d.b,d:d.d,col:d.col})),inv}));const fs=require('fs');
