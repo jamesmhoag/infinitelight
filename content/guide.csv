@@ -200,9 +200,9 @@ Pass through | You can move through cleared hexes in a straight line.",The buoy 
 hubclear,surf,Clearing a hex,nova,Clean a surface and its hex is captured.,"Bright | Cleared the normal way, the hex turns white. Clearing takes no time: only a move does.
 Dark | Cleared by a Dark Remnant, the hex keeps its Dark Remnant. It takes no time, but the spill cannot spread past it.
 Return | Right-click the SURFACE CLEARED box to return to the map.",Paint cleared below remains cleared above.,Seen from above: it keeps its colour.,ev:map_clear
-hubmerge,surf,Merges,dark,Captured hexes that touch can merge.,"Triangle | 3 touching captured hexes: one ring less.
-Three Dark | 3 touching Dark Remnant hexes swirl together into one great Dark Remnant: three rings less.
-Hexagon | 7 captured hexes (a centre and its ring): three rings less.",Finished pools that touch can run together.,Seen three of them run together.,ev:map_merge
+hubmerge,surf,Merges,dark,Captured hexes that touch can merge.,"Triangle | 3 touching captured hexes run together into one shape.
+Three Dark | 3 touching Dark Remnant hexes swirl together into one great Dark Remnant, with three times the pull.
+Hexagon | 7 captured hexes (a centre and its ring) run together.",Finished pools that touch can run together.,Seen three of them run together.,ev:map_merge
 hubitems,surf,Items on the map,leash,Some items work on the map too (the dock at the bottom).,"Spindle | Unwinds a cleared hex back to an open surface; the value spreads over one more hex. A great Dark Remnant takes 3. On an open hex below 1.00 it winds it up to 1.00, held there until it is cleared.
 String | Move straight to any hex: 1 String per hex of distance, and no time passes (a dim fortune makes it take one).
 Weave | Joins bright hexes into a constellation (see Constellations).",Some of what has been bought works up here on the water as well.,,

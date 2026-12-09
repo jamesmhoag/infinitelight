@@ -557,7 +557,6 @@ aim.ring,Most of the pools in the first circle about the light are cleared now. 
 ring.bright,"The {0} circle of pale pools about the light closed, and fell in; the circles beyond drew in to take its place.","The {0} circle closed in light, and fell in; the rest drew in after it.",,,,
 ring.dark,"The {0} circle about the light closed in darkness, every pool of it darkened, and fell in just as a pale one does.","The {0} circle closed dark, and fell in.",,,,
 ring.rift,"A circle made entirely of tears fell in, and counted for nothing.",A circle of tears fell in.,,,,
-ring.full,"Every pool was cleared, and the whole spread fell into the light at once.",Everything fell in again.,,,,
 why.water,A bottle of water: the next crossing can be made on it instead of on the barrel.,-,,,,
 why.refill,"The barrel filled to the top, there and then.",-,,,,
 why.act5,With it the nib keeps five things alight at once instead of one; the work below should go a great deal quicker.,-,,,,
@@ -586,3 +585,4 @@ aim.ring2,"The first circle closes easily enough now. The second is twice the si
 sleep.after,Straight to the hammock after the falling-in; slept until {0}.,To the hammock after the falling-in. || Slept through what was left of the night.,,,,
 ring.nth,first || second || third || fourth || fifth || sixth,,,,,
 ring.won,"The {0} circle closed today. It took the whole of what I have learnt: an early start, tears placed just inside it so that each scoured three of its pools at once, and strings to cross the pale water without losing an hour. Next, the {1}.","Another circle further out today. Next, the {1}.",,,,
+ring.outer,"The {0} circle, the outermost, closed all the way round, and the whole spread fell into the light with it.","The {0} circle closed again, and everything with it.",,,,

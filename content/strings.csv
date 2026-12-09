@@ -84,8 +84,8 @@ map.dusk,Dusk,Surface Map,
 map.night,Evening,Surface Map,
 map.midnight,Midnight,Surface Map,
 map.hex_merge_rings_3,⬡ Hex Merge · Rings −3,Surface Map,
-map.three_dark_remnants_become,● Three Dark Remnants become one · Rings −3,Surface Map,
-map.merge_rings_1,△ Merge · Rings −1,Surface Map,
+map.three_dark_remnants_become,● Three Dark Remnants become one,Surface Map,
+map.merge_rings_1,△ Merge,Surface Map,
 map.descended_to_d,Descended to D{depth},Surface Map,depth = $0 — how deep you have descended
 map.day,{time} · Day {day},Surface Map,"time = $0 — the time of day
 day = $1 — the day number"
@@ -273,7 +273,6 @@ plural = $1 — ""s"" when more than one"
 map.wind_it_up_from,Wind it up from {value} to 1.00: 1 Spindle,Surface Map,value = $0 — the hex's value now
 map.go_straight_here_string,Go straight here: {cost} String{plural} · no time passes,Surface Map,"cost = $0 — Strings it takes (1 per hex of distance)
 plural = $1 — ""s"" when more than one"
-map.go.zero,turn reduced to zero,Surface Map,
 map.go.nomoves,no viable moves,Surface Map,
 map.item.youhave, · you have {amount},Surface Map,amount = $0 — how many of the item you have
 map.days.none,No day has ended yet,Surface Map,

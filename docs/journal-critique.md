@@ -268,6 +268,59 @@ Everything happens within one day, because midnight takes the map:
 - **The same words twice running** (two identical hauls after back-to-back dives) are said once, with both tallies kept.
 - **Silent alternatives** for the "out of reach before dark" lines.
 
+## Round 14 — merges no longer pull in; the third circle
+
+### Changes
+- **Merges are a shape, not a shrinking.** Three cleared pools that touch still run together, and three dark ones still become one great one with three times the pull. But merges no longer pull the spill in a circle, so clearing round the light can no longer end the map. The old `retractToTurn` and the "turn reduced to zero" game over are gone, and the card, guide and strings are reworded.
+- **Strings stop at capacity.** They come from dives: a pursuit held long enough, a point circling a still one under ORBIT, or a Lens globe's laps. Without the XACT room upgrade they stop at 10. The runs credit two per bright clear, capped by the chest as the game caps them.
+- **Every recorded run is a new game** (local save cleared, fresh name) and keeps a day-by-day timeline (`tools/playtest_circle.js`; the arguments are yield, days, file, circle and clock-smith turns a day).
+- **Journal:**
+  - The outermost circle closing is told as such: "The third circle, the outermost, closed all the way round, and the whole spread fell into the light with it." The line was "Every pool was cleared", which was not true.
+  - "Draws in" is gone from the merge notes.
+
+### The plan for circle 3
+1. **Keep the inner circles open.** Tear one pool of every circle inside the one before the target (for circle 3, one pool of circle 1). Otherwise a circle that closes falls in and shifts every circle out of place.
+2. **Tear the pools of circle 2 beside circle 3.** A corner of circle 2 scours three of circle 3's pools; an edge scours two. The tears also keep circle 2 itself from ever closing.
+3. **Dive circle 3's remaining pools in light.**
+4. **String between them.** Dives, tears and strings take no time at all.
+5. **Unwind a pale circle-2 pool with a spindle**, so that it can be torn as well.
+6. **When hemmed in, string out** to the open pool nearest the work.
+
+### Timelines (new game each run, seven days)
+
+**Circle 3 at a moderate yield (60 gems a pool)**
+
+| Day | Tears | Clears | Strings | Bought | Result |
+|---|---|---|---|---|---|
+| 1 | 7 | 7 | 7 | wake-up call, string | **closed by Morning** |
+| 2 | 7 | 6 | 5 | string | **closed by Morning** |
+| 3 | 5 | 7 | 6 | — | 2 pools short |
+| 4 | 4 | 6 | 5 | wake-up call, string | 6 short (hemmed in) |
+| 5 | 5 | 7 | 6 | spindle, wake-up call | 1 short |
+| 6 | 8 | 1 | 1 | rudder, wake-up call | **closed at Midnight** |
+| 7 | 7 | 6 | 5 | spindle, string | **closed by Morning** |
+
+**Circle 3 at the bot's yield (20 gems a pool)**
+
+| Day | Result |
+|---|---|
+| 1 | 6 pools short |
+| 2 | 1 short |
+| 3 | 3 short |
+| 4 | ice on circle 3, no attempt possible |
+| 5 | **closed by Morning** |
+| 6 | 4 short |
+| 7 | **closed by Morning** |
+
+**Circle 2 at a moderate yield, for comparison:** closed every day, often twice. Once the first one falls in, the old circle 3 is the new circle 2.
+
+### What it shows
+- **The third circle is a good week's goal.** A low-yield player gets it about day 5; a moderate one gets it on day 1 and then most days.
+- **Time hardly matters.** Dives, tears and strings cost no time, so whole campaigns happen at Morning, and the Clock smith was never needed. The Wake-up call was bought out of habit. The binding resources are **strings** (capacity 10 without the XACT upgrade) and **position** (hemmed in by your own pale water). If the clock should matter, a string or a tear could cost some of the hour.
+- **The purse is not the limit.** Strings, spindles and wake-up calls absorbed the gems; the purse stayed under 700. The Motor, the bright compartment and the string room were never reached at these yields. A player who dives more for gems than this plan does would reach them.
+- **Closing a circle ends the day at once** ("All of one kind… and the day is over"). After a Morning success, the rest of the day is spent asleep. Consider letting the day go on, or making the early close the reward (a bonus) rather than the cost.
+- **Ice and cold** can make a whole day impossible for the goal; that is fine as a hazard, but the Journal could note it as the reason.
+
 ## What remains (for the next pass)
 - ~~**The dive itself is still a count.**~~ (done in round 4) The sheets are where most of the play happens, but the surface only reports how many of each thing happened, not their order or the player's hand in them; the most vivid writing (a chain of collisions, a rescue from darkness) needs the surface to log its moments.
 - **Character.** The writer's holiday, the office left behind, are mentioned on the first page and in an occasional mood line; a longer run (a week) would want the person to change too — more at ease, more possessive of the place, homesick or not.

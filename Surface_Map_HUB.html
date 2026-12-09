@@ -226,13 +226,6 @@ function ring(n){if(!n)return[[0,0]];const res=[];let q=n,r=0;for(let d=0;d<6;d+
 function neighbors(q,r){return DIRS.map(([dq,dr])=>[q+dq,r+dr]);}
 function adjCaptured(q,r){for(const[nq,nr]of neighbors(q,r)){const c=cells[K(nq,nr)];if(c&&c.cap&&c.kind!=='dark')return true;}return false;} // (a bright clear keeps the hexes round it when the map draws in)
 
-function retractToTurn(){
-  const maxRing=turn;const toRemove=[];
-  for(const k in cells){const c=cells[k];if(c.isVoid||cellRing(c.q,c.r)<=maxRing||c.cap||c.isP)continue;toRemove.push(k);}
-  const actual=toRemove.filter(k=>!adjCaptured(cells[k].q,cells[k].r));
-  for(const k of actual){delete cells[k];totalCells--;}
-  
-}
 function addRing(n){for(const[q,r]of ring(n)){const k=K(q,r);if(n>1&&!neighbors(q,r).some(([a,b])=>{const c=cells[K(a,b)];return c&&cellRing(a,b)<n&&!(c.cap&&c.kind==='dark')&&!c.rift;}))continue; // a Dark Remnant clear holds the spill back: nothing spreads past it
   if(!cells[k]){cells[k]={q,r,v:0,cap:false,capVal:0,isP:false,mergeId:null,isVoid:false};totalCells++;}}}
 function dropSession(){ // the unfinished surface is thrown away (values changed, or a new map)
@@ -252,7 +245,7 @@ function detectMerges(){
   const capKeys=Object.keys(cells).filter(k=>{const c=cells[k];return c.cap&&!c.isVoid;});
   for(let i=0;i<capKeys.length;i++){const[q1,r1]=parseK(capKeys[i]);const n1=neighbors(q1,r1).map(([q,r])=>K(q,r)).filter(nk=>capKeys.includes(nk));for(let j=0;j<n1.length;j++){const[q2,r2]=parseK(n1[j]);for(let jj=j+1;jj<n1.length;jj++){const[q3,r3]=parseK(n1[jj]);if(dist(q2,r2,q3,r3)!==1)continue;const triKeys=[capKeys[i],n1[j],n1[jj]].sort();if(triKeys.some(tk=>{const tc=cells[tk];return tc&&tc.mergeId!=null;}))continue;const gid=mergeIdCounter++,d3=triKeys.every(tk=>cells[tk]&&cells[tk].kind==='dark');mergeGroups.push({id:gid,type:d3?'dark3':'tri',cells:[...triKeys]});for(const tk of triKeys)if(cells[tk])cells[tk].mergeId=gid;consolidateCaptures(triKeys,gid);
     if(d3){totalRed+=3;mergeFx.push({gid,t0:performance.now()});showMergeFlash(txt('map.three_dark_remnants_become'));}else{totalRed+=1;showMergeFlash(txt('map.merge_rings_1'));}}}} // three Dark Remnants swirl into one great one: three times the pull
-  if(totalRed>0){hubEvent('map_merge');turn-=totalRed;checkConstellations();if(turn<=0){phase='gameover';gameOverReason=txt('map.go.zero');return;}retractToTurn();redistribute();checkVoidAccess();}
+  if(totalRed>0){hubEvent('map_merge');checkConstellations();redistribute();checkVoidAccess();} // (merges are a shape on the water now: they no longer pull the spill in, so clearing round the light never ends the map)
 }
 function consolidateCaptures(mk,mid){const ks=new Set(mk);const tr=[];const ac=new Set();for(let i=0;i<captureOrder.length;i++){const e=captureOrder[i];if(e.keys.some(k=>ks.has(k))){tr.push(i);for(const k of e.keys)ac.add(k);}}for(const k of mk)ac.add(k);for(let i=tr.length-1;i>=0;i--)captureOrder.splice(tr[i],1);captureOrder.push({keys:[...ac],mergeId:mid});}
 function showMergeFlash(t){feed(t);} // (in the feed: nothing is said mid-screen)
