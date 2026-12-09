@@ -387,6 +387,56 @@ A tearing dive keeps what was netted before the sheet gave way. The runs now net
 7. **Apparel may be lost.** The shoes had to be bought a second time; if a wreck can take them, a loss that size (1,500 gems) with no warning reads as unfair, and the mast seat could be safe, like below deck. (To confirm.)
 8. **Spending versus saving.** A player who buys the daily conveniences (wake-up call, a spindle or two) never saves enough for the next tool. Nothing in the game shows a savings goal. The Journal's "On the shelves… some days' gathering away" is the only hint, and is now a standing line on the evening reckoning: **Saving toward**, listing what was wanted on the shelves, not yet bought, and how far off it is ("Alarm clock … some days' gathering away", or "within my means now").
 
+## Round 17: one string a day, catalogues, the drone, the wishlist
+
+### Dark clears block like bright clears
+This was already the rule. Moving onto or across a dark clear needs the bow tie, just as a bright clear needs the shoes (`getMoves` and `crossOK` treat the two alike). Dark circles were easy for a different reason: a dark clear doesn't make the pools beside it pale, so the buoy was never hemmed in by its own work. It also holds the spill back (`addRing`). Nothing passes through dark clears.
+
+### The test: circle 4 with one string move a day
+Four runs, each a new game over 7 days with moderate yield. Each run could make one string move a day (any length). Each also tried to buy Bright processing and to order from catalogues while away from the shops.
+
+| Plan | Best day (pools of circle 4 done, of 24) | Days circle 4 closed | Bought |
+|---|---|---|---|
+| Bright clears | 10 (day 1) | 0 | Armoire |
+| Bright clears + catalogue orders | 14 (day 3) | 0 | Armoire, room for 50 strings |
+| Tears | 9 (day 1) | 0 | a spindle, a Wake-up call |
+| Tears + catalogue orders | 8 (days 3 and 6) | 0 | a spindle, a Wake-up call |
+
+- **Circle 4 never closed.** The ceiling is time, not strings or gems.
+  - Circle 4 exists from Noon, which leaves four times of day before Midnight. Each move costs one.
+  - From each spot the buoy reaches two or three of circle 4's pools.
+  - That makes about 4 × 3 = 12, plus whatever the one string adds. The runs got 8 to 14.
+  - Closing 24 pools in a day needs about 8 to 10 spots, or about five more times of day.
+  - The map starts over at Midnight, so nothing carries into the next day.
+- **Boxed in.** Twice in the plain bright run (days 3 and 6), the buoy was hemmed in by pale pools and ice at Noon and did nothing all day. The shoes never came: at about 200 to 450 gems a day, 1,500 was out of reach in 7 days.
+- **Nothing was ordered and Bright processing was never bought.** The purse never had more than about 600 gems. Saving for the shoes came first, and the catalogue had nothing affordable left to spend on.
+- **What it would take with one string a day:** Clock smith hours (at least three back-turns, which is 900 gems), or a way to move that costs no time. That points to the base-movement gap (issue 1).
+
+### Base movement: proposals (not built)
+1. **Oars** (XACT, cheap): a few strokes a day. Each stroke moves one pool next to you and costs no time. Better oars give more strokes. This is the time-free move that isn't a string.
+2. **Riding the outflow:** a bright clear pushes the buoy one pool outward along the current, for free. Positioning becomes a choice made when diving.
+3. **Coming up elsewhere:** surface from a dive into an open pool next to the one dived. A dive becomes a move.
+4. **The Motor's second gear:** two pools per time of day in a straight line.
+5. **A tow:** an order's life preserver, or a duck, can pull the buoy a pool toward the shop it came from.
+
+### Morning wash (point 6): proposal (not built)
+Yesterday's collapses leave goods in the first circles as the spill clears at Twilight, Dawn and Morning:
+- a bright circle leaves gem flotsam;
+- a dark circle leaves spools of string;
+- a torn circle leaves spindles.
+
+They thin out as the morning goes on, so they must be gathered before Noon. That turns the idle morning (issue 6) into a gathering run, and closing a circle of one kind pays out in that kind's resource the next day.
+
+### Built this round
+- **Saving for something** (the Journal's hand-drawn box; *Saving toward* on the evening reckoning until bought).
+- Collectible goods drift toward the buoy's reach.
+- The Drone fetches goods out of reach.
+- Driver options: strings a day (`SLIM`), catalogue orders while away, opening deliveries in reach, Bright processing.
+
+### Issues added
+9. **Circle 4 is a one-day race.** The map resets at Midnight, so a far circle must close between Noon and Midnight. Without free moves that is impossible.
+10. **Income below the first tool.** One string a day means about 300 gems a day. Shoes, compartments and Bright processing are 3 to 5 days' saving each, and the catalogue is mostly unused for lack of a purse.
+
 ## What remains (for the next pass)
 - ~~**The dive itself is still a count.**~~ (done in round 4) The sheets are where most of the play happens, but the surface only reports how many of each thing happened, not their order or the player's hand in them; the most vivid writing (a chain of collisions, a rescue from darkness) needs the surface to log its moments.
 - **Character.** The writer's holiday, the office left behind, are mentioned on the first page and in an occasional mood line; a longer run (a week) would want the person to change too — more at ease, more possessive of the place, homesick or not.
