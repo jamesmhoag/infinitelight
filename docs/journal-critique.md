@@ -357,6 +357,36 @@ Everything happens within one day, because midnight takes the map:
   - A dark circle could cost something, since it is currently free.
 - **The spill's growth sets the pace for circles 4 and beyond.** Half the day is spent waiting for the circle to exist. A Clock smith time *forward* (rather than back) would be the tool for that; it exists, but the plan never had the gems for it on a dark or tear run.
 
+## Round 16 — crossing gear, farming before a tear, a bigger purse
+
+### Was there a tool for the bright plan?
+Yes. **Diamond-soled shoes** let you cross pale (bright) pools to the open pool beyond (`crossOK`); the bow tie crosses dark ones and the waders cross tears. But the shoes were nearly out of reach:
+- They were sold only at **THE PULSE**, a pop-up that opens only on a clear that yields at least 5 Pulsing, and that goes at midnight.
+- They cost **500 Pulsing**, which means a Pulsing compartment (900) plus 5,000 gems through XACT.
+- They required an **Armoire**, which only *drifts by on the lake*: after THE PULSE has been seen, at random, and it must be caught within about two pools.
+
+**Changes:** an **Armoire** (500 gems) and **Diamond-soled shoes** (1,500 gems) are now sold at XACT change on main street. The Armoire still drifts by too. The bow tie and the waders stay at THE PULSE.
+
+### Tears: farm first
+A tearing dive keeps what was netted before the sheet gave way. The runs now net about 70% of a full dive's take before tearing (`FARM`). As you noted, farming too far leaves no mass to tear. Tears now pay for themselves, so spindles and string room can be bought.
+
+### Results (new game each run, moderate yield, 7 days)
+- **Circle 4 in light:** **closed 9 times over days 2–6.** It closed twice a day on days 2, 3, 4 and 6, and once on day 5; day 5's second attempt ended 4 pools short, hemmed in. The kit bought was an Armoire, room for 50 strings, the bright compartment, the shoes (bought twice: the first pair was lost overboard) and the Clock smith's Morning twice.
+  - What made the difference was saving for the kit, not the shoes. **Room for 50 strings** (bought day 2) let the buoy fly out of its own pale water.
+  - The shoes were bought on day 5.
+  - Day 1 had ended 5 pools short with no moves and no straight string out.
+- **Circle 4 in tears (with farming):** still not closed in 7 days; it came within **2 pools on day 4** and **3 on day 5**. Spindles stayed the limit (never more than 2 in hand), because **the shops are only on main street**: a plan that works the fourth circle all day never sails back to buy them.
+
+### Design and engagement issues found so far
+1. **Strings decide everything.** Bright circles beyond the second are solved by string capacity (room for 50) more than by any choice on the water. Without strings the buoy boxes itself in. *(Noted earlier; still true.)*
+2. **One method dominates.** A dark circle needs no kit, crosses nothing and is never boxed in, so it is the easy way to the far circles. ("Free" in the last round meant this: it asked nothing of the purse or the kit.)
+3. **Shops only at the centre.** Working the outer circles means never restocking. The Drone (40,000) is the only remote buy. A cheap delivery, or a pop-up shop that sells strings and spindles on the outer circles, would let far plans resupply.
+4. **Kit behind pop-ups and chance.** Crossing gear and the bigger compartments sat behind pop-ups that vanish at midnight and a drifting Armoire. Moving the first tier to XACT fixed reachability, but the deep kit is still luck.
+5. **Free actions, scarce hours.** Dives, tears and strings take no time, so whole campaigns happen in one hour, and the clock matters only for crossings and for the spill to grow.
+6. **Waiting for the spill.** Circles 4 and beyond don't exist until Noon or later, so the morning is idle for a far goal. A time-*forward* purchase would make this a choice.
+7. **Apparel can be lost.** The shoes went overboard in a wreck and had to be bought again. A loss that size (1,500 gems) with no warning reads as unfair; the mast seat could be safe, like below deck.
+8. **Spending versus saving.** A player who buys the daily conveniences (wake-up call, a spindle or two) never saves enough for the next tool. Nothing in the game shows a savings goal. The Journal's "On the shelves… some days' gathering away" is the only hint, and is now a standing line on the evening reckoning: **Saving toward**, listing what was wanted on the shelves, not yet bought, and how far off it is ("Alarm clock … some days' gathering away", or "within my means now").
+
 ## What remains (for the next pass)
 - ~~**The dive itself is still a count.**~~ (done in round 4) The sheets are where most of the play happens, but the surface only reports how many of each thing happened, not their order or the player's hand in them; the most vivid writing (a chain of collisions, a rescue from darkness) needs the surface to log its moments.
 - **Character.** The writer's holiday, the office left behind, are mentioned on the first page and in an occasional mood line; a longer run (a week) would want the person to change too — more at ease, more possessive of the place, homesick or not.

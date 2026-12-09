@@ -1,6 +1,7 @@
 // A new game each run. Aims at closing circle N in light within a day, with the whole kit, and keeps a day-by-day timeline.
 // Plan: tear one pool of every circle inside N-1 first (so no inner circle can close and shift the rings), tear the pools of circle N-1 beside circle N (each scours up to three of N's pools), dive circle N's own pools in light, strings for moves that take no time, a spindle to unwind a pale pool of N-1 so it too can be torn; the Wake-up call, the Clock smith, and a Rudder/Motor to keep the helm through a tear.
-const KIND=process.argv[7]||'bright';const {chromium}=require('playwright');const Y=+process.argv[2]||60,DAYS=+process.argv[3]||7,OUT=process.argv[4]||'circle.json',N=+process.argv[5]||3,SPD=+process.argv[6]||2;
+const KIND=process.argv[7]||'bright',FARM=process.argv[8]!=null?+process.argv[8]:0.7; // FARM: of what a full dive would net, what is netted before letting the sheet tear (farm too far and there is not the mass left to tear)
+const {chromium}=require('playwright');const Y=+process.argv[2]||60,DAYS=+process.argv[3]||7,OUT=process.argv[4]||'circle.json',N=+process.argv[5]||3,SPD=+process.argv[6]||2;
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:1300,height:850}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.addInitScript(()=>{try{if(!sessionStorage.getItem('x')){localStorage.clear();localStorage.setItem('il_name_v1','Tester');sessionStorage.setItem('x',1);}}catch(e){}});
 await p.goto('http://localhost:8765/Surface_Map_HUB.html',{waitUntil:'load'});
@@ -12,20 +13,23 @@ while(guard++<30000){
   const st=await p.evaluate(()=>({day,clock,phase,asleep:!!asleep}));if(st.day>DAYS)break;
   if(st.phase==='collapse'||st.asleep){await p.waitForTimeout(100);continue;}
   if(st.phase==='gameover'){console.log('GAMEOVER',await p.evaluate(()=>day+' '+clock+' '+gameOverReason));break;}
-  const r=await p.evaluate(([Y,SPD])=>{const N=_N,out=[],S=_S;let budget=Math.round(inv.bright||0);
+  const r=await p.evaluate(([Y,SPD,FARM])=>{const N=_N,out=[],S=_S;let budget=Math.round(inv.bright||0);
     const buy=(id,why)=>{const it=shopItem(id);if(!it)return false;const pr=shopPrice(it,run);if(it.cur!=='bright'||budget<pr)return false;const s=shopList().find(x=>x.id===it.shop);if(!s||!s.lit||!shopHere(s.key))return false;budget-=pr;shopBuy(it);S.bought[id]=(S.bought[id]||0)+1;out.push('buy '+id+' '+pr+(why?' ('+why+')':''));return true;};
     const R=n=>ring(n).map(([q,r])=>K(q,r)).filter(x=>cells[x]),isB=x=>cells[x]&&cells[x].cap&&cells[x].kind!=='dark',open=x=>cells[x]&&!cells[x].cap&&!cells[x].isVoid&&!cells[x].flot&&!cells[x].ice,rg=x=>cellRing(...parseK(x));
     const rN=R(N),rNopen=rN.filter(open),rNbad=rN.filter(x=>cells[x].rift||cells[x].cap&&cells[x].kind==='dark'||cells[x].ice||cells[x].flot),gain=x=>neighbors(...parseK(x)).map(([q,r])=>K(q,r)).filter(y=>rg(y)===N&&open(y)).length;
     // the inner circles must never close (they would fall in and shift the rest): one tear in each keeps it open
     const innerSafe=n=>R(n).some(x=>cells[x].rift||cells[x].cap&&cells[x].kind==='dark');
     const has=id=>disc.has('up:'+id);
-    if(S.wakeDay!==day&&buy('wakecall','dawn start'))S.wakeDay=day;
+    const saving=_K==='bright'&&!has('shoes'); // (saving for the shoes: nothing else bought but the bare minimum)
+    if(!saving&&S.wakeDay!==day&&buy('wakecall','dawn start'))S.wakeDay=day;
     if(!has('chest_bright')&&budget>=900)buy('chest_bright','room in the chest');
+    if(_K==='bright'){if(!has('armoire'))buy('armoire','to dress from');if(has('armoire')&&!has('shoes'))buy('shoes','to cross pale water');}
+    if(_K==='rift'){if(!has('cap_leash50'))buy('cap_leash50','room for spindles');for(let i=(inv.leash||0);i<(has('cap_leash50')?30:10);i++)if(!buy('spindle'))break;}
     if(!has('cap_dial50')&&(inv.dial||0)>=8)buy('cap_dial50','room for strings');
-    if(!has('motor')&&!has('rudder'))buy('rudder','keep the helm through a tear');
-    if(!has('motor'))buy('motor','steady through tears and midnight');
-    for(let i=(inv.dial||0);i<(has('cap_dial50')?20:8);i++)if(!buy('string'))break;
-    for(let i=(inv.leash||0);i<6;i++)if(!buy('spindle'))break;
+    if(!saving&&!has('motor')&&!has('rudder'))buy('rudder','keep the helm through a tear');
+    if(!saving&&!has('motor'))buy('motor','steady through tears and midnight');
+    for(let i=(inv.dial||0);i<(saving?3:has('cap_dial50')?20:8);i++)if(!buy('string'))break;
+    if(!saving)for(let i=(inv.leash||0);i<6;i++)if(!buy('spindle'))break;
     {const left=Math.floor((24-clock)/3),need=Math.ceil(rNopen.length/2);if((S.clockN||0)<SPD&&S.clockDay!==day+':'+clock&&clock>=9&&clock<=18&&rNopen.length&&need>=left){const H={twilight:3,dawn:6,morning:9,noon:12,afternoon:15,dusk:18},back=CLOCK_HOURS[Math.max(0,CLOCK_HOURS.indexOf(clock)-1)],id=Object.keys(H).find(k=>H[k]===back);if(id&&buy(id,'turn the clock back an hour')){S.clockDay=day+':'+clock;S.clockN=(S.clockN||0)+1;}}}
     if(drinks<=1&&!bottle)buy('water');
     const k=K(pQ,pR),c=cells[k],rr=c?cellRing(c.q,c.r):0;
@@ -34,7 +38,7 @@ while(guard++<30000){
       const M0=getMoves().filter(m=>cellRing(m.q,m.r)<N);if(M0.length){const m=M0[(Math.random()*M0.length)|0];doMove(m.q,m.r);out.push('wait for the spill (circle '+N+': '+rN.length+' of '+6*N+')');return out;}}
     if(KD!=='bright'){ // a circle of tears, or a dark one: every pool of the circle itself, nothing else touched
       const bad=rN.filter(x=>KD==='dark'?(cells[x].rift||cells[x].cap&&cells[x].kind!=='dark'):(cells[x].cap&&cells[x].kind==='dark'));
-      if(c&&open(k)&&rr===N&&phase==='move'&&!bad.length){jot('dive',{ring:rr,v:+c.v.toFixed(2)});if(KD==='dark'){completeCaptureForCell(k,'dark',{},{pigment:300},null);S.clears++;}else{riftCell(k,Math.random()*Math.PI,true,{rift:1},null);S.tears++;}neb({cmd:'award',kind:'dial',n:2});S.dives=(S.dives||0)+1;if(S.dives%3===0)neb({cmd:'award',kind:'leash',n:1});if(phase==='captured')phase='move';out.push((KD==='dark'?'DARK':'TEAR')+' r'+N);return out;}
+      if(c&&open(k)&&rr===N&&phase==='move'&&!bad.length){jot('dive',{ring:rr,v:+c.v.toFixed(2)});if(KD==='dark'){completeCaptureForCell(k,'dark',{},{pigment:300},null);S.clears++;}else{const fb=Math.round(c.v*Y*FARM);riftCell(k,Math.random()*Math.PI,true,{rift:1},null);if(fb)neb({cmd:'award',kind:'bright',n:fb});S.tears++;}neb({cmd:'award',kind:'dial',n:2});S.dives=(S.dives||0)+1;if(S.dives%3===0)neb({cmd:'award',kind:'leash',n:1});if(phase==='captured')phase='move';out.push((KD==='dark'?'DARK':'TEAR')+' r'+N);return out;}
       if(KD==='rift'&&!bad.length){const pale=rN.filter(x=>isB(x));if(pale.length&&(inv.leash||0)>=spinCost(pale[0])){const nearest=pale.sort((a,b)=>dist(pQ,pR,...parseK(a))-dist(pQ,pR,...parseK(b)))[0];unclear(nearest);S.unwound++;out.push('unwind '+nearest);return out;}}
       const tg=bad.length?[]:rN.filter(open).map(x=>[x,2]);
       if(!tg.length){if(canRest()){out.push('circle '+N+' left: '+rN.filter(x=>!(KD==='dark'?cells[x].cap&&cells[x].kind==='dark':cells[x].rift)).length+(bad.length?' (spoiled: '+bad.length+')':''));rest();out.push('rest');}else out.push('stuck');return out;}
@@ -43,7 +47,7 @@ while(guard++<30000){
       const dd2=m=>Math.min(...tg.map(([x])=>dist(m.q,m.r,...parseK(x))));M2.sort((a,b)=>dd2(a)-dd2(b));doMove(M2[0].q,M2[0].r);out.push('move');return out;}
     if(c&&open(k)&&c.v>0&&phase==='move'&&!rNbad.length){
       const tearHere=(rr<N-1&&!innerSafe(rr))||(rr===N-1&&gain(k)>=1);
-      if(tearHere){jot('dive',{ring:rr,v:+c.v.toFixed(2)});const g=gain(k);riftCell(k,Math.random()*Math.PI,true,{rift:1},null);S.tears++;if(phase==='captured')phase='move';out.push('TEAR r'+rr+(rr===N-1?' +'+g+' of circle '+N:' (keeps circle '+rr+' open)'));return out;}
+      if(tearHere){jot('dive',{ring:rr,v:+c.v.toFixed(2)});const g=gain(k),fb=Math.round(c.v*Y*FARM);riftCell(k,Math.random()*Math.PI,true,{rift:1},null);if(fb){neb({cmd:'award',kind:'bright',n:fb});neb({cmd:'award',kind:'dim',n:fb*4});}neb({cmd:'award',kind:'dial',n:2});S.tears++;if(phase==='captured')phase='move';out.push('TEAR r'+rr+(rr===N-1?' +'+g+' of circle '+N:' (keeps circle '+rr+' open)'));return out;}
       if(rr>=N||rr<N-1&&innerSafe(rr)){const br=Math.round(c.v*Y),dm=br*4;jot('dive',{ring:rr,v:+c.v.toFixed(2)});completeCaptureForCell(k,'bright',{bright:br,dim:dm},{pigment:300},null);neb({cmd:'award',kind:'bright',n:br});neb({cmd:'award',kind:'dim',n:dm});neb({cmd:'award',kind:'dial',n:2});if(S.clears%3===2)neb({cmd:'award',kind:'leash',n:1});S.clears++;if(phase==='captured')phase='move';out.push('clear r'+rr+' +'+br);return out;}}
     // a pale pool of N-1 beside open pools of N: unwind it so it can be torn
     const tN1=R(N-1).filter(x=>open(x)&&gain(x)>=1);
@@ -59,7 +63,7 @@ while(guard++<30000){
     const M=getMoves();
     if(!M.length&&!tired()&&(inv.dial||0)>=1){let best=null,bd=1e9;for(const m in cells){const t=cells[m];if(!open(m)||m===k||!straight(t.q,t.r)||riftBetween(pQ,pR,t.q,t.r)||dist(pQ,pR,t.q,t.r)*MC('mapStringCost')>(inv.dial||0))continue;const d=Math.min(...tgts.map(([x])=>{const[q,r]=parseK(x);return dist(t.q,t.r,q,r);}));if(d<bd){bd=d;best=t;}}if(best){stringMove(best.q,best.r);S.strings++;out.push('string (escape) to r'+cellRing(best.q,best.r));return out;}}
     if(dry()||tired()||!M.length){if(canRest()){out.push(left());rest();out.push('rest'+(dry()?' (dry)':tired()?' (midnight)':' (no moves)'));}else out.push('stuck');return out;}
-    const dd=m=>Math.min(...tgts.map(([x,sc])=>{const[q,r]=parseK(x);return dist(m.q,m.r,q,r)-sc*0.3;}));M.sort((a,b)=>dd(a)-dd(b));doMove(M[0].q,M[0].r);out.push('move to r'+cellRing(M[0].q,M[0].r));return out;},[Y,SPD]);
+    const dd=m=>Math.min(...tgts.map(([x,sc])=>{const[q,r]=parseK(x);return dist(m.q,m.r,q,r)-sc*0.3;}));M.sort((a,b)=>dd(a)-dd(b));doMove(M[0].q,M[0].r);out.push('move to r'+cellRing(M[0].q,M[0].r));return out;},[Y,SPD,FARM]);
   const iv=await p.evaluate(()=>({b:Math.round(inv.bright),dial:inv.dial,leash:inv.leash,rings:ringMax()}));
   if(r.some(a=>!/^move/.test(a))){console.log(st.day,st.clock,JSON.stringify(iv),r.join(' | '));await p.evaluate(([d,c,iv,r])=>_S.TL.push({d,c,iv,r}),[st.day,st.clock,iv,r]);}
   await p.evaluate(()=>{if(clock===3&&_S.lastDay!==day){_S.lastDay=day;_S.clockN=0;}});
