@@ -584,7 +584,7 @@ function doMove(tq,tr){
   const ok=cells[K(pQ,pR)];if(ok)ok.isP=false;trawl((getMoves().find(m=>m.q===tq&&m.r===tr)||{}).path);
   const fr=cellRing(pQ,pR),fq=pQ,fr2=pR;playRec('⛵ '+tq+','+tr,'from '+pQ+','+pR+(tc.kind?' · '+tc.kind:''),'move');pQ=tq;pR=tr;tc.isP=true;buoyGo('sail');focusCam(true,1);jot('move',{q:tq,r:tr,fq,fr2,ring:cellRing(tq,tr),fr,v:+(tc.v||0).toFixed(2),...waterDrinkMove(ok),w:drinks+(bottle?1:0)+fridge});waterNear();if(tornado&&tornado.q===pQ&&tornado.r===pR)wxFling(); // (a move drinks; beside bright or the Point, the barrel fills)
   advanceTurn();if(!MP.on&&runBad(run,'slowmove')&&phase!=='collapse'&&phase!=='gameover')advanceTurn();if(phase==='collapse'){updateHint();saveMap();return;}if(phase!=='gameover')phase='move';
-  if(phase==='move'&&!tired()&&!getMoves().length){phase='gameover';gameOverReason=txt('map.go.nomoves');}
+  if(phase==='move'&&!tired()&&!getMoves().length&&!stringEscape()){phase='gameover';gameOverReason=txt('map.go.nomoves');}
   updateHint();saveMap();
 }
 let hintLine=['',''];
@@ -682,6 +682,7 @@ function unclear(k){ // Spindle: a cleared hex back to an open surface (the valu
   captureOrder=captureOrder.map(e=>({keys:e.keys.filter(x=>!ks.includes(x)),mergeId:e.mergeId})).filter(e=>e.keys.length);
   checkConstellations();redistribute();checkVoidAccess();
   feed(txt('map.unwound'),(big?txt('map.the_great_dark_remnant'):txt('map.the_hex_is_a')));updateHint();saveMap();}
+function stringEscape(){const n=inv.dial||0,c0=MC('mapStringCost');if(n<c0)return false;for(const k in cells){const c=cells[k];if(c.cap||c.isVoid||c.ice||c.flot||(c.q===pQ&&c.r===pR)||!straight(c.q,c.r))continue;const d=dist(pQ,pR,c.q,c.r);if(d*c0<=n&&!riftBetween(pQ,pR,c.q,c.r))return true;}return false;} // hemmed in, but a String can still take you out: not the end
 function stringMove(q,r){ // String: straight to any open hex, 1 per hex of distance, no time
   const c=cells[K(q,r)];if(!c||c.cap||c.isVoid||(q===pQ&&r===pR))return;if(!straight(q,r)){feed(txt('map.string'),txt('map.string_straight'),'no');return;}const d=dist(pQ,pR,q,r),n=d*MC('mapStringCost');
   if(riftBetween(pQ,pR,q,r)){feed(txt('map.string'),txt('map.rift_in_the_way'),'no');return;}
@@ -744,7 +745,7 @@ function shrinkRings(n,P){ // the rings past n close in: ring n+1 becomes ring 1
   cells[K(pQ,pR)].isP=true;buoyGo('sail');totalCells=Object.keys(cells).length;turn=Math.max(1,ringMax());
   checkConstellations();redistribute();checkVoidAccess();phase='move';
   if(!SCENE)focusCam(true); // (the camera goes in with your buoy, never to the middle)
-  if(phase==='move'&&!tired()&&!getMoves().length){phase='gameover';gameOverReason=txt('map.go.nomoves');}updateHint();saveMap();}
+  if(phase==='move'&&!tired()&&!getMoves().length&&!stringEscape()){phase='gameover';gameOverReason=txt('map.go.nomoves');}updateHint();saveMap();}
 let fireworks=[]; // a Win's fireworks: one over each hex of the new spill, its light reflected in the water under it
 function winDay(P){ // everything fell in: Midnight, the run's day logged as a Win, a new spill bursts out under fireworks (each hex stained with its particles as its burst goes off), and at Twilight a new day
   dayLog.push({day,end:'win',ring:0,b:dayCnt.b,d:dayCnt.d,win:true,col:dayCnt.col});dayCnt={b:0,d:0};hubEvent('map_end',[0,0,4]);clock=24;showTurn();

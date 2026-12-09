@@ -224,6 +224,50 @@ Circle 1 is a daily chore and circle 2 is out of reach, so the circles never bec
   - The day's chart lists only the marks it has, and its "worked below" crosses are larger.
   - More wordings for heat, tide, thirst, plans, the morning's paint and going farther out.
 
+## Round 13 — the goal: close the second circle
+
+### The plan (`tools/playtest_circle2.js`)
+Everything happens within one day, because midnight takes the map:
+1. **Tear the first circle's pools.** Each tear scours the three second-circle pools beside it, and two of its own neighbours, at once.
+2. **Dive the second circle's remaining pools in light.**
+3. **Use strings for moves that take no time**, including flying over the pale water that otherwise hems you in.
+4. **Get more of the day:** a Wake-up call for a Dawn start, and the Clock smith to turn the clock back an hour when the circle is short.
+5. **A Spindle unwinds a pale first-circle pool**, so that it too can be torn.
+6. **Rudder or Motor** to keep the helm through a tear. Without them a tear throws you outward.
+
+### Economy changes for it
+- **Strings:** 1 a hex, not 5 (`mapStringCost`), at 99 each (was 299). Room for 50 sold at XACT for 500.
+- **Spindles:** 3 to unwind, not 9 (`mapSpindleCost`), at 99 each (was 199). Room for 50 sold at XACT for 500.
+- **Clock smith:** a time of day costs 300 base (was 2,000), so one hour back is 600.
+- **Moved to XACT:**
+  - Water cooler, six drinks: 1,200 gems.
+  - Rudder: 500 gems.
+  - Motor: 1,500 gems, which also holds through midnight.
+
+### What happened
+- **Before the changes (and before strings counted as a way out):**
+  - Every day ended **one pool short**, with no strings left and the clock smith closed by the time the buoy got back to main street.
+  - One run ended in **game over: "no viable moves"**. Tearing the first circle brightens everything round the buoy, and with no moves left the map ends, even with strings in hand. **Fixed:** a string that can still take you out now counts as a way out (`stringEscape`).
+  - A **cold day put ice** on three of the second circle's pools, so it could not close that day.
+- **After the changes:**
+  - **The second circle closed at the bot's own yield (20 gems a pool), on day 1 by morning and again on day 2.** At a moderate yield (60) it closed on day 3.
+  - In real play a dive pays strings (the bot's first dive brought up ten), so the run credited two per dive to be safe.
+- **Then both runs ended in game over: "turn reduced to zero".** Every three cleared pools that touch merge, and each merge pulls the spill in by one circle (`detectMerges`). Clearing two circles round the light makes many merges, the spill shrinks to nothing, and the map ends the morning after the triumph. **This needs a decision:** treat a spill drawn in to nothing as a win and a new map, as clearing everything is, rather than a game over; or stop merges pulling in past the circle the buoy is on.
+
+### Journal, this round
+- **What is common goes without saying.**
+  - After eight times, a routine happening (a crossing, a dive, the barrel filling, the morning's heat) is no longer noted at all (`jnCommonN`); its tally still goes to the record at the foot of the page.
+  - Below, a kind seen in dive after dive (specks waking, stars forming, bursts) drops out of the story after four dives (`jnCommonDives`); rare things are always named.
+  - Some things are always kept: purchases, shops, letters, ducks, tears, darkness, weather and wrecks.
+- **The circles by number.** "The second circle of pale pools about the light closed, and fell in."
+- **New evening lines:**
+  - The second circle as the week's aim, while only the first has been closed (`aim.ring2`).
+  - When a new circle is won, what it took and what is next (`ring.won`).
+- **The tear reasoning corrected:** beside the circle, inside or out, never on it.
+- **Sleeping straight after the falling-in** is now told as the night's sleep ("To the hammock after the falling-in"), not as a day given up.
+- **The same words twice running** (two identical hauls after back-to-back dives) are said once, with both tallies kept.
+- **Silent alternatives** for the "out of reach before dark" lines.
+
 ## What remains (for the next pass)
 - ~~**The dive itself is still a count.**~~ (done in round 4) The sheets are where most of the play happens, but the surface only reports how many of each thing happened, not their order or the player's hand in them; the most vivid writing (a chain of collisions, a rescue from darkness) needs the surface to log its moments.
 - **Character.** The writer's holiday, the office left behind, are mentioned on the first page and in an occasional mood line; a longer run (a week) would want the person to change too — more at ease, more possessive of the place, homesick or not.
