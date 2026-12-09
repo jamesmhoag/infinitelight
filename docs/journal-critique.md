@@ -68,8 +68,47 @@ Method: simulated holidays (`tools/journal_scenarios.py`) for four ways of playi
 - Day totals in their own measure (`wday`); rubbish netted and seeds planted in the reckoning (`rem.garden`).
 - **Charts and plates drawn the width of the page** (shallow, 2.2 to 1), the pools round about drawn faintly, hour labels only at stations where something happened and only once per place, alternating above and below; the scale only on the barrel and a parcel.
 
+## Round 4 — the dive told, the writer grows, set pieces
+
+### Changes made
+- **The surface logs the dive as it went** (`surfaceTL`: what the hand did and what happened, in ten-second spells), carried to the map with the cleared sheet and into the Journal.
+- **The dive as a story** (`jDive`): the first dive in three spells (beginning, middle, end), the next two in two, then one line. Each spell gives the hand's work (`act.*`) and what came of it. A few events are named (`evs.*`); past sixty the sheet's state is summed up instead (`busy`). Rare events are always called out.
+- **The writer grows** in three stages (`<id>@2` from day 2, `<id>@3` from day 5, picked by `jWord`): shorter, surer, more at home. Each evening has a line about themself (`self`).
+- **Set pieces** (wide plates): the first sight of the place (`vista`, with the map), a star collapsing (`collapse`, with the first darkness), the buoy in section (`cutaway`, with the cabin), the shops round the light (`promenade`) and the ducks met (`ducks`), in the remarks.
+- **Labels are legible**: a paper-coloured halo, nudged apart when they collide, never under 12px.
+
+## Round 5–6 — extra-critical pass (writing, illustration, legibility)
+
+### Marked illegible or broken (all fixed)
+1. **Labels on top of one another**: on the collapse plate, "the colour, drawn in" and "its orange rim" were printed over each other. Moved apart.
+2. **A label run over by its own leader**: on the cabin section, "the desk and its map" was pushed off the edge and back across its leader line. Moved.
+3. **The game's toolbar and hint line showing through the bottom of the book** ("click to shine · right-click…" under Back/Next). The dock and HUD are now hidden while the Journal is open.
+4. **The record at the foot of a two-page spread cut off**, so the "Worked…" line was missing and only the last line showed. That band now grows to fit.
+5. **Captions, the record and the N.B. notes too faint or small**: captions went from .6em at 78% opacity to .68em in ink at 85%; the record went from 14px at 42% to 15px at 58% (still faint, as intended, but readable); N.B. notes went from .68em to .78em.
+6. **Blank card pages**: a card page that faces the day it was witnessed rendered empty whenever the game had not marked the rule as learnt. It now always shows.
+7. **Whole days missing**: a day with nothing new to discover (days 5 and 6 of a long holiday) was left out of the book entirely. Every day with a log is now written up.
+8. **Half-empty two-page spreads**: a page that overflowed into two columns filled the left one and left the right blank. The columns now balance, and wide plates and headings span both.
+
+### Writing
+- **Grammar**: "there was dozens of specks" (ph.1 now "the sheet showed…"); "a tear again and again", "five held perfectly still twice" and "a long pursuit once" (counted events now use their plural form, `{2} tears`, `{2} long pursuits`, and "once" is never said).
+- **Mechanics words**: "double-tapping" (now "a sharp double stroke of the nib"); shop signs in capitals read as shouting ("I called at CORNER STORE"; names are now written in title case, as in a sentence).
+- **Doubling**: "laid edge to edge, pools, each glowing: the glowing paint" (the vista note), "in toward the light… so near the light", "round the light against the sun to close in to the light" (the directions no longer name the light), "map on the desk… on the map" (the cabin note).
+- **Repetition**: "The usual:" opened every routine dive (now one of four openings); "The heat took extra water again; at this rate the barrel will not last" five times in one day (it now shortens, and is sometimes left unsaid); "a long session" with "I was below for" (durations now read both ways).
+- **Contradiction**: the net described as "gathering everything up", followed at once by "everything was gathered up of its own accord" (now "whatever was still lying on it then came up of its own accord").
+- **Numbers in a drawing**: the net sketch was labelled "304 gems / 702 embers". Labels are now words only; counts stay in the record.
+- **Fragments**: "Within a day's reach." standing alone (now "That too lay within a day's reach.").
+
+### Illustration
+- **The shops plate was a diagram** (an oval and three tiny huts). It is now a quay round the light: storefronts with striped awnings, doors and lit windows, pools of paint on the water between, and each sign lettered outward from its shop.
+- **The cabin section was cramped**, with labels crowding the dome. They have been redistributed.
+
+### Still to watch
+- The live card art (the scene canvases) is blank in the headless pipeline. That is a harness limit, not a game fault.
+- Long look lists still name "the light" several times in a sentence when several far pools are described together.
+- The card-from-the-falling-in sketch: its label still touches the card's edge.
+
 ## What remains (for the next pass)
-- **The dive itself is still a count.** The sheets are where most of the play happens, but the surface only reports how many of each thing happened, not their order or the player's hand in them; the most vivid writing (a chain of collisions, a rescue from darkness) needs the surface to log its moments.
+- ~~**The dive itself is still a count.**~~ (done in round 4) The sheets are where most of the play happens, but the surface only reports how many of each thing happened, not their order or the player's hand in them; the most vivid writing (a chain of collisions, a rescue from darkness) needs the surface to log its moments.
 - **Character.** The writer's holiday, the office left behind, are mentioned on the first page and in an occasional mood line; a longer run (a week) would want the person to change too — more at ease, more possessive of the place, homesick or not.
 - **Specimen plates for the ducks and the shops** (a chart of the shops round the light, with their hours as observed), as the book's equivalent of a naturalist's plates of fauna and settlements.
 - **Gurney-like vignettes**: the drawings are pen and wash line work; a painted full-width plate for the first sight of the light, or of the first darkness, would give the book its set pieces.

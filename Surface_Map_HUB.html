@@ -449,10 +449,10 @@ function riftWreck(k){ // you tore a Rift: your buoy is wrecked (things go overb
   if(!to)return false;buoy.under=false;buoy.dunk={t0:performance.now(),d:-1,ms:900};buoyTo(to[0],to[1],'sail');
   const L=lost.map(id=>(shopItem(id)||{n:id}).n).join(', ');wreckNote=[txt('map.wreck.rift'),(lost.length?txt('map.wreck.lost',L)+' ':'')+txt('map.wreck.rift_d')];feed(wreckNote[0],wreckNote[1],'no');jot('wreck',{n:lost.length});return true;}
 let wreckNote=null;
-function riftCell(k,ang,mine,evs){ // a Rift tore the surface: the hex is gone (a scar), and the open hexes beside it are brightened, cleared as a bright clear is (their value theirs, kept). Gone at Midnight (a new map). mine: you tore it (riftWreck)
+function riftCell(k,ang,mine,evs,tl){ // a Rift tore the surface: the hex is gone (a scar), and the open hexes beside it are brightened, cleared as a bright clear is (their value theirs, kept). Gone at Midnight (a new map). mine: you tore it (riftWreck)
   const c=cells[k];if(!c||c.cap||c.isVoid)return;const lost=c.v;Object.assign(c,{isVoid:true,v:0,rift:{a:ang||0,t0:performance.now()}});
   for(const[q,r]of neighbors(c.q,c.r)){const nk=K(q,r),n=cells[nk];if(!n||n.isVoid||n.cap)continue;Object.assign(n,{cap:true,capVal:n.v,kind:'bright',shop:null,tally:{}});delete n.shot;delete n._im;dayCnt.b++;score=Math.round((score+n.v)*100)/100;captureOrder.push({keys:[nk],mergeId:null});clearFx[nk]={t0:null};}riftFxAdd(k,[]);
-  pool=Math.max(0,pool-lost);nebulaCellKey=null;phase='captured';detectMerges();redistribute();feed(txt('map.rift'),txt('map.rift_tore'));jot('rift',{ring:cellRing(...parseK(k)),ev:evs||null});if(!(mine&&!SCENE&&!MP.on&&riftWreck(k)))riftEvict(k);dangerift();if(ringCheck()){updateHint();saveMap();return;}updateHint();saveMap();}
+  pool=Math.max(0,pool-lost);nebulaCellKey=null;phase='captured';detectMerges();redistribute();feed(txt('map.rift'),txt('map.rift_tore'));jot('rift',{ring:cellRing(...parseK(k)),ev:evs||null,tl:tl||null});if(!(mine&&!SCENE&&!MP.on&&riftWreck(k)))riftEvict(k);dangerift();if(ringCheck()){updateHint();saveMap();return;}updateHint();saveMap();}
 function dangerift(){ // the dim fortune Dangerift (checked after every clear, of any kind): a bright clear beside a Rift is removed, a dark one becomes Rift too, and so on
   if(!runBad(run,'dangerift'))return;let n=0,more=true;const now=performance.now();
   while(more){more=false;for(const k in cells){const c=cells[k];if(!c.rift)continue;for(const[q,r]of neighbors(c.q,c.r)){const nk=K(q,r),d=cells[nk];if(!d||!d.cap||d.isVoid)continue;
@@ -468,9 +468,9 @@ function riftsDraw(now){ // every Rift's scar, in the Dark Remnant's pulsing glo
     for(const b of ns){const id=a<b?a+'|'+b:b+'|'+a;if(done.has(id))continue;done.add(id);const[x0,y0]=ctr(a),[x1,y1]=ctr(b),dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1,ea=nb(a).length===1?HEX*0.75:0,eb=nb(b).length===1?HEX*0.75:0; // side by side: one edge, out past each end
       riftStripe(P,[[x0-dx/l*ea,y0-dy/l*ea],[x1+dx/l*eb,y1+dy/l*eb]],w*1.4,seed(a)+seed(b),HEX*0.3,true);}}
   drawRiftGlow(mctx,P,now,HEX/160);}
-function completeCaptureForCell(cellKey,kind,tally,evs){
+function completeCaptureForCell(cellKey,kind,tally,evs,tl){
   const c=cells[cellKey];if(!c||c.cap)return;
-  c.cap=true;c.capVal=c.v;c.kind=kind;c.shop=null;c.tally=tally||{};popPlace(cellKey);if(kind!=='dark')waterFill('clear');delete c.shot;delete c._im;if(kind==='dark')dayCnt.d++;else dayCnt.b++;jot('clear',{kind:kind==='dark'?'dark':'bright',v:+(c.v||0).toFixed(2),ring:cellRing(c.q,c.r),ev:evs||null,t:jotTally(tally)});
+  c.cap=true;c.capVal=c.v;c.kind=kind;c.shop=null;c.tally=tally||{};popPlace(cellKey);if(kind!=='dark')waterFill('clear');delete c.shot;delete c._im;if(kind==='dark')dayCnt.d++;else dayCnt.b++;jot('clear',{kind:kind==='dark'?'dark':'bright',v:+(c.v||0).toFixed(2),ring:cellRing(c.q,c.r),ev:evs||null,tl:tl||null,t:jotTally(tally)});
   score=Math.round((score+c.v)*100)/100;
   captureOrder.push({keys:[cellKey],mergeId:null});
   phase='captured';
@@ -1575,7 +1575,7 @@ window.addEventListener('message',e=>{
     if(currentView==='overlay'){currentView='map';showNeb(false);if(shopUI)renderShop();cabinBack();evPump();}}
   else if(m.type==='hint')feed(m.a,m.b,'hint'); // something pointed at in the Guide / Status over the map: said in the map's feed
   else if(m.type==='buoy')buoyLoad(); // its name or colour changed (Status & collections → Buoy)
-  else if(m.type==='cleared'){if(MP.role==='guest')mpSend('cleared',{key:m.key,kind:m.kind,tally:m.tally,ang:m.ang});else if(m.kind==='rift')riftCell(m.key,m.ang,true,m.evs);else completeCaptureForCell(m.key,m.kind,m.tally,m.evs);}
+  else if(m.type==='cleared'){if(MP.role==='guest')mpSend('cleared',{key:m.key,kind:m.kind,tally:m.tally,ang:m.ang});else if(m.kind==='rift')riftCell(m.key,m.ang,true,m.evs,m.tl);else completeCaptureForCell(m.key,m.kind,m.tally,m.evs,m.tl);}
   else if(m.type==='frame'){if(MP.on)netOut({t:'frame',url:m.url});} // my surface, for everyone watching
   else if(m.type==='mpSpend'){if(MP.on)netOut({t:'spend',kind:m.kind,n:m.n},m.pid);} // a friend used their item in my surface: it comes off theirs
   else if(m.type==='mpGot'){if(MP.on)netOut({t:'got',kind:m.kind,n:m.n},m.pid);} // what a friend collected in my surface: theirs

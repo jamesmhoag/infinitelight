@@ -16,6 +16,7 @@ def scenario(name,seed,days,style):
         else:
             E(d,3,'day',pct=R.choice([-12,-4,0,3,8,18,25]));E(d,3,'batt',left=max(0,6-d),off=0,per=1) if style.get('batt') else None
         E(d,3,'tod',ring=1,fog=0);E(d,6,'tod',ring=2,fog=0);E(d,9,'wake');water=3
+        if d==style.get('cabin',1): E(d,9,'cabin');found(d,'ev:cabin')
         far=1
         for c in (9,12,15,18,21):
             # weather
@@ -47,7 +48,19 @@ def scenario(name,seed,days,style):
                 for k in ['surface','pigment','dim','point','bright']+[k for k in ev if k not in('pigment','dim','point','bright')]:
                     if k=='surface' or ev.get(k): found(d,'ev:'+k)
                 if not seen_sheet: found(d,'g_dab');found(d,'g_goal');seen_sheet=True
-                E(d,c,'clear',kind='dark' if dark else 'bright',v=1.2,ring=ring,ev=ev,t={} if dark else tl)
+                nb=R.randint(5,40);TL={}
+                acts=style.get('acts',['dab','wipe','dbl','mop','net'])
+                for b in range(nb):
+                    o={};ph=b/nb
+                    a1=acts[0] if ph<0.3 else R.choice(acts)
+                    o[a1]=R.randint(2,30)
+                    if ph>0.7:o['net']=R.randint(3,20)
+                    TL[b]=o
+                for k,n in ev.items():
+                    for _ in range(min(n,60)):
+                        b=min(nb-1,int(abs(R.gauss(0.5,0.25))*nb)) if k not in('dark','rift','duck') else int(nb*R.uniform(0.6,0.95))
+                        TL[b]['ev:'+k]=TL[b].get('ev:'+k,0)+max(1,n//60)
+                E(d,c,'clear',kind='dark' if dark else 'bright',v=1.2,ring=ring,ev=ev,t={} if dark else tl,tl={str(k):v for k,v in TL.items()})
                 found(d,'ev:cleared' if not dark else 'ev:dark');found(d,'ev:map_clear')
                 if not dark:E(d,c,'water',s='fill',why='clear',max=3);water=3
                 if R.random()<0.1:E(d,c,'rift',ring=ring,ev={'point':R.randint(1,4)});found(d,'ev:rift')
@@ -59,9 +72,9 @@ def scenario(name,seed,days,style):
                 E(d,c,'trash',m=R.choice(['paper','glass','plastic']));E(d,c,'trash',m=R.choice(['metal','fabric']))
                 if R.random()<0.4:E(d,c,'seed')
                 if R.random()<0.5:E(d,c,'feed',m='paper')
-            if R.random()<0.12:
+            if R.random()<style.get('bottle',0.12):
                 if R.random()<0.6:E(d,c,'letter',f=R.choice(['A friend','M.','The cartographer']),t=R.choice(['I left the lamp burning in case anyone','Do not trust the tide past the third','If you are reading this, the light is']))
-                else:E(d,c,'bduck',n=R.choice(['Classic','Mallard','Rubber Ducky']),nw=1);found(d,'ev:map_bottle')
+                else:E(d,c,'bduck',n=R.choice(['Classic','Mallard','Rubber Ducky','Glitter Duck','Captain Quack']),nw=1);found(d,'ev:map_bottle')
             # move
             if c<24 and water>0:
                 fq,fr=q,r;out=style.get('out',0.5)
@@ -89,8 +102,8 @@ def scenario(name,seed,days,style):
         E(d,24,'end',how='midnight')
         if R.random()<0.5:E(d,24,'sing',n=R.choice(['The Long Exposure','Bright Ledger','Two Hands']))
     return dict(name=name,jlog=L,jd=jd)
-S=[scenario('homebody',11,3,dict(out=0.25,shop=0.7,dive=0.6,looks=1)),
-   scenario('voyager',22,3,dict(out=0.9,shop=0.1,dive=0.35,looks=3,wx=0.25)),
+S=[scenario('homebody',11,6,dict(out=0.25,shop=0.7,dive=0.6,looks=1,acts=['dab','dab','mop','net'],bottle=0.3,cabin=2)),
+   scenario('voyager',22,3,dict(out=0.9,shop=0.1,dive=0.35,looks=3,wx=0.25,acts=['wipe','dbl','net'])),
    scenario('storm',33,3,dict(storm=1,wx=0.5,dive=0.5,rare=0.25,batt=1)),
    scenario('gardener',44,3,dict(garden=1,shop=0.5,dive=0.5,rare=0.2))]
 json.dump(S,open(sys.argv[1],'w'))
