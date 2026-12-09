@@ -180,6 +180,50 @@ With those two fixed the week has a spine: water, then the nib, then a compartme
   - "and very nearly within my means" (a stray "and").
   - The aim line repeated every evening; it is now said at most twice.
 
+## Round 12 — tears, the farthest circle, the retuned chest
+
+### A caveat on the earlier play tests
+Those runs decided each dive's outcome on the map (bright, sometimes dark) and never went through the sheet itself, so they never tore. In real play a dive tears almost every time, which is the base game's behaviour. The tear runs below make the tear a deliberate choice instead (`tools/playtest_tears.js`).
+
+### The tear strategy
+A tear scours every open pool around it bright at a stroke, but the torn pool is lost. So to close a circle, tear the pools just *outside* it, or *inside* it if the inner circle is not the aim, and dive the circle's own pools in light. A pool beside the first circle, torn, brightens three of the second circle's. The runs aimed at circle 1, 2 and 3 with this rule:
+- **Circle 1** closed in light every day, in every run, with or without tears. Six dives round the light, where the water is, do it.
+- **Circle 2 never closed** in three days of trying (9 tears, up to 20 pools pale in a day). The reasons:
+  1. **About seven crossings a day.** Circle 2 has 12 pools. Tearing alternate pools of circle 1 covers nine of them (a pool brightened by a tear cannot itself be torn), and the last three must be dived. With the crossings between, that is the whole day, if nothing goes wrong.
+  2. **Hemmed in.** After a tear you surface past its bright fringe, and without crossing gear (diamond-soled shoes, 500 beaters) cleared pools cannot be crossed, so the buoy gets boxed out of the circle it is working.
+  3. **One dark or torn pool in the circle spoils it** for the day.
+  4. **Midnight takes everything.** A new spill every morning, so a circle cannot be built over two days.
+  5. **A tear you make wrecks your mounts** (the spotlight went overboard).
+- **The farthest the buoy reached was circle 5.** The largest circle *closed* was circle 1.
+
+### Shop items bought (per run, 3–5 days)
+- **At a skilled yield:** 5 items: a wake-up call, magnetic by the lot, nib shine 1→5, a weave and the bright compartment (after the retune).
+- **At the bot's yield:** 1 item (nib shine). Nothing else was ever affordable.
+- **Never in reach in any run:** Bright Ideas, and with it the seed, the nets and the crossing gear's exotic price. Its pop-ups go at midnight.
+
+### Economy retune
+- **The chest's first steps are on main street, at XACT change.** A Bright compartment of 9,999 costs 900, then 99,999 costs 9,000. Magnetic, Neutron and Pulsing compartments (999 each) cost 900.
+- **Bright Ideas keeps the top tier:** the Bright compartment of 9,999,999 now costs 90,000, holdable in 99,999 (it was 2,000,000, more than could ever be held).
+- **The exotic compartments of 9,999 cost 9,000** (they were 50,000).
+- **Checked on the real map:** buying the compartment raises the Bright cap from 999 to 9,999, and gems past 999 are then kept.
+
+### What the circle game needs (suggestions)
+Circle 1 is a daily chore and circle 2 is out of reach, so the circles never become the week's arc. Any one of these would change that:
+1. **Keep cleared pools across midnight** (or some of them, or a fraction of their brightness), so a circle can be built over days.
+2. **Let a ring of tears and bright pools count as bright**, so tearing is a tool, not a risk.
+3. **Make crossing gear cheap or common early** (or let a tear's bright fringe be crossable), since boxing yourself in is the commonest dead end.
+4. **Put the seed and the nets on main street at low rank** once Bright Ideas has been seen once.
+
+### Journal, this round
+- **Tears as a tool** (`rem.tearsense`): the first evening the writer has torn a sheet while working on a circle, they reason that a tear outside the circle clears its neighbours at a stroke, and that one inside spoils it.
+- **Fixed:**
+  - A tear was told twice ("Another tear…" then "Once, the sheet split…").
+  - A `-` (say nothing) leaked onto the page as a bare dash when the singular form was the silent one.
+  - Shop names in capitals as part of their style ("XACT", "The PULSE", "Premium NEUTRINOS") are kept; all-capital signs still read in title case.
+  - Understood things are set down in full once, then briefly. This was the biggest remaining source of repetition: one book went from many repeats to 87% distinct sentences.
+  - The day's chart lists only the marks it has, and its "worked below" crosses are larger.
+  - More wordings for heat, tide, thirst, plans, the morning's paint and going farther out.
+
 ## What remains (for the next pass)
 - ~~**The dive itself is still a count.**~~ (done in round 4) The sheets are where most of the play happens, but the surface only reports how many of each thing happened, not their order or the player's hand in them; the most vivid writing (a chain of collisions, a rescue from darkness) needs the surface to log its moments.
 - **Character.** The writer's holiday, the office left behind, are mentioned on the first page and in an occasional mood line; a longer run (a week) would want the person to change too — more at ease, more possessive of the place, homesick or not.
