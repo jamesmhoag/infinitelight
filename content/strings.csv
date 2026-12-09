@@ -1197,6 +1197,7 @@ journal.map,"How everything becomes everything else. Point at a step to read it;
 journal.ch.days,"My days, each in its turn: what I did, and each thing I came upon as I came upon it. What each thing is follows, chapter by chapter.",the Journal,
 journal.day,Day {0},the Journal,
 jn.head,Day {0} · {1},the Journal (my words),0 = the day; 1 = the time of day
+jn.fig,Fig. {0}.,the Journal (my words),"0 = the figure's number, through the book"
 jn.and,and,the Journal (my words),
 jn.tod.3,small hours,the Journal (my words),
 jn.tod.6,dawn,the Journal (my words),
