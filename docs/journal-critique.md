@@ -371,7 +371,7 @@ Yes. **Diamond-soled shoes** let you cross pale (bright) pools to the open pool 
 A tearing dive keeps what was netted before the sheet gave way. The runs now net about 70% of a full dive's take before tearing (`FARM`). As you noted, farming too far leaves no mass to tear. Tears now pay for themselves, so spindles and string room can be bought.
 
 ### Results (new game each run, moderate yield, 7 days)
-- **Circle 4 in light:** **closed 9 times over days 2–6.** It closed twice a day on days 2, 3, 4 and 6, and once on day 5; day 5's second attempt ended 4 pools short, hemmed in. The kit bought was an Armoire, room for 50 strings, the bright compartment, the shoes (bought twice: the first pair was lost overboard) and the Clock smith's Morning twice.
+- **Circle 4 in light:** **closed 9 times over days 2–6.** It closed twice a day on days 2, 3, 4 and 6, and once on day 5; day 5's second attempt ended 4 pools short, hemmed in. The kit bought was an Armoire, room for 50 strings, the bright compartment, the shoes (on day 5, and again on day 7, when the game no longer showed them as owned; whether they were lost in a wreck or the first purchase did not take is not yet confirmed) and the Clock smith's Morning twice.
   - What made the difference was saving for the kit, not the shoes. **Room for 50 strings** (bought day 2) let the buoy fly out of its own pale water.
   - The shoes were bought on day 5.
   - Day 1 had ended 5 pools short with no moves and no straight string out.
@@ -384,7 +384,7 @@ A tearing dive keeps what was netted before the sheet gave way. The runs now net
 4. **Kit behind pop-ups and chance.** Crossing gear and the bigger compartments sat behind pop-ups that vanish at midnight and a drifting Armoire. Moving the first tier to XACT fixed reachability, but the deep kit is still luck.
 5. **Free actions, scarce hours.** Dives, tears and strings take no time, so whole campaigns happen in one hour, and the clock matters only for crossings and for the spill to grow.
 6. **Waiting for the spill.** Circles 4 and beyond don't exist until Noon or later, so the morning is idle for a far goal. A time-*forward* purchase would make this a choice.
-7. **Apparel can be lost.** The shoes went overboard in a wreck and had to be bought again. A loss that size (1,500 gems) with no warning reads as unfair; the mast seat could be safe, like below deck.
+7. **Apparel may be lost.** The shoes had to be bought a second time; if a wreck can take them, a loss that size (1,500 gems) with no warning reads as unfair, and the mast seat could be safe, like below deck. (To confirm.)
 8. **Spending versus saving.** A player who buys the daily conveniences (wake-up call, a spindle or two) never saves enough for the next tool. Nothing in the game shows a savings goal. The Journal's "On the shelves… some days' gathering away" is the only hint, and is now a standing line on the evening reckoning: **Saving toward**, listing what was wanted on the shelves, not yet bought, and how far off it is ("Alarm clock … some days' gathering away", or "within my means now").
 
 ## What remains (for the next pass)
