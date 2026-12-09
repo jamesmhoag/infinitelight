@@ -138,6 +138,48 @@ Method: simulated holidays (`tools/journal_scenarios.py`) for four ways of playi
 
 **Signs of a good loop already there:** the half-seen things, the weather days (the storm holiday found 8 to 14 things a day for three days, because storms force new situations), and the gardener's planting, which makes cleared and darkened water matter afterwards. Those are the threads worth pulling.
 
+## Round 10 — playing it for real: the shops, the circles, the plant
+
+### How it was played
+- **A real dive** (`tools/playtest_dive.js`): the actual sheet, played by a bot at 8× speed, waking specks one at a time, then going after the remaining sleeping ones.
+- **A real map** (`tools/playtest_holiday.js`): real moves, water, shop prices, rings, the plant and midnight, over 4–7 days. Each dive is resolved at a chosen yield: 20 gems for a full pool (what the bot managed) or 300–400 (a skilled player, about 15–20 times that).
+- **Each item's outcome forced** (`tools/playtest_items.js`): plant, feed and bloom; a constellation; crossing gear.
+
+### What happened
+- **Yields are tiny at first.** The bot's first dive ran two minutes at 8× and brought up 22 gems and 140 embers, with the nib holding one thing alight at a time. Pool values on a map run from about 1.0 near the light to 0.16 at the edge, so a day near the light gives about 50 gems at that skill. The second dive went to darkness with nothing kept. Lost captures were common (eight half-seen effects in one dive), which is good for the Journal.
+- **The first circle closes by itself.** Clearing the six pools about the light, which is where the water is, collapsed ring 1 in light on day 1 in every run. Closing it in darkness the next day also worked. Neither left a lasting change on the map (the next day is a new spill), and the reward is only the count.
+- **Things you can buy early:** Bottle of water (49), Nib shine 1→5 (100), Wake-up call (150), Magnetic by the lot (100), Spindle (199), Weave (599). All were reachable on day 1 at a skilled yield. At the bot's yield even water was a day's work.
+- **The chest is a dead end.** Bright, Dim and the exotic relics share one chest of 999 until compartments are bought, and a bright compartment that holds more (99,999) costs 20,000, which can never be held. The skilled runs stalled at exactly 999 gems with 10,000–22,000 embers and nothing to spend them on. Unreachable as a result: **Recycling plant seed (2,500)**, Alarm clock (5,000), Trolling net (10,000), Drone (40,000), every compartment of 2,000 or more and most of the hull.
+- **Bright Ideas never stood within reach.** The pop-up shops (Bright Ideas, Dim's, the exotic shops, Custom Hulls) open on a clear that gave enough, but they go with the spill at midnight. Main street holds only the Corner Store, the Clock smith, XACT and INFINITE LINE. A player who has not happened to clear the right pool never sees the seed for sale.
+- **The plant works, and pays hugely.** A seed on a darkened pool beside the buoy, fed five scraps of paper, bloomed at midnight and was picked: **+500,000 embers** (merged pool, tier 2). That is the biggest payout the game has, behind the item that cannot be bought.
+- **Constellations work.** Three cleared pools and three weaves made one, and it paid five prisms the next time of day.
+- **Clearing every pool beside you traps you.** With all six neighbours cleared, there are no moves unless you wear crossing gear (shoes, 500 beaters). The exotics that gear costs were never gathered in the bot's play.
+
+### What it means for the loop
+The shops are the answer to every difficulty the days throw up: thirst (water, the ice-box, the barrel), the tide (anchor), the dark water (bow tie, seed), slowness below (nib shine, nets), being hemmed in (shoes, waders). Without them nothing seems worth doing, because the gathering has no use. But the path to them is broken in two places:
+1. **The 999 chest.** Either a compartment of moderate size (say 9,999 for about 900 gems) should be within reach, or prices above 999 should be payable from embers or the exotics.
+2. **The pop-up shops vanish at midnight.** Bright Ideas (seeds, nets, compartments) should keep a place on main street once found, or be promised ("Coming soon") as XACT-style regulars, so that what the player saw on the shelves can be worked toward.
+
+With those two fixed the week has a spine: water, then the nib, then a compartment, then a seed, then the first flower (a fortune in embers), then the gear to cross cleared and darkened water and reach the outer circles. Each step is a goal the Journal can name the evening before.
+
+### What the Journal does with it now
+- **On the shelves.** Opening a shop notes what catches the eye and is still beyond the purse, with no numbers: "On the shelves: “Recycling plant seed”, some days' gathering away." A margin note says what it would answer (`shop.want`, `want.far`, `why.<item>`).
+- **What a purchase is for**, the first time it is bought ("An anchor for the hull: with it down, the tide cannot carry me off while I rest.").
+- **What the shops are for** (`rem.shopsense`): the evening the writer first buys or wants something, they see that each thing answers a difficulty already met, and that this is what the gathering is for.
+- **An aim** (`aim.ring`): with most of the first circle cleared, the writer wants to see what finishing it does. A circle falling in is now logged (`jot('ring')`) and told (`ring.bright`, `ring.dark`, `ring.rift`, `ring.full`).
+- **Purchases carry their price** (`jot('buy',{p,cur})`). The day's end carries the purse (`jot('end'|'sleep',{purse})`).
+
+## Round 11 — the end of the day
+
+- **The evening reckoning** (it was "remarks"). After the account, what was learnt and the writer's temper, every thing still only half seen (from any day, until it is caught), then the **ledger**: what was brought up today, what was paid out (each purchase and its price in the writer's own name for the currency), and what is in hand at nightfall. It is ruled with dotted leaders, in the hand and at full size.
+- **Leafing through at night.** When midnight passes, the Journal opens by itself before sleep (`openGuide(true)` → `jNightly`). It turns through every page of the days not yet read, each held until its notes are written in, which is quicker than reading by hand (`jnAutoPageMs`, `jnAutoDwellMs`), and stops at the first page of the evening reckoning. Any touch stops it. Closing the book, you sleep, and then the day's cards are dealt (`nightSleep`, `nightSing`). It can be switched off with `jnNightly`.
+- **Fixed on review:**
+  - The specimen plate's labels were nudged up onto the drawings; they now sit in two rows.
+  - "Went down the hatch to a little six-sided cabin down the hatch."
+  - "Also “Recycling plant seed”" when it was the first thing noticed on that visit.
+  - "and very nearly within my means" (a stray "and").
+  - The aim line repeated every evening; it is now said at most twice.
+
 ## What remains (for the next pass)
 - ~~**The dive itself is still a count.**~~ (done in round 4) The sheets are where most of the play happens, but the surface only reports how many of each thing happened, not their order or the player's hand in them; the most vivid writing (a chain of collisions, a rescue from darkness) needs the surface to log its moments.
 - **Character.** The writer's holiday, the office left behind, are mentioned on the first page and in an occasional mood line; a longer run (a week) would want the person to change too — more at ease, more possessive of the place, homesick or not.

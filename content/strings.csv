@@ -1199,7 +1199,7 @@ journal.day,Day {0},the Journal,
 jn.head,Day {0} · {1},the Journal (my words),0 = the day; 1 = the time of day
 jn.fig,Fig. {0}.,the Journal (my words),"0 = the figure's number, through the book"
 jn.followup,Follow-up to my note of day {0}: {1},the Journal (my words),0 = the day the question was asked; 1 = what was found
-jn.rem,Day {0} · remarks,the Journal (my words),0 = the day
+jn.rem,Day {0} · evening reckoning,the Journal (my words),0 = the day
 jn.and,and,the Journal (my words),
 jn.tod.3,small hours,the Journal (my words),
 jn.tod.6,dawn,the Journal (my words),
@@ -1257,7 +1257,7 @@ jn.t.clean.p,"cleared pools|cleared pools (the paint gone, the water glowing pal
 jn.t.darktile.a,"a darkened pool|a darkened pool (where the darkness settled, a great dark circle in place of the paint)","the Journal (my words: a thing, named as it is first described, then by its short name)",
 jn.t.darktile.p,"darkened pools|darkened pools (where the darkness settled, great dark circles in place of the paint)","the Journal (my words: a thing, named as it is first described, then by its short name)",
 jn.t.lake.the,"the lake|the open water beyond the paint (a lake, it must be: no swell to speak of)","the Journal (my words: a thing, named as it is first described, then by its short name)",
-jn.t.cabin.the,"below deck|a little six-sided cabin down the hatch (a desk, a chest, a hammock, portholes: below deck)","the Journal (my words: a thing, named as it is first described, then by its short name)",
+jn.t.cabin.the,"below deck|a little six-sided cabin (a desk, a chest, a hammock, portholes: below deck)","the Journal (my words: a thing, named as it is first described, then by its short name)",
 jn.t.barrel.the,the barrel|the barrel of fresh water below deck,"the Journal (my words: a thing, named as it is first described, then by its short name)",
 jn.t.fallin.the,"the falling-in|the falling-in (at midnight everything — paint, pools, the lot — slides back into the light)","the Journal (my words: a thing, named as it is first described, then by its short name)",
 jn.wx.k2, — hard,the Journal (my words),
@@ -1643,3 +1643,6 @@ wx.i.rain,"Rain: your barrel fills each time of day; hull mounts soggy",Surface 
 wx.i.hot,"Heat: every move drinks one more",Surface Map (weather),
 wx.i.cold,"Cold: ice forms by the source at the day's start and drifts out",Surface Map (weather),
 wx.i.storm,"Storm: lightning strikes, a tornado rides the wind",Surface Map (weather),
+jn.lg.g,Brought up today,the Journal (my words),the evening ledger
+jn.lg.s,Paid out,the Journal (my words),the evening ledger
+jn.lg.h,In hand at nightfall,the Journal (my words),the evening ledger

@@ -2,6 +2,7 @@
 import json,random,sys
 EVS_SURF=['pigment','dim','point','bright','neutron','magnetic','pulsing','dark','rift','duck','dimrelic','brightrelic','spindle','string','weave','pat_prism','pat_gate','fx_throw','fx_fling','fx_orbit','fx_whirl','fx_catch','fx_snare','fx_eclipse','fx_crystalize','fx_enlarge','fx_tint','fx_pulse']
 SHOPS=['corner','clock','xact','bright','dim','neutron','magnetic','pulsing','line','hull','duck','gift']
+PRICE={'water':49,'battery':200,'seed':2500,'trashcan':800,'alarm':5000,'spindle':199,'souvenir':99999}
 ITEMS={'corner':['water','battery'],'bright':['seed','trashcan'],'clock':['alarm'],'xact':['spindle'],'gift':['souvenir']}
 def scenario(name,seed,days,style):
     R=random.Random(seed);L=[];jd={};t=[1_790_000_000_000];disc=set()
@@ -10,7 +11,7 @@ def scenario(name,seed,days,style):
     def found(day,i):
         if i in disc: return
         disc.add(i);jd.setdefault(str(day),[]).append({'id':i,'at':t[0]+1});t[0]+=2
-    ring=0;q,r=0,0;water=3;wxs={};seen_sheet=False;shops_open=2;ducks=0;bottles=0;ice=0
+    purse={'bright':0,'dim':0,'neutron':0,'magnetic':0,'pulsing':0};ring=0;q,r=0,0;water=3;wxs={};seen_sheet=False;shops_open=2;ducks=0;bottles=0;ice=0
     for d in range(1,days+1):
         if d==1: E(d,3,'sleep',until=9)
         else:
@@ -63,14 +64,18 @@ def scenario(name,seed,days,style):
                     for _ in range(min(n,60)):
                         b=min(nb-1,int(abs(R.gauss(0.5,0.25))*nb)) if k not in('dark','rift','duck') else int(nb*R.uniform(0.6,0.95))
                         TL[b]['ev:'+k]=TL[b].get('ev:'+k,0)+max(1,n//60)
+                if not dark:
+                    for kk in purse: purse[kk]+=tl.get(kk,0)
                 E(d,c,'clear',kind='dark' if dark else 'bright',v=1.2,ring=ring,ev=ev,t={} if dark else tl,tl=dict({str(k):v for k,v in TL.items()},**({'m':miss} if miss else {})))
                 found(d,'ev:cleared' if not dark else 'ev:dark');found(d,'ev:map_clear')
                 if not dark:E(d,c,'water',s='fill',why='clear',max=3);water=3
                 if R.random()<0.1:E(d,c,'rift',ring=ring,ev={'point':R.randint(1,4)});found(d,'ev:rift')
             # shopping
             if ring<=1 and R.random()<style.get('shop',0.3):
-                s=R.choice(SHOPS[:5]);E(d,c,'shop',id=s);found(d,'ev:shop_'+s)
-                if R.random()<0.7:E(d,c,'buy',id=R.choice(ITEMS.get(s,['water'])))
+                s=R.choice(SHOPS[:5]);W={'bright':[('seed',2500),('trashcan',1000)],'corner':[('refill',99)],'clock':[('alarm',5000)],'dim':[]}.get(s,[]);E(d,c,'shop',id=s,want=[dict(id=i,p=pp,cur='bright',have=purse['bright']) for i,pp in W if pp>purse['bright']]);found(d,'ev:shop_'+s)
+                if R.random()<0.7:
+                    it=R.choice(ITEMS.get(s,['water']));pr=PRICE.get(it,49)
+                    if purse['bright']>=pr: purse['bright']-=pr;E(d,c,'buy',id=it,p=pr,cur='bright')
             if style.get('garden') and R.random()<0.3:
                 E(d,c,'trash',m=R.choice(['paper','glass','plastic']));E(d,c,'trash',m=R.choice(['metal','fabric']))
                 if R.random()<0.4:E(d,c,'seed')
@@ -102,7 +107,7 @@ def scenario(name,seed,days,style):
         else:
             E(d,21,'sleep',until=33)
         if R.random()<0.3:E(d,24,'wreck',n=R.choice([1,2,4]))
-        E(d,24,'end',how='midnight')
+        E(d,24,'end',how='midnight',purse={k:v for k,v in purse.items() if v})
         if R.random()<0.5:E(d,24,'sing',n=R.choice(['The Long Exposure','Bright Ledger','Two Hands']))
     return dict(name=name,jlog=L,jd=jd)
 S=[scenario('homebody',11,6,dict(out=0.25,shop=0.7,dive=0.6,looks=1,acts=['dab','dab','mop','net'],bottle=0.3,cabin=2)),
