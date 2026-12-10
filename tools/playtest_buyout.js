@@ -26,8 +26,7 @@ while(guard++<30000){
     const has=id=>disc.has('up:'+id);if(S.sDay!==day+':'+clock){S.sDay=day+':'+clock;S.sN=0;}const sOK=()=>S.sN<_SL;
     const PRI=['chest_bright','proc_bright','armoire','shoes','cooler','rudder','motor','cap_dial50','chest_bright2','cap_leash50','drone','alarm','bowtie','waders','act5','act15','trashcan','seed','chest_bright3','proc_relic']; // what it saves for, in order
     const next=PRI.find(id=>{const it=shopItem(id);return it&&!has(id)&&(!it.req||has(it.req));});const nit=next&&shopItem(next),npr=nit?shopPrice(nit,run):0;
-    const saving=!!next&&budget<npr; // (saving for the next thing: only what the day needs)
-    if(next&&!saving)buy(next,'next on the list');
+    let saving=!!next;if(next&&budget>=npr&&buy(next,'next on the list'))saving=false; // (saving for the next thing until it is bought, its shop shut or not: only what the day needs)
     if(!saving&&S.wakeDay!==day&&budget>=npr*0+400&&buy('wakecall','dawn start'))S.wakeDay=day;
     if(!has('cap_dial50')&&(inv.dial||0)>=8)buy('cap_dial50','room for strings');
     for(let i=(inv.dial||0);i<(saving?3:has('cap_dial50')?20:8);i++)if(!buy('string'))break;
