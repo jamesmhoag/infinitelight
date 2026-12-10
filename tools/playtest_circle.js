@@ -32,11 +32,13 @@ while(guard++<30000){
     if(!saving)for(let i=(inv.leash||0);i<6;i++)if(!buy('spindle'))break;
     {const left=Math.floor((24-clock)/3),need=Math.ceil(rNopen.length/2);if((S.clockN||0)<SPD&&S.clockDay!==day+':'+clock&&clock>=9&&clock<=18&&rNopen.length&&need>=left){const H={twilight:3,dawn:6,morning:9,noon:12,afternoon:15,dusk:18},back=CLOCK_HOURS[Math.max(0,CLOCK_HOURS.indexOf(clock)-1)],id=Object.keys(H).find(k=>H[k]===back);if(id&&buy(id,'turn the clock back an hour')){S.clockDay=day+':'+clock;S.clockN=(S.clockN||0)+1;}}}
     if(!saving&&!has('proc_bright'))buy('proc_bright','more from each gem');
-    if(drinks<=1&&!bottle)buy('water');
+    if(has('chest_bright')&&!has('cooler'))buy('cooler','six drinks a barrel');
+    if(drinks<=1&&!bottle&&!buy('refill','the barrel filled, ordered from afar'))buy('water');
     {const[bx,by]=a2w(pQ,pR);for(const d of pond.slice())if(d.flot&&d.good&&d.good.give&&!d.good.open&&Math.hypot(d.x-bx,d.y-by)<=HEX*2.2){openLakeGood(d);out.push('opened a delivery');}}
     const k=K(pQ,pR),c=cells[k],rr=c?cellRing(c.q,c.r):0;
     const KD=_K;
     if(rN.length<6*N&&!tired()&&!dry()){ // the spill has not spread to circle N yet: let the hours pass (each crossing is one), staying inside it and touching nothing that would hold the spill back
+      if(_K!=='bright'&&c&&open(k)&&rr>=1&&rr<=N-2&&c.v>0&&phase==='move'&&budget<1500){const fb=Math.round(c.v*Y*FARM);jot('dive',{ring:rr,v:+c.v.toFixed(2)});riftCell(k,Math.random()*Math.PI,true,{rift:1},null);if(fb)neb({cmd:'award',kind:'bright',n:fb});neb({cmd:'award',kind:'dial',n:2});S.tears++;if(phase==='captured')phase='move';out.push('FARM tear r'+rr+' +'+fb);return out;}
       const M0=getMoves().filter(m=>cellRing(m.q,m.r)<N);if(M0.length){const m=M0[(Math.random()*M0.length)|0];doMove(m.q,m.r);out.push('wait for the spill (circle '+N+': '+rN.length+' of '+6*N+')');return out;}}
     if(KD!=='bright'){ // a circle of tears, or a dark one: every pool of the circle itself, nothing else touched
       const bad=rN.filter(x=>KD==='dark'?(cells[x].rift||cells[x].cap&&cells[x].kind!=='dark'):(cells[x].cap&&cells[x].kind==='dark'));
@@ -45,7 +47,7 @@ while(guard++<30000){
       const tg=bad.length?[]:rN.filter(open).map(x=>[x,2]);
       if(!tg.length){if(canRest()){out.push('circle '+N+' left: '+rN.filter(x=>!(KD==='dark'?cells[x].cap&&cells[x].kind==='dark':cells[x].rift)).length+(bad.length?' (spoiled: '+bad.length+')':''));rest();out.push('rest');}else out.push('stuck');return out;}
       for(const[x]of tg){const[q,r]=parseK(x);if(sOK()&&(inv.dial||0)>=1&&straight(q,r)&&!riftBetween(pQ,pR,q,r)&&dist(pQ,pR,q,r)*MC('mapStringCost')<=(inv.dial||0)&&x!==k){stringMove(q,r);S.strings++;S.sN++;out.push('string to '+x);return out;}}
-      const M2=getMoves();if(dry()||tired()||!M2.length){if(canRest()){out.push('circle '+N+' left: '+tg.length);rest();out.push('rest');}else out.push('stuck');return out;}
+      const M2=getMoves();if(dry()||tired()||!M2.length){if(canRest()){out.push('circle '+N+' left: '+tg.length);rest();out.push('rest'+(dry()?' (dry)':tired()?' (midnight)':' (no moves)'));}else out.push('stuck');return out;}
       const dd2=m=>Math.min(...tg.map(([x])=>dist(m.q,m.r,...parseK(x))));M2.sort((a,b)=>dd2(a)-dd2(b));doMove(M2[0].q,M2[0].r);out.push('move');return out;}
     if(c&&open(k)&&c.v>0&&phase==='move'&&!rNbad.length){
       const tearHere=(rr<N-1&&!innerSafe(rr))||(rr===N-1&&gain(k)>=1);
