@@ -437,6 +437,45 @@ They thin out as the morning goes on, so they must be gathered before Noon. That
 9. **Circle 4 is a one-day race.** The map resets at Midnight, so a far circle must close between Noon and Midnight. Without free moves that is impossible.
 10. **Income below the first tool.** One string a day means about 300 gems a day. Shoes, compartments and Bright processing are 3 to 5 days' saving each, and the catalogue is mostly unused for lack of a purse.
 
+## Round 18: circle 5, one string a turn
+
+The morning wash is now plain. Yesterday's collapses draw ordinary things in on ring 1 at Twilight: commodities for a bright circle, trash for a dark one, either for a torn one. They are cleared the usual ways (opened, netted, planted from). Flotsam no longer blocks a hex: moving onto it gathers it, and what can't be taken (a chest with no Key, trash your net can't scoop) is pushed to a free hex beside or onto the lake.
+
+Three runs, each a new game over 7 days, aiming at circle 5 (30 pools). A string move was allowed at most once per time of day, as that turn's move.
+
+| Plan | Best day (pools of circle 5 done, of 30) | Closed | Strings used | Purse at most |
+|---|---|---|---|---|
+| Bright clears | 18 (day 1) | 0 | 23 over 7 days | about 950 gems |
+| Dark clears | 9 (day 5) | 0 | 7 | 0 |
+| Tears | 0 | 0 | 0 | 0 |
+
+**Bright: what worked**
+- Tear the inner circles first (circles 1 to 3) to keep them open to pass, and for gems and strings.
+- Then work circle 5 from circle 4: a tear on circle 4 opens pools of circle 5, and a dive clears one.
+- Use the one string a turn to jump to the next spot on circle 4.
+- Every day got 10 to 18 pools.
+
+**Bright: limits**
+- Circle 5 is only whole from Noon or after, which leaves four turns to Midnight.
+- Each turn reaches about three to five pools, so the day ends with 12 to 24 left.
+- Day 4: ice hemmed the buoy in at 18:00.
+- The purse never paid for Clock smith hours or the shoes before the day ran out. The driver was saving.
+
+**Dark and tears: limits**
+- Walking out to circle 5 takes four moves. With no pale pools along the way, the barrel never refills, and the runs went dry or had no moves by 18:00.
+- A tear or dark circle earns nothing on the way out, so there are no strings to buy.
+- The tear run never reached circle 5 at all. Water, not strings, is the wall for an outer circle of one kind.
+
+**What closing circle 5 would need**
+- About eight more turns in a day.
+- Or a way out that costs no time and no water: oars, or a string that isn't capped per turn.
+- Or a way to start the day nearer the edge.
+- The wash didn't come into play: no circle collapsed in these runs.
+
+**Issues added**
+11. **Water decides the outer circles of one kind.** Dark and tear plans can't reach circle 5 because nothing on the way refills the barrel.
+12. **Circle N+1 is whole only at N×3 hours.** From circle 5 on, the day is too short no matter the gear, unless time is bought.
+
 ## What remains (for the next pass)
 - ~~**The dive itself is still a count.**~~ (done in round 4) The sheets are where most of the play happens, but the surface only reports how many of each thing happened, not their order or the player's hand in them; the most vivid writing (a chain of collisions, a rescue from darkness) needs the surface to log its moments.
 - **Character.** The writer's holiday, the office left behind, are mentioned on the first page and in an occasional mood line; a longer run (a week) would want the person to change too — more at ease, more possessive of the place, homesick or not.
