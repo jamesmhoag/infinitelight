@@ -10551,7 +10551,8 @@ function renderWorld(now,suppressGlow,asPlay){
     if(zcg)gl.restore();
   }
   gl.restore();
-  pointsCtx.save();pointsCtx.globalCompositeOperation='screen';pointsCtx.imageSmoothingEnabled=true;pointsCtx.drawImage(glowLow,0,0,glw,glh,0,0,glw/gs,glh/gs); // (at exactly its scale: its rounded-up last row lies past the edge, not stretched over it)pointsCtx.restore();
+  pointsCtx.save();pointsCtx.globalCompositeOperation='screen';pointsCtx.imageSmoothingEnabled=true;pointsCtx.drawImage(glowLow,0,0,glw,glh,0,0,glw/gs,glh/gs); // (at exactly its scale: its rounded-up last row lies past the edge, not stretched over it)
+  pointsCtx.restore();
 
   const n=active.length;
   if(n>0){
@@ -13047,7 +13048,8 @@ function rulesDraw(cv,k){
   }
 }
 let _rulesLoop=0,_bookPg={guide:0},_jSpan=new Set(),_jGo=null,_evSk={}; // each book's open spread (the Journal, the Letters); the Journal's pages that take both sides of a spread (by notes key: their words did not fit one), where to turn to next (a page, a page's notes key or a chapter), your own notes on its pages (il_jnotes_v1), and the demos' drawings (evsk)
-let _jInk={};try{_jInk=JSON.parse(localStorage.getItem('il_jink_v1')||'{}')||{};}catch(e){} // (how much of each page of notes has been written in: what is new on it is written as it is turned to)if(!window.__SCENE)IDB.get('evsk').then(r=>{if(r)Object.assign(_evSk,r);}).catch(()=>{});
+let _jInk={};try{_jInk=JSON.parse(localStorage.getItem('il_jink_v1')||'{}')||{};}catch(e){} // (how much of each page of notes has been written in: what is new on it is written as it is turned to)
+  if(!window.__SCENE)IDB.get('evsk').then(r=>{if(r)Object.assign(_evSk,r);}).catch(()=>{});
 const RULE_SCENES={surface:['surface'],goal:['lifecycle'],tips:['cap'],cleared:['cleared'],info:['readouts'],discover:['discover'],cache:['itemcache'],
  dab:['dab'],wipe:['wipe'],mop:['mop'],dbl:['dbl'],heat:['heat'],rclick:['readouts'],shift:['shiftcolor'],
  particle:['wake'],pig:['life_pig','merge'],THROW:['fx0'],FLING:['fx1'],ORBIT:['fx2'],WHIRL:['fx3'],CATCH:['fx4'],SNARE:['fx5'],ECLIPSE:['eclipse','eclpoint'],CRYSTALIZE:['crystal','cryspoint'],
@@ -13682,8 +13684,9 @@ function jRemarks(J,d){const D=J.ds;if(!D)return[];const P=[[],[],[]],w=(n,id,a)
   for(const g in G){const n=G[g].length;if(n>=3&&JW['dng.'+g])L.push(jPhrase(J,'dng.'+g,[n,jMany(J,n)]));else for(const id of G[g])L.push(jPhrase(J,'dn.'+id,[]));}
   if(L.length)w(1,'rem.learnt',[jList(L.length>6?L.slice(0,5).concat(jPhrase(J,'dn.more',[])):L)]);
   {const th=Object.keys(JW).filter(k=>k.startsWith('theory.')&&!J.known.has('w:'+k)&&jHas(J,JW[k].needs)).sort();if(th.length)w(1,th[th.length-1],[]);for(const k of th)J.known.add('w:'+k);} // the writer's working theory of the place, restated as it grows (the deepest one the day's knowledge supports; the ones it supersedes are not written)
-  {const L=Object.keys(J.gl||{}).filter(id=>J.gl[id]!=null).map(id=>jPhrase(J,JW['gn.'+id]?'gn.'+id:'gn.any',[]));if(L.length)w(2,(D.gl||[]).length?'rem.gl':'rem.gl.old',[jList(L)]);}if(!J.shopSense&&(D.buy.length||D.want)){J.shopSense=1;w(1,'rem.shopsense',[]);}if(!J.tearSense&&D.tear&&(D.r1||J.aimN)){J.tearSense=1;w(1,'rem.tearsense',[]);}{const m0=J.maxRing||0;J.maxRing=Math.max(m0,D.ringN||0);if(J.maxRing>m0&&J.maxRing>=2)w(1,'ring.won',[jPick(J,'ring.nth',J.maxRing-1),jPick(J,'ring.nth',J.maxRing)]);else if((J.rings=(J.rings||0)+(D.ring||0))>=2&&J.maxRing===1&&(J.aim2=(J.aim2||0)+1)<=3)w(2,'aim.ring2',[]);} /* (the first circle closes easily now: the second becomes the aim) */if(!J.disc.has('ev:map_ring')&&(D.r1||0)>=3&&(J.aimN=(J.aimN||0)+1)<=2)w(2,'aim.ring',[]);w(2,'self',[J.days]); // (the writer on themselves: how the place is changing them)
+  {const L=Object.keys(J.gl||{}).filter(id=>J.gl[id]!=null).map(id=>jPhrase(J,JW['gn.'+id]?'gn.'+id:'gn.any',[]));if(L.length)w(2,(D.gl||[]).length?'rem.gl':'rem.gl.old',[jList(L)]);}if(!J.shopSense&&(D.buy.length||D.want)){J.shopSense=1;w(1,'rem.shopsense',[]);}if(!J.tearSense&&D.tear&&(D.r1||J.aimN)){J.tearSense=1;w(1,'rem.tearsense',[]);}{const m0=J.maxRing||0;J.maxRing=Math.max(m0,D.ringN||0);if(J.maxRing>m0&&J.maxRing>=2&&(D.won=1))w(1,'ring.won',[jPick(J,'ring.nth',J.maxRing-1),jPick(J,'ring.nth',J.maxRing)]);else if((J.rings=(J.rings||0)+(D.ring||0))>=2&&J.maxRing===1&&(J.aim2=(J.aim2||0)+1)<=3)w(2,'aim.ring2',[]);} /* (the first circle closes easily now: the second becomes the aim) */if(!J.disc.has('ev:map_ring')&&(D.r1||0)>=3&&(J.aimN=(J.aimN||0)+1)<=2)w(2,'aim.ring',[]);w(2,'self',[J.days]); // (the writer on themselves: how the place is changing them)
   w(2,D.dry?'mood.dry':D.wx.includes('storm')||D.wx.length>1?'mood.rough':D.dk?'mood.dark':L.length>2?'mood.rich':D.mv<=1&&!D.dv?'mood.idle':'mood.fair');
+  jWonder(J,D,w);
   const Q=Object.keys(J.q).map(q=>jPhrase(J,'q.'+q,[])).filter(Boolean);if(Q.length)w(2,'rem.open',[jList(Q)]);
   const pl=D.dry?'dry':D.far>=4?'far':D.wx.length>1?'wx':D.dv?'more':'dive';w(2,'plan.'+pl);J.plan=pl;J.pland=d;
   const O=P.filter(x=>x.length).map(x=>({t:x.join(' '),c:24}));if(O.length&&D.path.length>1){const f=D.path.map(x=>x[2]).join(' '),key={dive:'✕ worked below',dark:'● darkness settled',shop:'⌂ a shop',tear:'≈ a tear',dry:'○ the barrel ran dry',bottle:'▭ a bottle'},L=Object.keys(key).filter(k=>f.includes(k)).map(k=>key[k]);O[0].sk={k:'chart',a:D.path,lb:jLab(J,'chart',[]),cap:d+(L.length?': '+L.join(', '):'')};} // (its key: only the marks it has)
@@ -13695,6 +13698,14 @@ function jRemarks(J,d){const D=J.ds;if(!D)return[];const P=[[],[],[]],w=(n,id,a)
     const W=Object.keys(runState.wish||{}).map(id=>[id,(J.wantI||{})[id]||{p:(shopItem(id)||{}).cost,cur:(shopItem(id)||{}).cur||'bright'}]).map(([id,w])=>{const it=shopItem(id),have=(D.purse||{})[w.cur]||0;return [it?it.n:id,have>=w.p?txt('jn.lg.ready'):jPick(J,'want.far',have<=0?0:jBk(w.p/Math.max(1,have),[2,10,50])+1)];}); // saving toward: what was wanted on the shelves and is not yet bought, and how far off it is
     if(G.length||S.length||H.length||W.length)O.push({t:'',c:24,lg:{g:G,s:S,h:H,w:W}});}
   return O;}
+const JWON={time:['wakecall','alarm','morning','noon','afternoon','dusk','motor'],water:['cooler','refill','fridge','water'],space:['shoes','bowtie','waders','rudder','motor','spindle','string','cap_dial50','drone'],cap:['chest_bright','chest_bright2','chest_bright3','chest_magnetic','chest_neutron','chest_pulsing'],more:['proc_bright','act15','act30','proc_relic','trashcan','seed']}; // what answers each kind of shortfall, in the order the writer would think of it
+function jWonder(J,D,w){ // the evening's leading questions: what today did that could be done again, harder; and what held it back, with a thing already seen on a shelf that might answer it (one of each at most)
+  const known=k=>JWON[k].map(id=>shopItem(id)).find(it=>it&&!J.disc.has('up:'+it.id)&&J.shelf&&J.shelf[it.id]),q=(id,a)=>{const W=J.wq=J.wq||{};if((W[id]=(W[id]||0)+1)<=3)w(2,id,a);}; /* (each question asked three evenings at most: then it is understood) */
+  if(D.ringA&&!D.won)q('wq.ring',[jPick(J,'ring.nth',D.ringA-1),jPick(J,'ring.nth',D.ringA)]);else if(D.ord)q('wq.order',[]);else if(D.tear>=3)q('wq.tear',[]);
+  const full=Object.entries(D.purse||{}).find(([k,v])=>JKEPT.includes(k)&&v>=invMaxFor(k)); // (a purse that would take no more)
+  const why=full?'cap':D.dry?'water':D.stuck?'space':D.dv>=3&&!D.ringA?'time':D.dv?'more':null;if(!why)return;
+  const it=known(why);q(it?'wq.'+why+'.seen':'wq.'+why,it?[jItem(it),jShop(J.shelf[it.id])]:[]);}
+const jItem=it=>{const n=String(it.n).replace(/[\d,.]+(\s*[>×x]\s*[\d,.]+)?/g,'').replace(/\s+/g,' ').trim();return n.charAt(0).toLowerCase()+n.slice(1);}; // (a thing on a shelf as the writer would call it: its name, without the label's figures)
 const jCur=(J,k)=>JW['got.'+k]?jPhrase(J,'got.'+k,[2]):JW['lg.'+k]?jPhrase(J,'lg.'+k,[2]):k; // a purse or a currency, in the writer's own name for it
 const jLedger=L=>{const sec=(id,R)=>R.length?`<div class="jlg-s"><div class="jlg-h">${gEsc(txt('jn.lg.'+id))}</div>${R.map(([a,b])=>`<div class="jlg-r"><span>${gEsc(a)}</span><i></i><b>${gEsc(typeof b==='number'?b.toLocaleString('en'):b)}</b></div>`).join('')}</div>`:'';return `<div class="jlg">${sec('g',L.g)}${sec('s',L.s)}${sec('h',L.h)}${sec('w',L.w||[])}</div>`;}; // (the ledger, ruled and written in the same hand)
 const jFar=(J,n)=>jPick(J,'far',jBk(n||0,[0,1,2,4,7])); // how far from the light, as the eye has it
@@ -13733,10 +13744,11 @@ function jTell(log,d,J,first){ // a stretch of the day's log (first: the day's o
     case 'batt':say(e.off?'batt.off':'batt',[jPick(J,'bat',e.per?jBk(Math.floor(e.left/e.per),[0,1,4]):3),e.left]);break;
     case 'anchor':say(e.down?'anchor.down':'anchor.up');break;
     case 'tide':say(e.held?'tide.held':'tide');break;
-    case 'shop':{const s=SHOPS[e.id];if(s){jMark(J,'shop');if(!J.ds.shops.includes(jShop(e.id)))J.ds.shops.push(jShop(e.id));say(J.known.has('w:shop')&&J.disc.has('ev:shop_'+e.id)?'shop.known':'shop',[jShop(e.id),(s.tag||'').replace(/[.!]$/,'')]);J.seenW=J.seenW||{};let wn=0;for(const w of e.want||[]){const it=shopItem(w.id);if(it)(J.wantI=J.wantI||{})[w.id]={p:w.p,cur:w.cur};if(!it||J.seenW[w.id])continue;J.seenW[w.id]=1;J.ds.want=(J.ds.want||0)+1;say(wn++?'shop.want2':'shop.want',[it.n,jPick(J,'want.far',w.have<=0?0:jBk(w.p/Math.max(1,w.have),[2,10,50])+1)]);{const L=S[S.length-1];if(L&&L.t)L.wish=w.id;}const y=JW['why.'+w.id];if(y)S.push({t:jT(J,y.see),c:J.c,cls:'jnb'});}}break;} // (a shop already discovered: called by its sign and its motto)
-    case 'buy':case 'order':{const it=shopItem(e.id);if(it){say(e.k,[it.n]);if(e.k==='buy'){if(J.wantI)delete J.wantI[e.id];{const W=runState.wish;if(W&&W[e.id]&&(e.at||0)>=W[e.id])delete W[e.id];} /* bought: off the list it was ticked onto */J.ds.buy.push({n:it.n,p:e.p!=null?e.p:it.cost,cur:e.cur||it.cur});if(JW['why.'+e.id]&&!(J.seenW||{})[e.id]){(J.seenW=J.seenW||{})[e.id]=1;say('why.'+e.id,[]);}}}break;} // (bought: what it is for, once)
+    case 'shop':{const s=SHOPS[e.id];if(s){jMark(J,'shop');if(!J.ds.shops.includes(jShop(e.id)))J.ds.shops.push(jShop(e.id));say(J.known.has('w:shop')&&J.disc.has('ev:shop_'+e.id)?'shop.known':'shop',[jShop(e.id),(s.tag||'').replace(/[.!]$/,'')]);for(const id of e.shelf||[])(J.shelf=J.shelf||{})[id]=e.id; /* (what was on its shelves: for the evening's wondering) */J.seenW=J.seenW||{};let wn=0;for(const w of e.want||[]){const it=shopItem(w.id);if(it)(J.wantI=J.wantI||{})[w.id]={p:w.p,cur:w.cur};if(!it||J.seenW[w.id])continue;J.seenW[w.id]=1;J.ds.want=(J.ds.want||0)+1;say(wn++?'shop.want2':'shop.want',[it.n,jPick(J,'want.far',w.have<=0?0:jBk(w.p/Math.max(1,w.have),[2,10,50])+1)]);{const L=S[S.length-1];if(L&&L.t)L.wish=w.id;}const y=JW['why.'+w.id];if(y)S.push({t:jT(J,y.see),c:J.c,cls:'jnb'});}}break;} // (a shop already discovered: called by its sign and its motto)
+    case 'buy':case 'order':{const it=shopItem(e.id);if(it){say(e.k,[it.n]);if(e.k==='order')J.ds.ord=(J.ds.ord||0)+1;if(e.k==='buy'){if(J.wantI)delete J.wantI[e.id];{const W=runState.wish;if(W&&W[e.id]&&(e.at||0)>=W[e.id])delete W[e.id];} /* bought: off the list it was ticked onto */J.ds.buy.push({n:it.n,p:e.p!=null?e.p:it.cost,cur:e.cur||it.cur});if(JW['why.'+e.id]&&!(J.seenW||{})[e.id]){(J.seenW=J.seenW||{})[e.id]=1;say('why.'+e.id,[]);}}}break;} // (bought: what it is for, once)
     case 'melt':say('melt.'+(e.by||'clear'),[e.n,jMany(J,e.n)]);jMark(J,'melt');break;
-    case 'ring':say('ring.'+(e.full?'outer':e.kind),[jPick(J,'ring.nth',Math.max(0,(e.n||1)-1))]); // (the outermost closing takes the whole spread with it)J.ds.ring=(J.ds.ring||0)+1;if(e.kind==='bright')J.ds.ringN=Math.max(J.ds.ringN||0,e.n||1);jMark(J,'ring');break;
+    case 'ring':say('ring.'+(e.full?'outer':e.kind),[jPick(J,'ring.nth',Math.max(0,(e.n||1)-1))]); // (the outermost closing takes the whole spread with it)
+  J.ds.ring=(J.ds.ring||0)+1;J.ds.ringA=Math.max(J.ds.ringA||0,e.n||1);if(e.kind==='bright')J.ds.ringN=Math.max(J.ds.ringN||0,e.n||1);jMark(J,'ring');break;
     case 'trash':{const M=[e.m];while(log[i+1]&&log[i+1].k==='trash')M.push(log[++i].m);J.ds.tr+=M.length;say('trash',[jList([...new Set(M)].map(m=>txt('trash.'+m)))]);J.tr=(J.tr||0)+M.length;if(J.tr>=4&&!J.known.has('w:trash.many'))say('trash.many');break;}
     case 'seed':J.ds.sd++;say('seed');break;
     case 'feed':{let n=1;while(log[i+1]&&log[i+1].k==='feed'&&log[i+1].m===e.m){n++;i++;}say('feed',[n,txt('trash.'+e.m),jPick(J,'scraps',jBk(n,[1,4]))]);break;}
@@ -13748,6 +13760,7 @@ function jTell(log,d,J,first){ // a stretch of the day's log (first: the day's o
     case 'sleep':if(e.purse)J.ds.purse=e.purse;if(!J.sleep)say(e.c!=null&&e.c<=6&&e.day>1?'sleep.after':'sleep',[txt('jn.tod.'+jTod(e.until))]);J.sleep=1;break; // (asleep straight after the falling-in: the night's sleep, not a day given up)
     case 'wake':if(J.sleep)say('wake',[txt('jn.at.'+J.c)]);J.sleep=0;break;
     case 'wreck':if(e.n)say('wreck',[e.n,jPick(J,'things',jBk(e.n,[1,2,5]))]);break;
+    case 'stuck':J.ds.stuck=1;break; // (hemmed in, nowhere to go: for the evening's wondering)
     case 'end':if(e.purse)J.ds.purse=e.purse;say(J.sleep?'end.asleep':'end');break;}}
   if(!S.length&&!first&&log.length)say('quiet');return S;}
 function jSaw(id,J){const m=/^(g_|ev:)(.*)$/.exec(id)||[];let s='',e=null; // what was made of a discovery as it was witnessed (its page faces it), and more, if what it relates to is already known

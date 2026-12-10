@@ -578,6 +578,7 @@ function doMove(tq,tr){
   const ok=cells[K(pQ,pR)];if(ok)ok.isP=false;trawl((getMoves().find(m=>m.q===tq&&m.r===tr)||{}).path);
   const fr=cellRing(pQ,pR),fq=pQ,fr2=pR;playRec('⛵ '+tq+','+tr,'from '+pQ+','+pR+(tc.kind?' · '+tc.kind:''),'move');pQ=tq;pR=tr;tc.isP=true;flotTake(K(tq,tr));buoyGo('sail');focusCam(true,1);jot('move',{q:tq,r:tr,fq,fr2,ring:cellRing(tq,tr),fr,v:+(tc.v||0).toFixed(2),...waterDrinkMove(ok),w:drinks+(bottle?1:0)+fridge});waterNear();if(tornado&&tornado.q===pQ&&tornado.r===pR)wxFling(); // (a move drinks; beside bright or the Point, the barrel fills)
   advanceTurn();if(!MP.on&&runBad(run,'slowmove')&&phase!=='collapse'&&phase!=='gameover')advanceTurn();if(phase==='collapse'){updateHint();saveMap();return;}if(phase!=='gameover')phase='move';
+  if(phase==='move'&&!tired()&&!getMoves().length)jot('stuck',{}); // (hemmed in: for the Journal's evening)
   if(phase==='move'&&!tired()&&!getMoves().length&&!stringEscape()){phase='gameover';gameOverReason=txt('map.go.nomoves');}
   updateHint();saveMap();
 }
@@ -1856,9 +1857,9 @@ function shopTap(s){const now=performance.now();tapN=now-tapAt<900?tapN+1:1;tapA
   const el=shopEls[s.key];if(el){const gm=el._cv&&el._cv._glass;if(gm){let f=el.querySelector('canvas.tapf');if(!f){f=document.createElement('canvas');f.className='tapf';el.appendChild(f);}if(f._src!==gm){f._src=gm;f.width=gm.width;f.height=gm.height;f.getContext('2d').drawImage(gm,0,0);}f.style.transform=el.firstChild?el.firstChild.style.transform:'';f.classList.remove('go');void f.offsetWidth;f.classList.add('go');} // its glass flashes, as a hex's does when a click does nothing there
     if(tapN===5){el.classList.remove('rattle');void el.offsetWidth;el.classList.add('rattle');}} // only the fifth (the yell) shakes it
   if(tapN===5)feed(txt('map.tap.yell'),txt('map.tap.yell2',SHOPS[s.id].n),'tap');} // the fifth: someone inside has had enough
-const WANT_IDS=['water','refill','act5','seed','anchor','fridge','barrel','trashcan','swoop','act15','shoes','bowtie','waders','rudder','motor','wakecall','alarm','troll','drone','weave','spindle','string']; // what a newcomer would want, in about the order they would come to want it
+const WANT_IDS=['water','refill','chest_bright','cooler','proc_bright','act5','seed','anchor','fridge','barrel','trashcan','swoop','act15','shoes','bowtie','waders','rudder','motor','wakecall','alarm','troll','drone','weave','spindle','string']; // what a newcomer would want, in about the order they would come to want it
 function shopWants(id){return WANT_IDS.map(w=>SHOP_ITEMS.find(i=>i.id===w&&i.shop===id)).filter(it=>it&&!disc.has('up:'+it.id)).map(it=>({id:it.id,p:shopPrice(it,run),cur:it.cur,have:Math.round(inv[it.cur]||0)})).filter(o=>o.p>o.have).slice(0,2);} // (for the Journal: what caught the eye on the shelves and is still beyond the purse)
-function openShop(key){const el=shopEls[key],s=el&&el._s;if(!s||phase==='collapse')return;if(s.lit){jot('shop',{id:s.id,want:shopWants(s.id)});sfx('bell');}
+function openShop(key){const el=shopEls[key],s=el&&el._s;if(!s||phase==='collapse')return;if(s.lit){jot('shop',{id:s.id,want:shopWants(s.id),shelf:SHOP_ITEMS.filter(i=>i.shop===s.id&&!disc.has('up:'+i.id)).map(i=>i.id)});sfx('bell');}
   if(!s.lit){shopTap(s); // a tap on its glass
     if(!runFx(run).some(f=>f.knock)){if(tapN<5)feed(txt('map.is_closed',SHOPS[s.id].n),txt('map.open',shopHours(s.id),(runBad(run,'holiday')?txt('map.a_holiday_it_closes'):'')));return;}
     feed(txt('map.tap.knock',SHOPS[s.id].n),txt('map.tap.knock2'),'tap');} // Friendly Neighborhood (a good fortune): a knock opens it up
