@@ -476,6 +476,33 @@ Three runs, each a new game over 7 days, aiming at circle 5 (30 pools). A string
 11. **Water likely decides the outer circles of one kind** (to confirm). Dark and tear plans can't reach circle 5 because nothing on the way refills the barrel.
 12. **Circle N+1 is whole only at N×3 hours.** From circle 5 on, the day is too short no matter the gear, unless time is bought.
 
+## Round 19: water fixed, what goes unused
+
+**Bug fixed.** A stray line comment in `shopBought` (from the music and sound revision) commented out the rest of that line. Barrel refills, bottles of water and every catalogue delivery were paid for and did nothing. Now: a refill fills the barrel at once, even ordered from afar with the Corner store's catalogue; a bottle arrives; ordered goods float out in a box.
+
+**Circle 5 again** (7 days each, one string a turn at most). The driver now buys the chest, then the cooler. It orders a refill when the barrel is low. In the dark and tear plans it tears inner pools for gems while circle 5 forms.
+
+| Plan | Best day (pools of circle 5, of 30) | Went dry | Refills | Purse at most |
+|---|---|---|---|---|
+| Bright clears | 17 | never | 0 | about 600 |
+| Dark clears | 7 | never | 1 | about 300 |
+| Tears | 13 | never | 0 | about 450 |
+
+- **Water is no longer the wall.** No run went dry, and the dark and tear plans now reach and work circle 5. One refill covered the dark run's only shortfall.
+- **The gap is about 13 to 23 pools a day.** Circle 5 forms around Noon. Four turns of three to five pools each is the ceiling, as before.
+- **Tears hem themselves in.** On day 7 of the tear plan, its own tears left no moves by 21:00. Crossing a tear needs the Rudder or the Motor, and neither was bought.
+- **Driver fault, not game:** on two days (dark day 5, tears day 6) the driver rested early when it had no move inside circle 4 while waiting for circle 5.
+
+**What exists and goes unused: the purse cap**
+- Until the bright chest (900 gems), the purse holds 999.
+- Daily needs take the purse first: Wake-up calls (150), spindles and strings (99). It never reached 900, so the chest was never bought.
+- Everything over 999 stayed out of reach in every run: the cooler (1,200), Shoes and Motor (1,500), Bright processing (1,000), the trash can and nets (1,000 to 3,000), seeds (2,500), the Drone (8,000) and the Alarm clock (5,000).
+- So planting, netting most trash, the drone fetch, better gathering and the crossing gear have not yet been part of play. This is the gap behind "is what we have being used".
+
+**Issues added**
+13. **The chest is a hidden first goal.** Nothing says you need it before anything over 999. Daily costs keep a new player under 900.
+14. **The economy runs at about 300 gems a day** with one string a turn. It takes three days of saving with no daily buys to reach the chest.
+
 ## What remains (for the next pass)
 - ~~**The dive itself is still a count.**~~ (done in round 4) The sheets are where most of the play happens, but the surface only reports how many of each thing happened, not their order or the player's hand in them; the most vivid writing (a chain of collisions, a rescue from darkness) needs the surface to log its moments.
 - **Character.** The writer's holiday, the office left behind, are mentioned on the first page and in an occasional mood line; a longer run (a week) would want the person to change too — more at ease, more possessive of the place, homesick or not.
