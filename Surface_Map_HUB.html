@@ -307,7 +307,7 @@ function advanceTurn(){ // time moves on (a move) by one time of day; the spill 
   if(pday&&pdOn())pday.i++; // (the Parade Day parade moves on a hex) // (playing together: the next player's turn first, until everyone has had theirs)
   awardConstellations();freedShops();clock+=STEP_H;if(clock<=24)jot('tod',{ring:turn+1,fog:wxOn('fog')?fogR():0});wxTick();
   if(clock>24){clock=24;endDay('midnight',0);return;} // after Midnight: the day ends (the new day starts once it has all fallen in)
-  turn++;addRing(turn);redistribute();iceForm();checkVoidAccess();flotDrift();washFade();showTurn();jot('see',mapObs());}
+  turn++;addRing(turn);redistribute();iceForm();checkVoidAccess();flotDrift();showTurn();jot('see',mapObs());}
 const iceSev=()=>wxOn('cold')?wx.cold+(wxSnow()?1:0)+(wxBliz()?1:0):0; // how hard the cold is: 1 (Cold) … 5 (a Blizzard at its strongest)
 function iceForm(){ // in the cold, new ice forms each time of day (after the spill spreads, so its newest ring can take some), as much as the cold is hard (iceSev):
   // round the Point in the morning (it flows out from there as it grows and drifts), and anywhere on the spill at every time of day (more in the morning), the ring the spill has just
@@ -399,13 +399,13 @@ function wxDraw(now){const c=mctx;
   c.restore();}
 function getMoves(){
   const out=[];
-  for(const[dq,dr]of DIRS){let q=pQ+dq,r=pR+dr;const c=cells[K(q,r)];if(!c||pdHas(K(q,r))||c.flot||c.ice)continue; // (a hex the Parade Day parade is in, or flotsam floats on: not moved into)
+  for(const[dq,dr]of DIRS){let q=pQ+dq,r=pR+dr;const c=cells[K(q,r)];if(!c||pdHas(K(q,r))||c.ice)continue; // (a hex the Parade Day parade is in: not moved into; flotsam is gathered as you arrive: flotTake)
     if(c.isVoid){if(voidOpen&&q===0&&r===0)out.push({q,r,path:[]});continue;}
     if(!c.cap){out.push({q,r,path:[]});continue;}if(!crossOK(c))continue;
     const path=[{q,r}];q+=dq;r+=dr;
-    while(true){const c2=cells[K(q,r)];if(!c2||pdHas(K(q,r))||c2.flot||c2.ice)break;if(c2.rift){if(!crossOK(c2))break;path.push({q,r});q+=dq;r+=dr;continue;}if(c2.cap&&!crossOK(c2))break;if(c2.isVoid){if(voidOpen&&q===0&&r===0)out.push({q,r,path:[...path]});if(!(q===0&&r===0)){path.push({q,r});q+=dq;r+=dr;continue;}break;}if(!c2.cap){out.push({q,r,path:[...path]});break;}path.push({q,r});q+=dq;r+=dr;}}
+    while(true){const c2=cells[K(q,r)];if(!c2||pdHas(K(q,r))||c2.ice)break;if(c2.rift){if(!crossOK(c2))break;path.push({q,r});q+=dq;r+=dr;continue;}if(c2.cap&&!crossOK(c2))break;if(c2.isVoid){if(voidOpen&&q===0&&r===0)out.push({q,r,path:[...path]});if(!(q===0&&r===0)){path.push({q,r});q+=dq;r+=dr;continue;}break;}if(!c2.cap){out.push({q,r,path:[...path]});break;}path.push({q,r});q+=dq;r+=dr;}}
   const here=cells[K(pQ,pR)];if(buoy.under&&here&&here.rift)for(const[q,r]of neighbors(pQ,pR)){const b=cells[K(q,r)];if(!b||!b.cap)continue; // under, after a Rift: up on any open hex beside a bright clear round the tear (not only the ones straight across)
-    for(const[q2,r2]of neighbors(q,r)){const k2=K(q2,r2),c2=cells[k2];if(c2&&!c2.cap&&!c2.isVoid&&!c2.flot&&!pdHas(k2)&&!out.some(m=>m.q===q2&&m.r===r2))out.push({q:q2,r:r2,path:[{q,r}]});}}
+    for(const[q2,r2]of neighbors(q,r)){const k2=K(q2,r2),c2=cells[k2];if(c2&&!c2.cap&&!c2.isVoid&&!pdHas(k2)&&!out.some(m=>m.q===q2&&m.r===r2))out.push({q:q2,r:r2,path:[{q,r}]});}}
   return fogR()<99?out.filter(m=>dist(pQ,pR,m.q,m.r)<=fogR()):out; // (fog: only what you can see)
 }
 function doCapture(){ // enter the surface of the hex you stand on
@@ -576,7 +576,7 @@ function doMove(tq,tr){
   const tc=cells[K(tq,tr)];
   if(tc&&tc.isVoid&&voidOpen&&tq===0&&tr===0){const ok=cells[K(pQ,pR)];if(ok)ok.isP=false;descendDepth();return;}
   const ok=cells[K(pQ,pR)];if(ok)ok.isP=false;trawl((getMoves().find(m=>m.q===tq&&m.r===tr)||{}).path);
-  const fr=cellRing(pQ,pR),fq=pQ,fr2=pR;playRec('⛵ '+tq+','+tr,'from '+pQ+','+pR+(tc.kind?' · '+tc.kind:''),'move');pQ=tq;pR=tr;tc.isP=true;buoyGo('sail');focusCam(true,1);jot('move',{q:tq,r:tr,fq,fr2,ring:cellRing(tq,tr),fr,v:+(tc.v||0).toFixed(2),...waterDrinkMove(ok),w:drinks+(bottle?1:0)+fridge});waterNear();if(tornado&&tornado.q===pQ&&tornado.r===pR)wxFling(); // (a move drinks; beside bright or the Point, the barrel fills)
+  const fr=cellRing(pQ,pR),fq=pQ,fr2=pR;playRec('⛵ '+tq+','+tr,'from '+pQ+','+pR+(tc.kind?' · '+tc.kind:''),'move');pQ=tq;pR=tr;tc.isP=true;flotTake(K(tq,tr));buoyGo('sail');focusCam(true,1);jot('move',{q:tq,r:tr,fq,fr2,ring:cellRing(tq,tr),fr,v:+(tc.v||0).toFixed(2),...waterDrinkMove(ok),w:drinks+(bottle?1:0)+fridge});waterNear();if(tornado&&tornado.q===pQ&&tornado.r===pR)wxFling(); // (a move drinks; beside bright or the Point, the barrel fills)
   advanceTurn();if(!MP.on&&runBad(run,'slowmove')&&phase!=='collapse'&&phase!=='gameover')advanceTurn();if(phase==='collapse'){updateHint();saveMap();return;}if(phase!=='gameover')phase='move';
   if(phase==='move'&&!tired()&&!getMoves().length&&!stringEscape()){phase='gameover';gameOverReason=txt('map.go.nomoves');}
   updateHint();saveMap();
@@ -676,7 +676,7 @@ function unclear(k){ // Spindle: a cleared hex back to an open surface (the valu
   captureOrder=captureOrder.map(e=>({keys:e.keys.filter(x=>!ks.includes(x)),mergeId:e.mergeId})).filter(e=>e.keys.length);
   checkConstellations();redistribute();checkVoidAccess();
   feed(txt('map.unwound'),(big?txt('map.the_great_dark_remnant'):txt('map.the_hex_is_a')));updateHint();saveMap();}
-function stringEscape(){const n=inv.dial||0,c0=MC('mapStringCost');if(n<c0)return false;for(const k in cells){const c=cells[k];if(c.cap||c.isVoid||c.ice||c.flot||(c.q===pQ&&c.r===pR)||!straight(c.q,c.r))continue;const d=dist(pQ,pR,c.q,c.r);if(d*c0<=n&&!riftBetween(pQ,pR,c.q,c.r))return true;}return false;} // hemmed in, but a String can still take you out: not the end
+function stringEscape(){const n=inv.dial||0,c0=MC('mapStringCost');if(n<c0)return false;for(const k in cells){const c=cells[k];if(c.cap||c.isVoid||c.ice||(c.q===pQ&&c.r===pR)||!straight(c.q,c.r))continue;const d=dist(pQ,pR,c.q,c.r);if(d*c0<=n&&!riftBetween(pQ,pR,c.q,c.r))return true;}return false;} // hemmed in, but a String can still take you out: not the end
 function stringMove(q,r){ // String: straight to any open hex, 1 per hex of distance, no time
   const c=cells[K(q,r)];if(!c||c.cap||c.isVoid||(q===pQ&&r===pR))return;if(!straight(q,r)){feed(txt('map.string'),txt('map.string_straight'),'no');return;}const d=dist(pQ,pR,q,r),n=d*MC('mapStringCost');
   if(riftBetween(pQ,pR,q,r)){feed(txt('map.string'),txt('map.rift_in_the_way'),'no');return;}
@@ -1238,25 +1238,30 @@ function openLakeGood(d){const g=d.good,now=performance.now();ripples.push({x:d.
   if(g.kind==='armoire'){const[bx,by]=a2w(pQ,pR);if(Math.hypot(d.x-bx,d.y-by)>HEX*2.2){feed(goodNameM(g),txt('good.ring_far'),'no');return;}pond.splice(pond.indexOf(d),1);neb({cmd:'discover',id:'up:armoire'});jot('armoire');feed(txt('good.armoire_got'),txt('good.armoire_got_d'));return;} // hauled aboard: below deck now
   if(g.kind==='chest'){if(!((inv&&inv.key)||0)&&!TEST.get('free')){if(!d.dunk)d.dunk=now;feed(txt('good.chest'),txt('chest.need_key'),'no');return;}neb({cmd:'chest',id:g.id});return;} // (the surface keeps the purse: it spends the Key and counts the hoard)
   if(g.kind==='box'&&SHOPS[g.shop]&&!g.give&&!disc.has('cat:'+g.shop))catTake(g.shop); // a box from a shop: its catalogue inside
-  if(!g.give&&!g.wash&&g.kind!=='chest'&&Math.random()<(T.recFind!=null?T.recFind:0.12)){const L=RECORDS.filter(r=>!r.album&&!disc.has('up:'+r.id)),r=L[(Math.random()*L.length)|0];if(r){disc.add('up:'+r.id);neb({cmd:'discover',id:'up:'+r.id});feed(txt('map.rec.found',r.n),txt('map.rec.g_'+r.g));}} // a record in the trash
+  if(!g.give&&g.kind!=='chest'&&Math.random()<(T.recFind!=null?T.recFind:0.12)){const L=RECORDS.filter(r=>!r.album&&!disc.has('up:'+r.id)),r=L[(Math.random()*L.length)|0];if(r){disc.add('up:'+r.id);neb({cmd:'discover',id:'up:'+r.id});feed(txt('map.rec.found',r.n),txt('map.rec.g_'+r.g));}} // a record in the trash
   if(d.flot&&cells[d.flot]){delete cells[d.flot].flot.give;for(let i=0;i<8;i++)splashes.push({x:d.x,y:d.y,t:now+i*70,n:4,a:i/8*6.28});saveMap();} // an order: its life preserver sinks; the box stays, trash on its hex
-  if(g.wash)jot('wash',{kind:g.wash.k});if(g.kind==='box'&&!g.give&&!g.wash){const r=Math.random(),pi=T.boxItemChance!=null?T.boxItemChance:0.3; // a box can hold anything: something its shop sells (the surface picks it: boxItem), or another commodity (full, or trash), else its remnants
+  if(g.kind==='box'&&!g.give){const r=Math.random(),pi=T.boxItemChance!=null?T.boxItemChance:0.3; // a box can hold anything: something its shop sells (the surface picks it: boxItem), or another commodity (full, or trash), else its remnants
     if(r<pi){g.open=true;d.type=goodTypeM(g);d.kick=1;sfx('knock');neb({cmd:'unbox',id:g.id,item:g.shop,give:{}});return;}
     if(r<pi+(T.boxGoodChance!=null?T.boxGoodChance:0.25)){g.open=true;d.type=goodTypeM(g);d.kick=1;const seen=Object.keys(SHOPS).filter(id=>disc.has('ev:shop_'+id)),k=['soda','coffee','can','box','chest','soda','coffee'][(Math.random()*7)|0],o=lakeGood({kind:k,shop:k==='box'?seen[(Math.random()*seen.length)|0]||g.shop:k==='soda'?String((Math.random()*6)|0):'',open:k!=='chest'&&Math.random()<0.35},now,1);o.x=d.x+HEX*0.2;o.y=d.y;
       feed(txt('good.unboxed',goodNameM(Object.assign({},g,{open:false}))),goodNameM(o.good));return;}}
-  g.open=true;d.type=goodTypeM(g);d.kick=1;sfx('knock');neb({cmd:'unbox',id:g.id,give:g.give||(g.wash&&g.wash.give)||(g.kind==='soda'?{pulsing:1}:g.kind==='coffee'?{bright:15}:g.kind==='can'?{duck:1}:{[CHEST_KINDS.includes((SHOPS[g.shop]||{}).cur)?SHOPS[g.shop].cur:'bright']:20})});}
+  g.open=true;d.type=goodTypeM(g);d.kick=1;sfx('knock');neb({cmd:'unbox',id:g.id,give:g.give||(g.kind==='soda'?{pulsing:1}:g.kind==='coffee'?{bright:15}:g.kind==='can'?{duck:1}:{[CHEST_KINDS.includes((SHOPS[g.shop]||{}).cur)?SHOPS[g.shop].cur:'bright']:20})});}
 function chestDone(m){const d=pond.find(x=>x.good&&x.good.id===m.id);if(!m.ok){feed(txt('good.chest'),m.msg||'','no');if(d&&!d.dunk)d.dunk=performance.now();return;}
   const now=performance.now(),list=Object.entries(m.got||{});feed(txt('chest.opened'),list.map(([k,n])=>fmtN(n)+' '+k).join(' · '));playRec('🧰 '+txt('chest.opened'),list.map(([k,n])=>n+' '+k).join(', '));
   if(d){d.good.open=true;d.type=goodTypeM(d.good);d.sp=0;for(let i=0;i<14;i++)splashes.push({x:d.x,y:d.y,t:now+i*60,n:6,a:i/14*6.28});setTimeout(()=>{d.burn=performance.now();},T.mapChestOpenMs||1600);}} // the lid cracks open, glowing at its seam, its hoard sparks up into your purse; then the empty chest sinks and burns away
 function flotPut(g,at){const free=Object.keys(cells).filter(k=>{const c=cells[k];return!c.isVoid&&!c.flot&&!c.shop&&!c.isP&&!(c.q===pQ&&c.r===pR);});if(!free.length){lakeGood(Object.assign({},g,{open:!g.give}),performance.now());return;} // at: an order, put out from its shop's hex (the free hex nearest it, then nearest you)
   const k=at?free.sort((a,b)=>hexD(cells[a],at)-hexD(cells[b],at)||hexD(cells[a],here())-hexD(cells[b],here()))[0]:free[(Math.random()*free.length)|0],c=cells[k];c.flot=g.give?{kind:g.kind,shop:g.shop||'',give:g.give,id:Date.now()}:{kind:g.kind,shop:g.shop||''};flotPond(k);if(!g.give)feed(txt('good.flotsam'),txt('good.flotsam_d',c.q,c.r));saveMap();}
-function flotPond(k){const c=cells[k],[x,y]=a2w(c.q,c.r),g=Object.assign({open:!c.flot.give&&!c.flot.wash},c.flot);pond.push(goodBottle({type:goodTypeM(g),good:g,flot:k,x,y,hd:Math.random()*6.28,sp:0,cur:0,next:1e15,born:performance.now(),seen:true,lastRip:0,ph:Math.random()*6.28}));} // flotsam (or an order on its life preserver) on its hex
-function washUp(col){ // the morning wash: what each of yesterday's rings took into the Point floats back out at Twilight, on ring 1, as flotsam (a bright ring: gems in a cup; a dark ring: string; a torn ring: spindles), drifting out with the spill until it sinks at the end of the morning (Wash ends)
-  if(!col||!col.length||!(T.mapWash!=null?T.mapWash:1))return;const by={};for(const c of col){const n=c.n||1;(by[c.kind]=by[c.kind]||0);by[c.kind]+=n;}
-  const free=ring(1).map(a=>K(...a)).filter(k=>{const c=cells[k];return c&&!c.flot&&!c.isP&&k!==K(pQ,pR);}).sort(()=>Math.random()-0.5),G={bright:n=>({kind:'coffee',give:{bright:n*(T.mapWashBright||25)}}),dark:n=>({kind:'box',shop:'xact',give:{dial:n*(T.mapWashDial||1)}}),rift:n=>({kind:'box',shop:'xact',give:{leash:Math.ceil(n/2)}})};
-  let put=0;for(const kind in by){const k=free.shift();if(!k||!G[kind])continue;const g=G[kind](by[kind]);cells[k].flot={kind:g.kind,shop:g.shop||'',wash:{k:kind,give:g.give}};flotPond(k);put++;}
-  if(put){feed(txt('map.wash'),txt('map.wash.d'));saveMap();}}
-function washFade(){if(clock<(T.mapWashEndH||12))return;for(const k in cells){const c=cells[k];if(!c.flot||!c.flot.wash)continue;const p=pond.find(d=>d.flot===k);if(p){delete p.flot;p.burn=performance.now();}delete c.flot;}} // (the end of the morning: what was not gathered sinks)
+function flotPond(k){const c=cells[k],[x,y]=a2w(c.q,c.r),g=Object.assign({open:!c.flot.give&&!c.flot.full},c.flot);pond.push(goodBottle({type:goodTypeM(g),good:g,flot:k,x,y,hd:Math.random()*6.28,sp:0,cur:0,next:1e15,born:performance.now(),seen:true,lastRip:0,ph:Math.random()*6.28}));} // flotsam (or an order on its life preserver) on its hex
+function washUp(col){ // the morning wash: each of yesterday's rings that fell in draws things in on ring 1 at Twilight, as flotsam drifting out with the spill (Wash a ring: so many for each ring number) — a bright ring, commodities (a soda, a coffee, a can, a box); a dark ring, trash (for the net, and a Dark Remnant's plant); a torn ring, either. Moving onto it gathers it
+  const per=T.mapWash!=null?T.mapWash:1;if(!col||!col.length||!per)return;const seen=Object.keys(SHOPS).filter(id=>disc.has('ev:shop_'+id)),L=[];
+  for(const c of col)for(let i=0;i<Math.round((c.n||1)*per);i++){const goods=c.kind==='bright'||(c.kind==='rift'&&Math.random()<0.5),k=goods?['soda','coffee','can','box'][(Math.random()*4)|0]:TRASH_ONLY[(Math.random()*TRASH_ONLY.length)|0];if(k==='box'&&!seen.length)continue;L.push(goods?{kind:k,shop:k==='box'?seen[(Math.random()*seen.length)|0]:k==='soda'?String((Math.random()*6)|0):'',full:1}:{kind:k,shop:''});}
+  const free=ring(1).map(a=>K(...a)).filter(k=>{const c=cells[k];return c&&!c.flot&&!c.isP&&!c.shop&&k!==K(pQ,pR);}).sort(()=>Math.random()-0.5),now=performance.now();
+  for(const g of L){const k=free.shift();if(k){cells[k].flot=g;flotPond(k);}else lakeGood({kind:g.kind,shop:g.shop,open:!g.full},now);} // (ring 1 full: the rest on the lake, drawn in toward you)
+  if(L.length){feed(txt('map.wash'),txt('map.wash.d'));saveMap();}}
+function flotTake(k){const c=cells[k];if(!c||!c.flot)return;const d=pond.find(x=>x.flot===k); // moving onto flotsam gathers it: a commodity opened, trash netted (a net that takes it); what cannot be taken (a chest with no Key, trash with no net for it) is pushed aside onto a free hex beside, or off onto the lake
+  if(!d){delete c.flot;return;}const g=d.good;if(g&&!g.open&&!(g.kind==='chest'&&!((inv&&inv.key)||0)))openLakeGood(d);
+  if(c.flot&&g&&g.open&&TRASH_OF[g.kind]&&trashNet(TRASH_OF[g.kind],x=>disc.has(x)))lakeTrash(d);
+  if(!c.flot)return;const nk=neighbors(c.q,c.r).map(a=>K(...a)).find(k2=>{const n=cells[k2];return n&&!n.flot&&!n.isP&&!n.isVoid&&!n.cap&&!n.shop&&!n.ice&&k2!==k;});
+  if(nk){cells[nk].flot=c.flot;d.flot=nk;}else{delete d.flot;d.leave=performance.now();}delete c.flot;}
 function flotDrift(){ // after your move: each piece of flotsam drifts a hex outwards, the way the spill spreads from the Point; off the edge it goes onto the lake
   const ks=Object.keys(cells).filter(k=>cells[k].flot).sort((a,b)=>cellRing(cells[b].q,cells[b].r)-cellRing(cells[a].q,cells[a].r));
   for(const k of ks){const c=cells[k],[x,y]=a2w(c.q,c.r),l=Math.hypot(x,y)||1;

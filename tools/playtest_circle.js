@@ -1,6 +1,6 @@
 // A new game each run. Aims at closing circle N in light within a day, with the whole kit, and keeps a day-by-day timeline.
 // Plan: tear one pool of every circle inside N-1 first (so no inner circle can close and shift the rings), tear the pools of circle N-1 beside circle N (each scours up to three of N's pools), dive circle N's own pools in light, strings for moves that take no time, a spindle to unwind a pale pool of N-1 so it too can be torn; the Wake-up call, the Clock smith, and a Rudder/Motor to keep the helm through a tear.
-const KIND=process.argv[7]||'bright',FARM=process.argv[8]!=null?+process.argv[8]:0.7,SLIM=process.argv[9]!=null?+process.argv[9]:99; // SLIM: string moves allowed a day (1 = the one-string test) // FARM: of what a full dive would net, what is netted before letting the sheet tear (farm too far and there is not the mass left to tear)
+const KIND=process.argv[7]||'bright',FARM=process.argv[8]!=null?+process.argv[8]:0.7,SLIM=process.argv[9]!=null?+process.argv[9]:99; // SLIM: string moves allowed a turn (a time of day; 1 = a string only as that turn's move) // FARM: of what a full dive would net, what is netted before letting the sheet tear (farm too far and there is not the mass left to tear)
 const {chromium}=require('playwright');const Y=+process.argv[2]||60,DAYS=+process.argv[3]||7,OUT=process.argv[4]||'circle.json',N=+process.argv[5]||3,SPD=+process.argv[6]||2;
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:1300,height:850}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.addInitScript(()=>{try{if(!sessionStorage.getItem('x')){localStorage.clear();localStorage.setItem('il_name_v1','Tester');sessionStorage.setItem('x',1);}}catch(e){}});
@@ -19,7 +19,7 @@ while(guard++<30000){
     const rN=R(N),rNopen=rN.filter(open),rNbad=rN.filter(x=>cells[x].rift||cells[x].cap&&cells[x].kind==='dark'||cells[x].ice||cells[x].flot),gain=x=>neighbors(...parseK(x)).map(([q,r])=>K(q,r)).filter(y=>rg(y)===N&&open(y)).length;
     // the inner circles must never close (they would fall in and shift the rest): one tear in each keeps it open
     const innerSafe=n=>R(n).some(x=>cells[x].rift||cells[x].cap&&cells[x].kind==='dark');
-    const has=id=>disc.has('up:'+id);if(S.sDay!==day){S.sDay=day;S.sN=0;}const sOK=()=>S.sN<_SL;
+    const has=id=>disc.has('up:'+id);if(S.sDay!==day+':'+clock){S.sDay=day+':'+clock;S.sN=0;}const sOK=()=>S.sN<_SL;
     const saving=_K==='bright'&&!has('shoes'); // (saving for the shoes: nothing else bought but the bare minimum)
     if(!saving&&S.wakeDay!==day&&buy('wakecall','dawn start'))S.wakeDay=day;
     if(!has('chest_bright')&&budget>=900)buy('chest_bright','room in the chest');
