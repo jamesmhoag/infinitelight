@@ -464,7 +464,7 @@ Three runs, each a new game over 7 days, aiming at circle 5 (30 pools). A string
 **Dark and tears: limits**
 - Walking out to circle 5 takes four moves. With no pale pools along the way, the barrel never refills, and the runs went dry or had no moves by 18:00.
 - A tear or dark circle earns nothing on the way out, so there are no strings to buy.
-- The tear run never reached circle 5 at all. Water, not strings, is the wall for an outer circle of one kind.
+- The tear run never reached circle 5 at all. The driver logs only that it could not move on, not which cause; water is the likely one (the bright run, beside pale pools, never went dry).
 
 **What closing circle 5 would need**
 - About eight more turns in a day.
@@ -473,7 +473,7 @@ Three runs, each a new game over 7 days, aiming at circle 5 (30 pools). A string
 - The wash didn't come into play: no circle collapsed in these runs.
 
 **Issues added**
-11. **Water decides the outer circles of one kind.** Dark and tear plans can't reach circle 5 because nothing on the way refills the barrel.
+11. **Water likely decides the outer circles of one kind** (to confirm). Dark and tear plans can't reach circle 5 because nothing on the way refills the barrel.
 12. **Circle N+1 is whole only at N×3 hours.** From circle 5 on, the day is too short no matter the gear, unless time is bought.
 
 ## What remains (for the next pass)
