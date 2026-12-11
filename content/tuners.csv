@@ -807,3 +807,4 @@ loadSpinOutMs,250,Spinner fade out ms,0,2000,10,Loading screen,theme,,,,Once the
 loadBgOutMs,250,Black fade out ms,0,2000,10,Loading screen,theme,,,,Then: how long the black takes to fade off the ready scene,
 loadMinMs,250,Least shown ms,0,2000,10,Loading screen,theme,,,,The least time the loading screen stays up once shown,
 mapWash,1,Wash a ring,0,4,0.5,Surface Map — items,map,,,,"How many things each ring of yesterday's collapses draws in at Twilight, for each ring number (a bright ring: commodities; a dark ring: trash; a torn ring: either), as flotsam on ring 1 drifting out with the spill; 0: none",
+mapTearLine,3,Tear line reach (circle),0,9,1,Surface Map — items,map,,,,"Two tears in a straight line on the hexes join: beside each other on any circle; apart, the open water between tears too, when both are on this circle or further out (0: only side by side)",
