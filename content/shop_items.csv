@@ -297,3 +297,4 @@ ps_marquee,hull,Marquee style,2000,bright,2,,"{""up"":1,""plate"":{""font"":""di
 ps_harbour,hull,Harbour style,500,bright,1,,"{""up"":1,""plate"":{""font"":""serif"",""edge"":""double"",""back"":""round"",""mat"":""paint"",""anim"":""none""},""style"":1}",,,"A painted harbour board: serif letters, a double edge",,
 ps_arcade,hull,Arcade style,2000,bright,2,,"{""up"":1,""plate"":{""font"":""wide"",""edge"":""line"",""back"":""hex"",""mat"":""neon"",""anim"":""pulse""},""style"":1}",,,"An arcade cabinet's sign: wide neon on a hex, pulsing",,
 ps_regal,hull,Regal style,10000,bright,3,,"{""up"":1,""plate"":{""font"":""serif"",""edge"":""bevel"",""back"":""banner"",""mat"":""box"",""anim"":""sparkle""},""style"":1}",,,"A royal banner, bevelled and lit, sparkling",,
+scissors,xact,Scissors,800,bright,1,,"{""up"":1}",,,"Tears joined in a line or a hole cut clean: each leaves a bright edge, as a tear you make does, so a line of tears is lined with light",,

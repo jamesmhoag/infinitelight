@@ -1651,3 +1651,6 @@ map.drone.fetch,The drone goes to fetch it,Surface Map,the drone fetching someth
 jn.wish,Tick to save for this: it is listed each evening until bought,the Journal (my words),the box beside a thing seen on the shelves
 map.wash,Drawn in at first light,Surface Map,the morning wash: things drawn in by yesterday's collapses
 map.wash.d,"What went into the light yesterday drew things in with the spill: they drift out from the first ring. Move onto one to gather it.",Surface Map,the morning wash: how it works
+map.flip,Flipped,Surface Map,clears of the other kind flanked in a straight line turned
+map.flip.bright,"{0} Dark Remnant(s) between two bright clears turned bright.",Surface Map,flanking: dark to bright; {0} = how many
+map.flip.dark,"{0} bright clear(s) between two Dark Remnants went dark.",Surface Map,flanking: bright to dark; {0} = how many
