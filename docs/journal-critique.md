@@ -503,6 +503,34 @@ Three runs, each a new game over 7 days, aiming at circle 5 (30 pools). A string
 13. **The chest is a hidden first goal.** Nothing says you need it before anything over 999. Daily costs keep a new player under 900.
 14. **The economy runs at about 300 gems a day** with one string a turn. It takes three days of saving with no daily buys to reach the chest.
 
+## Round 20: map control (tears join, flanking, docking), zone levels, and what is still to decide
+
+**Built**
+- **Tears join.** Line merges: side by side on any circle, or in a straight line at any distance from circle 3 out, tearing everything between. Hole merges: a closed shape of tears takes everything inside. Both are events.
+- **Scissors.** Joined tears leave no bright edge of their own; with the Scissors they do.
+- **Flanking** (natural, an event). A run of the other kind hemmed in a straight line turns.
+- **Docked** (an event). Beside the light at Midnight, nothing goes overboard.
+- **Four zone levels** (Rose Window, Lancet Triptych, Knot Cell, Lantern), in the Build library.
+
+**Decided by the designer, not yet built**
+- **Zones.** A purchased upgrade. You must be inside the zone to form it.
+  - A zone is temporary, and forming one forces a dive with a resolved outcome. You may surface, but the event must be done.
+  - What it clears: everything the shape encloses (you in the middle, at least three bright clears at its corners), however large.
+  - It plays a zone level, where the Dark Remnant in the case is the clock.
+- **Constellations.** Three to five bright clears can form the constellation shapes and earn their rewards. Each use costs, as the other challenge-making items do.
+- **The rafter mount (surfboard).** On a riser or the hull, floating behind.
+  - It rides out the rips you make, and carries you through any straight line of tear or hole.
+  - Stronger riser mounts ride further.
+  - A multi-slot option: on a more abundant feature it gives only its number, not a trait it cannot do.
+- **Surviving the night.**
+  - Docking at the Point is the safe way (built).
+  - An anchor keeps you where you are through the collapse, paired with a second item, not on the hull, that keeps you from wrecking.
+
+**Open questions**
+1. **Anchoring through Midnight.** The map is new each day, and only circle 1 exists at Twilight. Does an anchored buoy wait out on the empty water until the spill reaches it, so it starts the day already out there? Or does it keep its circle on the new map?
+2. **Anchor and motor now.** At Midnight, an anchor or motor on the hull still prevents a wreck. Should that move to the anchor plus a non-hull ride-out item?
+3. **How a zone is played.** Does a zone level stand in for the hex dive, and how is the outcome resolved: cleared before the Dark Remnant goes, or it goes?
+
 ## What remains (for the next pass)
 - ~~**The dive itself is still a count.**~~ (done in round 4) The sheets are where most of the play happens, but the surface only reports how many of each thing happened, not their order or the player's hand in them; the most vivid writing (a chain of collisions, a rescue from darkness) needs the surface to log its moments.
 - **Character.** The writer's holiday, the office left behind, are mentioned on the first page and in an occasional mood line; a longer run (a week) would want the person to change too — more at ease, more possessive of the place, homesick or not.
