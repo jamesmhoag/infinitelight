@@ -11,8 +11,8 @@ await p.evaluate(()=>{
   knot:(pts,closed=false)=>fixedShapes.push(Object.assign({id:++shapeSeq,cat:'shape_knot',variant:null,pts,closed},base,{broken:{}})),
   dark:(x,y,m)=>buildDarks.push({x,y,mass:m||T.darkMass,energy:T.collEnergy})};
  window.mk=(name,kind,frame,build)=>{if(typeof buildBack==='function'&&buildTest)buildBack();rebuild();fixedShapes.length=0;buildDarks=[];edgeQ=[];if((kind==='bright')!==!!invertMode)toggleInvertMode();build();rebuildGlassList();
-  const d=JSON.parse(JSON.stringify(serializeMap(true)));delete d.T;d.dormant=buildPack(d.dormant.filter(q=>frame.some(F=>pointInPolyXY(q.x,q.y,F))));
-  LV[name]={name,kind,data:d,darks:buildDarks.map(x=>Object.assign({},x)),edge:[],at:Date.now()};buildApply(LV[name]);return d.dormant.rows.length;};
+  const d=JSON.parse(JSON.stringify(serializeMap(true)));delete d.T;d.extra.shapes=d.extra.shapes.map(sh=>{const o={};for(const k in sh)if(k[0]!=='_')o[k]=sh[k];return o;});d.dormant=buildPack(d.dormant.filter(q=>frame.some(F=>pointInPolyXY(q.x,q.y,F))));
+  LV[name]={name,kind,zone:({'Rose Window':'prism','Lancet Triptych':'prism','Knot Cell':'knot','Lantern':'lens'})[name],data:d,darks:buildDarks.map(x=>Object.assign({},x)),edge:[],at:Date.now()};buildApply(LV[name]);return d.dormant.rows.length;};
 });
 
 const L=[

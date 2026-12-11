@@ -13760,6 +13760,7 @@ function jTell(log,d,J,first){ // a stretch of the day's log (first: the day's o
     case 'sleep':if(e.purse)J.ds.purse=e.purse;if(!J.sleep)say(e.c!=null&&e.c<=6&&e.day>1?'sleep.after':'sleep',[txt('jn.tod.'+jTod(e.until))]);J.sleep=1;break; // (asleep straight after the falling-in: the night's sleep, not a day given up)
     case 'wake':if(J.sleep)say('wake',[txt('jn.at.'+J.c)]);J.sleep=0;break;
     case 'wreck':if(e.n)say('wreck',[e.n,jPick(J,'things',jBk(e.n,[1,2,5]))]);break;
+    case 'zone':say('zone.'+(e.kind==='rift'?'rift':e.kind==='dark'?'dark':'bright'));break; // a zone dived and resolved
     case 'stuck':J.ds.stuck=1;break; // (hemmed in, nowhere to go: for the evening's wondering)
     case 'end':if(e.purse)J.ds.purse=e.purse;say(J.sleep?'end.asleep':'end');break;}}
   if(!S.length&&!first&&log.length)say('quiet');return S;}
@@ -14016,7 +14017,7 @@ let _contentLib=null;const buildContent=()=>_contentLib||(_contentLib=(c=>({leve
 async function buildLoadLib(){let b=null;try{b=await IDB.get('build');}catch(e){}const c=buildContent();buildLib={levels:Object.assign({},c.levels,b&&b.levels),prefabs:Object.assign({},c.prefabs,b&&b.prefabs)};}
 const _buildReady=window.__SCENE?Promise.resolve():buildLoadLib(); // (your prefabs, for every surface you play, not only in Build mode)
 async function buildKeep(){try{await IDB.put('build',buildLib);}catch(e){flashSaveStatus(txt('surf.save_failed',e.message));return false;}return true;} // (kept in this browser while building)
-function buildLevelData(){const d=JSON.parse(JSON.stringify(serializeMap(true)));delete d.T;d.dormant=buildPack(d.dormant);return{kind:invertMode?'bright':'dark',data:d,darks:buildDarks.map(d=>Object.assign({},d)),edge:JSON.parse(JSON.stringify(edgeQ)),at:Date.now()};} // the surface as it is now: everything on it, its Dark Remnants waiting
+function buildLevelData(){const d=JSON.parse(JSON.stringify(serializeMap(true)));delete d.T;d.dormant=buildPack(d.dormant);if(d.extra&&d.extra.shapes)d.extra.shapes=d.extra.shapes.map(sh=>{const o={};for(const k in sh)if(k[0]!=='_')o[k]=sh[k];return o;}); /* (a shape's own caches, _ first, are rebuilt as it runs: kept, a Set or a canvas comes back as {} and breaks it) */return{kind:invertMode?'bright':'dark',data:d,darks:buildDarks.map(d=>Object.assign({},d)),edge:JSON.parse(JSON.stringify(edgeQ)),at:Date.now()};} // the surface as it is now: everything on it, its Dark Remnants waiting
 function buildPack(list){if(!list.length)return{tpl:{},rows:[]};const r=v=>typeof v==='number'&&!Number.isInteger(v)?+v.toPrecision(6):v,cl=o=>{const c={};for(const k in o)if(k[0]!=='_')c[k]=Array.isArray(o[k])?o[k].map(r):r(o[k]);return c;},tpl=cl(list[0]),ks=Object.keys(tpl); // the nebula's particles, small: one in full, the rest only what differs from it
   return{tpl,rows:list.map(o=>{const c=cl(o),d={};for(const k in c)if(JSON.stringify(c[k])!==JSON.stringify(tpl[k]))d[k]=c[k];for(const k of ks)if(!(k in c))d[k]=null;return d;})};}
 const buildUnpack=p=>Array.isArray(p)?p:(p.rows||[]).map(d=>{const o=Object.assign({},p.tpl,d);for(const k in d)if(d[k]===null)delete o[k];return o;});
@@ -14108,11 +14109,15 @@ function restoreSession(d){
 }
 function spillTint(t){if(!t||!(t.w||t.b))return;const L=[];for(let i=0;i<dormant.length;i++){const q=dormant[i];if(q&&!q.whiteFx&&!q.blackFx)L.push(q);}L.sort(()=>Math.random()-0.5);let i=0; // what the last collapse took in, laid through every new surface: CRYSTALIZE for its bright clears, ECLIPSE for its Dark Remnants
   for(let n=0;n<(t.w|0)&&i<L.length;n++)_rawWhite(L[i++]);for(let n=0;n<(t.b|0)&&i<L.length;n++){const q=L[i++];blackFields(q);_pixPaintQueue.push(q);}}
+const ZFUSE={}; // a zone's fuse, by its key: seconds left (it keeps burning while you are on the surface, and waits while you are up on the map)
+function zoneFuse(key,L){if(ZFUSE[key]==null)ZFUSE[key]=T.zoneFuse||90;clearInterval(zoneFuse.t);zoneFuse.t=setInterval(()=>{if(!hubLevel||hubLevel.key!==key||levelCleared){clearInterval(zoneFuse.t);return;}if(isPaused||hubAsleep)return;
+  const s=--ZFUSE[key];if(s>0&&(s<=10||s%15===0))flashSaveStatus(txt('surf.zone_fuse',s));if(s>0)return;clearInterval(zoneFuse.t);const now=performance.now();for(const d of L.darks||[])triggerBlackRemnant(d.x,d.y,now,d.mass||T.darkMass,d.energy||T.collEnergy,true);flashSaveStatus(txt('surf.zone_gone'));},1000);} // (at nothing: the cased Dark Remnant forms)
 async function hubStartLevel(m){
   _shotGen++;hubWake();if(_menuOpen)closeGameMenu();
   let rec=null;if(m.resume){try{rec=await IDB.get('session');}catch(e){}}
   hubLevel={key:m.key,seed:m.seed,cov:m.cov};levelBoost=Math.max(0,+m.boost||0); /* a hex holding more than a full surface: its particles start that much heavier and brighter */if(m.clock!=null)DUCK_SUN=duckSun(m.clock);levelCoverage=m.cov;lvHex=m.q!=null?[m.q,m.r]:null; // (its ducks are lit by the map's time of day; its coverage is the hex's)
   if(rec&&rec.key===m.key&&rec.data){try{restoreSession(rec.data);flashSaveStatus(txt('surf.surface_continued_where_you',m.label));}catch(e){console.error(e);rec=null;}}
+  if(m.zone){await _buildReady;const L=buildLib.levels[m.zone];if(L){if(!rec||rec.key!==m.key)buildApply(L);zoneFuse(m.key,L);flashSaveStatus(txt('surf.zone',m.zone));hubLevel.key=m.key;if(isPaused)togglePause();requestAnimationFrame(()=>requestAnimationFrame(()=>hubPost({type:'levelReady'})));return;}} // a zone: its level, as built, and the fuse on the Dark Remnant in its case
   if(!rec||rec.key!==m.key){if(m.white){if(!invertMode)toggleInvertMode();}else ensureDarkRemnantTheme();rebuild(m.seed);levelCoverage=m.cov;flashSaveStatus(txt('surf.surface',m.label));fireEvent('surface');_buildReady.then(()=>{prefabSpawn(m.clock);spillTint(m.tint);});goodDrift(performance.now());} // (a new surface: maybe a prefab for this time of day)
   hubLevel.key=m.key;if(isPaused)togglePause();
   requestAnimationFrame(()=>requestAnimationFrame(()=>hubPost({type:'levelReady'}))); // drawn: the map's loading screen can go

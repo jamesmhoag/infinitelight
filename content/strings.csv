@@ -1654,3 +1654,22 @@ map.wash.d,"What went into the light yesterday drew things in with the spill: th
 map.flip,Flipped,Surface Map,clears of the other kind flanked in a straight line turned
 map.flip.bright,"{0} Dark Remnant(s) between two bright clears turned bright.",Surface Map,flanking: dark to bright; {0} = how many
 map.flip.dark,"{0} bright clear(s) between two Dark Remnants went dark.",Surface Map,flanking: bright to dark; {0} = how many
+map.clock.here,"The Clock smith turns the clock only for those at its counter, beside the light.",Surface Map,clock times cannot be ordered from the catalogue
+map.awake,"Wide awake: the next {0} move(s) take no time.",Surface Map,a coffee or energy drink bought; {0} = moves that take no time
+map.awake.used,Wide awake,Surface Map,a move made on a drink: no time passed
+map.awake.left,"{0} move(s) more on it.",Surface Map,moves still taking no time
+map.awake.one_a_time,One a time of day.,Surface Map,drinks to stay awake: one a time of day
+map.anchor.wreck_d,"Anchored, the boat stays put; the tearing still tosses it, and things on the mounts break loose.",Surface Map,a tear's wreck with the anchor down: no throw
+map.anchor.night,Held at anchor,Surface Map,the anchor held through Midnight
+map.anchor.night_d,"The anchor held through the collapse: the new day's spill spreads out to circle {0}, where you are.",Surface Map,{0} = your circle
+map.zone,Zone,Surface Map,a zone formed by a Weave closed round you
+map.zone.must,"A zone is open: dive it (click your hex) before anything else.",Surface Map,nothing else until the zone is dived
+map.zone.none,No zone levels to play.,Surface Map,content/levels.json has none of that kind
+map.zone.need,"A zone of this shape takes a {0}.",Surface Map,{0} = the item it takes
+map.zone.formed,"{0} zone: {1} hexes",Surface Map,{0} = its kind; {1} = how many hexes it holds
+map.zone.done_bright,"The zone came up bright: {0} hexes cleared.",Surface Map,the zone's nebula cleared first
+map.zone.done_dark,"The Dark Remnant formed: {0} hexes went dark.",Surface Map,the zone's Dark Remnant formed
+map.zone.done_rift,"The zone tore: {0} hexes torn.",Surface Map,the zone tore
+surf.zone,"Zone: {0}. Clear the nebula before the Dark Remnant in its case forms.",Surface,a zone level begins
+surf.zone_fuse,"{0}s until the Dark Remnant forms",Surface,a zone's fuse
+surf.zone_gone,The Dark Remnant is forming.,Surface,a zone's fuse runs out
