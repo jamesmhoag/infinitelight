@@ -570,6 +570,26 @@ Played a new game with a player's hands only: mouse, keyboard and screenshots (`
 - Play with the upgrades bought: Nib shine at INFINITE LINE and Bright processing, to see how a well-equipped player clears.
 - Decide how a new player first sees a point form, perhaps the first surface seeded so one is near.
 
+## Round 23: playing the colours on purpose; the writer leads
+
+**How the surface works** (from the code, so the writer can be right about it)
+- **Colours and effects:** orange THROW pushes out, lime FLING flings out in a spiral, green ORBIT sets things circling, pale blue WHIRL pulls in along a spiral, violet CATCH pulls straight in, and magenta SNARE brakes.
+- **Growth:** a woken pigment grows only while it moves, swallowing the sleeping particles in its path. It slows as it gains, keeping the same momentum.
+- **Collapse:** when its life runs out (life runs down only while it shines) it collapses. It becomes a point if its mass is over 202, its colours are balanced across the triad and its energy is 1 or more. Otherwise it becomes a dim remnant.
+
+**The tactic:** shine something that sets the others moving, then put it out (right-click) so the movers coast on and gather. A pull, WHIRL or CATCH, fattens the puller itself; a push sends the others off to gather.
+
+**In play (interface only):**
+- An orange THROW pushed two pigments a long way, but it shone itself out at mass 2 before I stopped it.
+- A pale blue WHIRL grew to mass 16 in eight seconds, against mass 1 to 2 for anything I had dabbed at random. Stopped while shining, it and what it had drawn in stayed alive.
+- Repeating the cycle missed, because the WHIRL drifted and my clicks were aimed at where it had been. Reaching a point (over 202) takes more careful, repeated cycles than my screenshot-and-click loop could manage here.
+
+**The writer now leads:**
+- The colour events name the colour and say what it did to weight, then ask the next question. Orange: "What it pushes goes sliding off… coming to rest heavier than it set off; the orange one itself… gains nothing. Could I use one to send the others off to gather?" Pale blue: "…would it keep what it had gained?"
+- Dim remnant: "It was still alight when it went out like this: it had shone itself out… Had I put it out sooner and let it be, would it have lasted?"
+- Point: "…weight is the thing, and the mixing perhaps… How to make them heavier, and faster?"
+- Evening questions: on a day that ended all dim, `wq.grow` ("if I let one gather longer, and put it out before it burned through, would it become a point?"). On a day with points, `wq.pt` ("What would happen if one grew heavier still?").
+
 ## What remains (for the next pass)
 - ~~**The dive itself is still a count.**~~ (done in round 4) The sheets are where most of the play happens, but the surface only reports how many of each thing happened, not their order or the player's hand in them; the most vivid writing (a chain of collisions, a rescue from darkness) needs the surface to log its moments.
 - **Character.** The writer's holiday, the office left behind, are mentioned on the first page and in an occasional mood line; a longer run (a week) would want the person to change too — more at ease, more possessive of the place, homesick or not.
