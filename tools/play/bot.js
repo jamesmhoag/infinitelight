@@ -10,6 +10,8 @@ const start=require('./start.js');
 const SECS=+(process.argv[2]||1200),SHOTS=process.env.SHOTS||'',GATHER=!!process.env.GATHER; // GATHER=1: herd everything into the heaviest point (no net, no shining out)
 const PUSH=new Set(['THROW','FLING']),PULL=new Set(['WHIRL','CATCH','ORBIT']);
 async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();const tap=(x,y,o)=>Number.isFinite(x)&&Number.isFinite(y)?p.mouse.click(x,y,o):Promise.resolve();const dust0=s.dormant; // (tap: a thing with no place yet is not clicked)
+  const SPEED=+(process.env.SPEED||1);for(let i=0;i<6&&s.speed!==SPEED;i++){const sc=s.dock.find(d=>d.k==='speedctl');if(!sc)break;await tap(sc.box[0]+sc.box[2]/2,sc.box[1]+sc.box[3]/2);await sleep(200);s=await S();} // the dock's game speed (1×, 2×, 4×, 8×)
+  const slot=async k=>{for(let i=0;i<5;i++){const d=s.dock.find(x=>x.k===k);if(d)return d;if(s.shining)await tap(400,250,{button:'right'});await tap(400,250,{button:'right'});await sleep(250);s=await S();}return null;}; // a dock item: right clicks (nothing shining) step through the dock's sets until it shows
   const t0=Date.now(),seen=new Map(),rest=new Map(),tried=new Map(),stat={scatter:0,ride:0,stop:0,collect:0,points:0,dims:0,peak:0};
   const say=m=>console.log(`${((Date.now()-t0)/1000).toFixed(1).padStart(6)}s ${m}`);
   const sp=t=>Math.hypot(t.vx,t.vy),near=(d,x,y,r)=>Math.hypot(d[0]-x,d[1]-y)<=r;
@@ -27,6 +29,9 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();const 
     if(rem){const r2=(await S()).things.find(t=>t.id===rem.id);if(r2){await tap(r2.x+s.ox,r2.y+s.oy);rest.set('r'+rem.id,now+3000);tried.set(rem.id,rem.kind);say(`net over ${rem.kind} #${rem.id} m${rem.mass}`);await sleep(150);continue;}}
     for(const[id,k]of tried)if(!th.some(t=>t.id===id)){tried.delete(id);stat.collect++;stat[k]=(stat[k]||0)+1;say(`  taken: ${k} #${id}`);} // (the net draws it in, then flips: it is gone a moment later)
     if(now-(stat._m||0)>30000){stat._m=now;const dm=s.dust.reduce((a,d)=>a+d[3],0),tm=th.reduce((a,t)=>a+t.mass,0);const hp=th.filter(t=>t.kind==='point').sort((a,b)=>b.mass-a.mass)[0];say(`  heaviest point ${hp?hp.mass:'-'}${s.dark?'  DARK REMNANT':''}  mass: dust ${Math.round(dm)} + woken ${tm} = ${Math.round(dm+tm)} (${s.dormant} grains, ${pig.length} pigments, ${th.length-pig.length} other)`);}
+    // derisk: a Point at WARNING (half the Dark Remnant mass) or DANGER is unwound with a Spindle, before it meets another or dies into a Dark Remnant
+    if(!GATHER&&s.risk.length&&(s.inv.leash||0)>0&&!(stat._unw>now-4000)){stat._unw=now;const r=th.find(t=>t.id===s.risk[0].id);const d=r&&await slot('leash');
+      if(d){await tap(d.box[0]+d.box[2]/2,d.box[1]+d.box[3]/2);await sleep(200);const r2=(await S()).things.find(t=>t.id===r.id);if(r2)await tap(r2.x+s.ox,r2.y+s.oy);await sleep(300);await tap(400,250,{button:'right'});stat.unwind=(stat.unwind||0)+1;say(`Spindle: unwound Point #${r.id} m${r.mass} (risk ${s.risk[0].risk})`);job=null;continue;}}
     const cur=job&&th.find(t=>t.id===job.id);
     if(job&&!cur){say(`  #${job.id} is gone (taken in / collapsed)`);job=null;}
     if(cur){ // tend what is shining
@@ -77,7 +82,7 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();const 
     await sleep(100);
   }
   s=await S();const k={},top=s.things.filter(t=>t.kind==='pigment').sort((a,b)=>b.mass-a.mass).slice(0,5).map(t=>`${t.fx} m${t.mass} tri${t.tri}`);for(const t of s.things)k[t.kind]=(k[t.kind]||0)+1;
-  delete stat._m;delete stat._sig;delete stat._pz;delete stat._sigAt;say(`END ${JSON.stringify(stat)}\n   dust left ${s.dormant}, things ${JSON.stringify(k)}, heaviest: ${top.join(' | ')}`);
+  delete stat._m;delete stat._sig;delete stat._pz;delete stat._unw;delete stat._sigAt;say(`END ${JSON.stringify(stat)}\n   dust left ${s.dormant}, things ${JSON.stringify(k)}, heaviest: ${top.join(' | ')}`);
   if(SHOTS)await p.screenshot({path:`${SHOTS}/bot_end.png`});
   return stat;}
 module.exports=playSurface;
