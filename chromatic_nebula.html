@@ -2128,7 +2128,8 @@ function shineMax(){return Math.max(1,T.maxActivePoints|0,sceneGear?shopCap('shi
 function invMaxFor(kind){if(kind==='key'&&runState.keysGone)return 0;if(kind==='dim')return Infinity;if(T.chestOn&&!BUILD&&CHEST_KINDS.includes(kind))return chestCap(kind);return Math.max(T['invMax'+kind[0].toUpperCase()+kind.slice(1)],shopCap(kind,k=>discSeen.has(k)));} // the tuner, or a bigger cap bought in a shop
 // Adds (or, with a negative amount, spends) units of one inventory kind,
 // clamped between 0 and that kind's current tunable max.
-function addInventory(kind,amount,bought,at){ // (at: where it was earned, for its event's frame) // bought: from a shop (no fortune or bonus applies)
+const chestKnown=k=>BUILD||!!window.__SCENE||discSeen.has('got:'+k)||(inventory[k]||0)>0; // a remnant kind has a place in the chest once one has ever been collected
+function addInventory(kind,amount,bought,at){if(amount>0&&!discSeen.has('got:'+kind))discSeen.add('got:'+kind); // (at: where it was earned, for its event's frame) // bought: from a shop (no fortune or bonus applies)
   if(amount>0&&!bought&&ACCUM_KINDS.includes(kind)){const b=runState.bonus,X=[...(runState.fortune&&runState.fortune.good?[FORTUNE_GOOD[runState.fortune.id]||{}]:[]),...(runState.sing||[]).map(s=>FORTUNE_GOOD[s.g]||{})].map(f=>f.x3).filter(Boolean),x=X.includes('all')?'all':X.find(v=>v===kind); /* (your own fortune and singularities only: it is your items) */
     if(b&&b.id==='inf'&&b.item!==kind&&['leash','dial','weave'].includes(kind))return; // an Endless … day: the other two never come
     if(x==='all'||x===kind)amount*=3;} // a good fortune: in threes
@@ -4567,7 +4568,7 @@ function updateInventoryUI(){
     <div${fn('guide')}${evNew().length?' todo':''}" data-kind="guide" onclick="guideOpen()"><div class="ic"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="7.2" y="7" width="1.6" height="5" fill="currentColor"/><circle cx="8" cy="4.6" r="1" fill="currentColor"/></svg></div>${evNew().length?`<div class="cnt">✦${evNew().length}</div>`:''}</div>
     <div${fn('buoy')}" data-kind="buoy" onclick="openCollections()"><div class="ic">${BUOY_ICO}</div></div>`;}
   if(on('ovl'))html+=ovlSlots();
-  for(const g of['chest','sew','con'])if(on(g))for(const kind of DOCK_SETS[g]){ // the Treasure chest (every remnant collected), Sewing (Spindle, String, Weave), Constellations (what Weave patterns gathered)
+  for(const g of['home','chest','sew','con'])if(on(g))for(const kind of DOCK_SETS[g]){if(g==='chest'&&!chestKnown(kind))continue; // Home's Dim, the Treasure chest (a kind only once one has ever been collected), Sewing (Spindle, String, Weave), Constellations (what Weave patterns gathered)
     const count=inventory[kind];
     const armed=kind==='weave'?(conMode&&conKind==='leash'):(kind==='knot'||kind==='prism'||kind==='lens'||kind==='gate')?(conMode&&conKind===kind):(armedInvItem&&armedInvItem.kind===kind);
     html+=`<div class="slot${armed?' armed':''}${count<=0?' empty':''}${invDisabled.has(kind)?' dis':''}${(invFlash.kind===kind&&performance.now()-invFlash.at<900)?' flash':''}" data-kind="${kind}"
@@ -4590,7 +4591,7 @@ const dockValid=()=>['home',...(itemCacheMode||createItemMode?['create']:[]),'ov
 function dockMiddle(){const g=dockGroup;if(g==='ovl'){cycleReadouts();updateInventoryUI();}
   else if(g==='home'){if(armedInvItem)armedInvItem=null;if(conMode)setConMode(false);dockFnStep('#inventoryPanel');updateInventoryUI();if(dockFn)flashSaveStatus(txt('dock.hand',invHoverParts(dockFn)[0]));}
   else if(g==='create'){if(createItemMode)armInventoryItem(CREATE_KINDS[(CREATE_KINDS.indexOf(armedInvItem?armedInvItem.kind:'')+1)%CREATE_KINDS.length]);}
-  else cycleStandardInvItem(DOCK_SETS[g]);}
+  else cycleStandardInvItem(g==='chest'?DOCK_SETS[g].filter(chestKnown):DOCK_SETS[g]);}
 function dockFnUse(dy){const k=dockFn;if(!k)return false;if(k==='vol'){if(dy==null)return false; /* (the volume stays in hand: a click still plays the surface) */const v=Math.max(0,Math.min(1,Math.round(((audioMuted?0:T.masterVol)+(dy>0?-0.05:0.05))*20)/20));setSound(v>0,v>0?v:null);}
   else if(dy==null){dockFn=null;if(k==='guide')guideOpen();else openCollections();}else return false;
   updateInventoryUI();return true;}
