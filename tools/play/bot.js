@@ -23,7 +23,9 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();const 
   let job=null,shot=0; // job: what is shining now and why {id,kind,since,last}
   const stop=async why=>{await tap(640,400,{button:'right'});stat.stop++;if(job)rest.set(job.id,Date.now());say(`  stop #${job&&job.id} (${why})`);job=null;await sleep(120);};
   const shine=async(t,kind)=>{const t2=(await S()).things.find(x=>x.id===t.id);if(!t2)return false;if(hidden(t2.x+s.ox,t2.y+s.oy))await flip(); // under the dock: the dock goes to the other edge first
-    await tap(t2.x+s.ox,t2.y+s.oy);job={id:t.id,kind,since:Date.now(),m0:t.mass};return true;};
+    await tap(t2.x+s.ox,t2.y+s.oy);job={id:t.id,kind,since:Date.now(),m0:t.mass};
+    await sleep(60);{const t3=(await S()).things.find(x=>x.id===t.id);stat.shines=(stat.shines||0)+1;if(t3&&!t3.on)stat.miss=(stat.miss||0)+1;} /* a shine that did not take: counted (at 4x a moving target can be missed) */
+    return true;};
   while(Date.now()-t0<SECS*1000){
     s=await S();const now=Date.now();if(s.cleared){say('CLEARED '+JSON.stringify(s.clear));stat.cleared=1;stat.clear=s.clear;break;}if(s.dark&&!stat.dark){stat.dark=1;say('*** DARK REMNANT');}
     const th=s.things,pig=th.filter(t=>t.kind==='pigment');

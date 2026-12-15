@@ -4,7 +4,7 @@
 const start=require('./start.js'),playSurface=require('./bot.js'),fs=require('fs');
 const VH=+(process.env.VH||800),HOURS=+(process.argv[2]||2),LOG=process.env.LOG||'',SHOTS=process.env.SHOTS||'';
 // what to buy first (the rest: cheapest first). Money first: room for Bright, then what makes each Bright worth more, then more shine and speed.
-const FIRST=['act5','chest_bright','proc_bright','swoop','hoop1','chest_bright2','act15','spd2','strainer','mesh','fence','proc_magnetic','proc_neutron','proc_pulsing','chest_bright3','act30','spd8','proc_relic'];
+const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoop','hoop1','chest_bright2','act15','spd2','proc_magnetic','proc_neutron','proc_pulsing','chest_bright3','act30','spd8','proc_relic'];
 (async()=>{
   const c=await start(),{p,sleep}=c,t0=Date.now();
   const say=m=>{const l=`${new Date().toISOString().slice(11,19)} +${((Date.now()-t0)/60000).toFixed(1)}m ${m}`;console.log(l);if(LOG)fs.appendFileSync(LOG,l+'\n');};
@@ -26,7 +26,7 @@ const FIRST=['act5','chest_bright','proc_bright','swoop','hoop1','chest_bright2'
     if(m.view==='level'){ // under: play it to a clear, then wait to be back on the map
       dives++;const cell=m.buoy+'';say(`dive #${dives} at ${cell} (day ${m.day}, ${m.clock}:00)`);
       const st=await playSurface(c,Number(process.env.DIVE_SECS||1500),0,'');
-      say(`  surface: ${st.cleared?'cleared '+JSON.stringify(st.clear):'not cleared'} · points ${st.points} · taken ${st.collect} (${['white','brown','neutron','magnetic','pulsing'].map(k=>k+' '+(st[k]||0)).join(', ')})`);
+      say(`  surface: ${st.cleared?'cleared '+JSON.stringify(st.clear):'not cleared'} · shines ${st.shines||0} (missed ${st.miss||0}) · points ${st.points} · taken ${st.collect} (${['white','brown','neutron','magnetic','pulsing'].map(k=>k+' '+(st[k]||0)).join(', ')})`);
       if(st.gaveUp){await p.keyboard.press('Escape');await sleep(800);const fr=p.frames().find(f=>/chromatic/.test(f.url()));const b=await fr.evaluate(()=>{const e=document.getElementById('gmMap');if(!e)return null;const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];});if(b)await p.mouse.click(b[0],b[1]);say('  rose to the surface (left unfinished)');gaveUp.add(cell);}
       for(let i=0;i<60;i++){await sleep(1000);if(st.cleared&&i%5===1)await p.mouse.click(400,250,{button:'right'});m=await M();if(m.view!=='level')break;} // (a cleared surface: a right click goes back up)
       await sleep(4000);m=await M();const inv=JSON.stringify(m.inv);if(inv!==lastInv){say(`  purse ${inv}`);lastInv=inv;} // (the purse reaches the map a moment after the clear)
