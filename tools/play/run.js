@@ -60,12 +60,13 @@ const FIRST=['act5','chest_bright','proc_bright','swoop','hoop1','chest_bright2'
       const items=m.shop.items.filter(i=>i.id&&!i.own&&!i.poor&&!i.out&&i.cost!=null);
       const C=await cat(),once=new Set(C.filter(i=>i.once).map(i=>i.id));
       const sell=items.find(i=>/^xs_(neutron|magnetic|pulsing|dim)_100$/.test(i.id)&&(m.inv[i.cur]||0)>=(i.cur==='dim'?DIM_KEEP+100:100));
-      const pick=sell||items.filter(i=>once.has(i.id)).sort((a,b)=>((FIRST.indexOf(a.id)+1||999)-(FIRST.indexOf(b.id)+1||999))||a.cost-b.cost)[0];
+      const admit=items.find(i=>i.id==='admission'); // Dim's: in through the gate first (its shelves show only once admitted for the day)
+      const pick=admit||sell||items.filter(i=>once.has(i.id)).sort((a,b)=>((FIRST.indexOf(a.id)+1||999)-(FIRST.indexOf(b.id)+1||999))||a.cost-b.cost)[0];
       if(pick){const L=m.shop.list,b=pick.box;
         const top=Math.max(L?L[1]:0,0),bot=Math.min(L?L[1]+L[3]:VH,VH)-4,cy=b[1]+b[3]/2;
         if(L&&(cy-20<top||cy+20>bot)){await p.mouse.move(L[0]+L[2]/2,(top+bot)/2);await p.mouse.wheel(0,cy<top+20?-150:150);await sleep(300);continue;} // scroll the shelf to it
         await click(b[0]+b[2]/2,Math.min(Math.max(cy,top+20),bot-20));await sleep(1500);const m2=await M(),it=(m2.shop&&m2.shop.items.find(i=>i.id===pick.id));
-        const ok=sell?(m2.inv[pick.cur]||0)<(m.inv[pick.cur]||0):!!((await cat()).find(i=>i.id===pick.id)||{}).own; /* owned by the game's own record, not by how the row looks */say(`  ${ok?'BOUGHT':'tried'} ${pick.id} (${pick.text}) for ${pick.cost} ${pick.cur}`);if(ok)boughtLog.push(pick.id);else break;continue;}
+        const ok=(sell||admit)?(m2.inv[pick.cur]||0)<(m.inv[pick.cur]||0):!!((await cat()).find(i=>i.id===pick.id)||{}).own; /* owned by the game's own record, not by how the row looks */say(`  ${ok?'BOUGHT':'tried'} ${pick.id} (${pick.text}) for ${pick.cost} ${pick.cur}`);if(ok)boughtLog.push(pick.id);else break;continue;}
       const tabs=m.shop.tabs.filter(t=>t.t!==m.shop.tab&&!shopTabs.has(m.shop.id+t.t));if(tabs.length){shopTabs.add(m.shop.id+tabs[0].t);await click(...boxC(tabs[0].box));await sleep(800);continue;}
       break;}
     {const C=await cat(),seen=new Set(shopSeen);for(const i of C)if(i.shop===m0.id&&!seen.has(i.id)&&!i.own)notShown.set(i.id,m0.day);shopSeen.length=0;} // (what this shop did not show today: not wanted from it again today)
