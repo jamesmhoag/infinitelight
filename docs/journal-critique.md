@@ -590,6 +590,34 @@ Played a new game with a player's hands only: mouse, keyboard and screenshots (`
 - Point: "…weight is the thing, and the mixing perhaps… How to make them heavier, and faster?"
 - Evening questions: on a day that ended all dim, `wq.grow` ("if I let one gather longer, and put it out before it burned through, would it become a point?"). On a day with points, `wq.pt` ("What would happen if one grew heavier still?").
 
+## Round 24: automated play, with the surface read as data
+
+**The sense API.** `?sense=1` exposes, read only, what a player could see: `playSense()` gives every woken thing (id, place, velocity, effect, kind, mass, triad balance, energy, life left, shining, ready) and the dust grain by grain. `mapSense()` gives the map. `tools/play/bot.js` reads these but acts only by mouse: left click to wake or shine, right click to stop, a hold to mop, a click to net a remnant. Headless, it runs at about 20 to 23 fps, so the game moves at roughly a third of normal speed (timings below are wall-clock).
+
+**What worked: riding a puller.**
+- Wake a THROW or FLING where the dust is thick and mixed, to set pigments moving.
+- Then shine the heaviest *moving* WHIRL, CATCH or ORBIT while it coasts. It sweeps a lane its own width plus its reach, and collapses into a point the moment it takes in enough with balance.
+- Stop it before its life runs low. Unshined movers keep gathering at no cost.
+- The first point formed at 88 s and 219 s in two runs (roughly 30 to 70 s at full speed).
+- One 25-minute run made 34 points; another made 10.
+- No dims came from the bot's own shining. A shiner is stopped below a second of life.
+
+**Physics seen in the data.**
+- Absorbing raises mass and energy together, so a pigment's life (mass ÷ energy) hardly rises as it feeds. Life is a fixed budget spent only while shining.
+- Momentum is kept: a pushed pigment at full speed slows as it gains.
+- Effect reach is small (25 px at most masses), so a puller standing still empties a little hole and stalls. Moving is everything.
+- Total mass held to within about 1% over a run. Points die and unwind back into dust (grains went from 51 to 547), so a late surface churns rather than drains.
+- The net takes about a second: the remnant is drawn in, then the net flips.
+
+**Where it stalls: the endgame.**
+- With little dust left, the surface fills with heavy, lopsided pigments (a FLING at mass 964 with balance 0.04, several at 150 to 500).
+- They can never become points (balance under 0.15), and they never die unless shone.
+- To clear, each must be shone out into a dim remnant. Holding the press mops one out in about 3 s, and its dim goes in the net. With Nib shine 1 that is one at a time, across 50 to 80 pigments.
+- Neither long run cleared: one stopped at 126 grains and 49 pigments, the other at 190 grains and 73 pigments.
+- Design question: should a lopsided heavy pigment go dim on its own, or should points take in pigments more readily late on, so the tail is shorter?
+
+**Unconfirmed.** In the first, untracked run, a point of mass 21,168 and a WHIRL of mass 15,743 appeared, more than the whole surface's starting mass (about 5,870). The mass-tracked runs never showed it, so its source is unknown.
+
 ## What remains (for the next pass)
 - ~~**The dive itself is still a count.**~~ (done in round 4) The sheets are where most of the play happens, but the surface only reports how many of each thing happened, not their order or the player's hand in them; the most vivid writing (a chain of collisions, a rescue from darkness) needs the surface to log its moments.
 - **Character.** The writer's holiday, the office left behind, are mentioned on the first page and in an occasional mood line; a longer run (a week) would want the person to change too — more at ease, more possessive of the place, homesick or not.
