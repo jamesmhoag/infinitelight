@@ -823,6 +823,8 @@ function endDay(){ // Midnight passed: it all falls into the source (the outer r
 function fallRing(i,dur){ // one ring falls into the source
   for(const k of Object.keys(cells)){const c=cells[k];if(!c.isVoid&&cellRing(c.q,c.r)===i){delete cells[k];totalCells--;}}
   burstFx={t0:performance.now(),kind:'fall',r:i,dur};}
+if(/[?&]sense=1/.test(location.search))window.mapSense=()=>({view:currentView,day,clock,phase,buoy:[pQ,pR],ring:cellRing(pQ,pR),rings:ringMax(),drinks,asleep:!!asleep,
+  cells:Object.values(cells).filter(c=>!c.isVoid).map(c=>({q:c.q,r:c.r,ring:cellRing(c.q,c.r),v:+(c.v||0).toFixed(2),cap:c.cap?c.kind:null,rift:!!c.rift,ice:!!c.ice,shop:c.shop||null})),moves:getMoves().map(m=>[m.q,m.r]),screen:K=>{const k=String(K).split(',').map(Number),[x,y]=a2w(k[0],k[1]);return w2sc(x,y).slice(0,2);}}); // automated play (?sense=1): what a player could read off the map, as data (read only; acting is still by mouse and keys)
 function finishDay(){ // after Midnight's flash: the day goes into the log, a new spill bursts out and a new day begins at Twilight
   const e=pendingEnd;if(!e)return;pendingEnd=null;
   dayLog.push({day,end:e.how,ring:0,b:dayCnt.b,d:dayCnt.d,wins:dayCnt.wins||0,col:dayCnt.col,lost:e.lost&&e.lost.length?e.lost:undefined,fl:e.fl&&e.fl.length?e.fl:undefined});lastFlowers=(e.fl||[]).filter(f=>!f.picked);plants={};pond=pond.filter(d=>!d.plant);if(e.spill)spill=e.spill;if(e.sing&&e.sing.length){deck=deck.concat(e.sing);feed(txt('map.sing.dealt',e.sing.length),txt('map.sing.deck',deck.length));}if(e.toys&&e.toys.shuffle)reshuffles+=e.toys.shuffle;const wreck=e.lost&&e.lost.length?e.lost.map(id=>(shopItem(id)||{n:id}).n).join(', '):'';dayCnt={b:0,d:0};
@@ -2360,7 +2362,7 @@ function sceneLook(F){if(!F||!cam)return;let b;if(F.pts){if(!F.pts.length)return
 function sceneLoop(){const f=SCENES[SCENE]||SCENES.map;zoomT=null;camV.x=camV.y=camV.z=0;const ms=f(),fk=SCENE_FOCUS[SCENE];if(fk){sceneLook(fk());at(1300,()=>sceneLook(fk()));at(3500,()=>sceneLook(fk()));}setTimeout(sceneLoop,ms);} // (looked at again as its ducks swim in and its hexes clear)
 // ═══ START ═══
 if(SCENE){document.body.classList.add('scene');if(SCENE==='shops'||SCENE==='street'||SCENE==='shop'||SCENE==='replay')document.body.classList.add('scene-shops');if(REPLAY)document.body.classList.add('replay');if(SCENE==='fortune')document.body.classList.add('scene-calm');try{const u=new URLSearchParams(location.search);T=JSON.parse(u.get('T')||'{}');DUCK_TYPES=JSON.parse(u.get('D')||'{}');}catch(e){T={};}HEX=T.mapHexSize||HEX;viewZoom=1.3;mapResize();camUpdate&&SW&&camUpdate();sceneLoop();startMapLoop();}
-else{nebEl.src='chromatic_nebula.html?hub=1&v='+CACHE_V;if(MPJOIN&&plateUp()){newMap();mapResize();netJoin();}else{if(MPJOIN)setTimeout(()=>feed(txt('mp.title'),txt('mp.need_plate'),'no'),1500);if(!loadMap())initGame();}startMapLoop();neb({cmd:'state'});} // (joining a friend: their map comes in its place)
+else{nebEl.src='chromatic_nebula.html?hub=1'+(/[?&]sense=1/.test(location.search)?'&sense=1':'')+'&v='+CACHE_V; /* (?sense=1: the surface's senses, for automated play: playSense) */if(MPJOIN&&plateUp()){newMap();mapResize();netJoin();}else{if(MPJOIN)setTimeout(()=>feed(txt('mp.title'),txt('mp.need_plate'),'no'),1500);if(!loadMap())initGame();}startMapLoop();neb({cmd:'state'});} // (joining a friend: their map comes in its place)
 </script>
 </body>
 </html>
