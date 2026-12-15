@@ -624,6 +624,13 @@ Played a new game with a player's hands only: mouse, keyboard and screenshots (`
 - *Not to spec*: nova mass beyond what the ring can hold is spread over every new particle (each over 1 mass, sizes varied by `novaScaleMix`). It is not given evenly to the pigments left in the blast. At pitch ~22 px and radius 5√mass, the ring holds ~0.15 × mass cells, so every nova has an excess (~6.6 mass per particle).
 - *Scale*: Dark Remnant 84,630; active remnant from a death 42,315; Rift 250,000. A day-1 surface is ~5,870, so gathering everything cannot reach a dark remnant or a rift unless mass is created.
 
+**Gather run (`GATHER=1`): cleared by a Dark Remnant.** The bot played the same pigment-riding tactic but left every remnant lying (no net, nothing shone out). Remnants collided into exotic remnants, exotics met points, and bright fusion cascaded.
+- 21 fusions, each making a 21,157-mass point.
+- Surface mass went from 5,880 to 46,500 by 90 s, 245,600 by 660 s and 272,600 at its peak.
+- 61 points and 250 dim remnants.
+- A Dark Remnant at 744 s, and the surface **cleared at 822 s** (about 4½ minutes at 60 fps).
+- The herding push (a THROW grain woken behind a remnant, away from the point) was used only once. The cascade ran itself once remnants were allowed to stay on the surface. So on this surface, leaving remnants alone is what leads to a clear, and netting them prevents it.
+
 ## What remains (for the next pass)
 - ~~**The dive itself is still a count.**~~ (done in round 4) The sheets are where most of the play happens, but the surface only reports how many of each thing happened, not their order or the player's hand in them; the most vivid writing (a chain of collisions, a rescue from darkness) needs the surface to log its moments.
 - **Character.** The writer's holiday, the office left behind, are mentioned on the first page and in an occasional mood line; a longer run (a week) would want the person to change too — more at ease, more possessive of the place, homesick or not.
