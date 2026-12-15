@@ -4,7 +4,7 @@
 const start=require('./start.js'),playSurface=require('./bot.js'),fs=require('fs');
 const VH=+(process.env.VH||800),HOURS=+(process.argv[2]||2),LOG=process.env.LOG||'',SHOTS=process.env.SHOTS||'';
 // what to buy first (the rest: cheapest first). Money first: room for Bright, then what makes each Bright worth more, then more shine and speed.
-const FIRST=['chest_bright','proc_bright','act5','swoop','hoop1','chest_bright2','act15','spd2','strainer','mesh','fence','proc_magnetic','proc_neutron','proc_pulsing','chest_bright3','act30','spd8','proc_relic'];
+const FIRST=['act5','chest_bright','proc_bright','swoop','hoop1','chest_bright2','act15','spd2','strainer','mesh','fence','proc_magnetic','proc_neutron','proc_pulsing','chest_bright3','act30','spd8','proc_relic'];
 (async()=>{
   const c=await start(),{p,sleep}=c,t0=Date.now();
   const say=m=>{const l=`${new Date().toISOString().slice(11,19)} +${((Date.now()-t0)/60000).toFixed(1)}m ${m}`;console.log(l);if(LOG)fs.appendFileSync(LOG,l+'\n');};
@@ -25,9 +25,9 @@ const FIRST=['chest_bright','proc_bright','act5','swoop','hoop1','chest_bright2'
     if(m.view==='level'){ // under: play it to a clear, then wait to be back on the map
       dives++;const cell=m.buoy+'';say(`dive #${dives} at ${cell} (day ${m.day}, ${m.clock}:00)`);
       const st=await playSurface(c,Number(process.env.DIVE_SECS||1500),0,'');
-      say(`  surface: ${st.cleared?'cleared':'not cleared'} · points ${st.points} · taken ${st.collect} (${['white','brown','neutron','magnetic','pulsing'].map(k=>k+' '+(st[k]||0)).join(', ')})`);
+      say(`  surface: ${st.cleared?'cleared '+JSON.stringify(st.clear):'not cleared'} · points ${st.points} · taken ${st.collect} (${['white','brown','neutron','magnetic','pulsing'].map(k=>k+' '+(st[k]||0)).join(', ')})`);
       for(let i=0;i<60;i++){await sleep(1000);if(st.cleared&&i%5===1)await p.mouse.click(400,250,{button:'right'});m=await M();if(m.view!=='level')break;} // (a cleared surface: a right click goes back up)
-      const inv=JSON.stringify(m.inv);if(inv!==lastInv){say(`  purse ${inv}`);lastInv=inv;}
+      await sleep(4000);m=await M();const inv=JSON.stringify(m.inv);if(inv!==lastInv){say(`  purse ${inv}`);lastInv=inv;} // (the purse reaches the map a moment after the clear)
       continue;}
     if(m.view==='overlay'||m.view==='cabin'||m.menu){await p.keyboard.press('Escape');await sleep(1500);continue;} // the Journal at a day's end, below deck, a menu: close it
     if(m.shop){await shopHere(m);continue;}
@@ -51,17 +51,19 @@ const FIRST=['chest_bright','proc_bright','act5','swoop','hoop1','chest_bright2'
   // ── helpers ──
   async function wanted(m){const C=await cat(),own=new Set(C.filter(i=>i.own).map(i=>i.id));
     const w=C.filter(i=>i.once&&!i.own&&i.cur!=='gift'&&(!i.req||own.has(i.req))&&(m.inv[i.cur]||0)>=i.cost);
-    return w.sort((a,b)=>((FIRST.indexOf(a.id)+1||999)-(FIRST.indexOf(b.id)+1||999))||a.cost-b.cost);}
+    for(const k of SELL)if((m.inv[k]||0)>=(k==='dim'?DIM_KEEP+100:100))w.push({id:'xs_'+k+'_100',shop:'xact',cost:100,cur:k,sell:1}); // exotics sell at XACT change for 8.5 Bright each (Dim for a tenth of one, so only what is beyond what Dim's shelves need)
+    return w.sort((a,b)=>(b.sell||0)-(a.sell||0)||((FIRST.indexOf(a.id)+1||999)-(FIRST.indexOf(b.id)+1||999))||a.cost-b.cost);}
   async function shopHere(m){ // a shop is open: buy what is wanted on each tab, cheapest first, then leave
     for(let round=0;round<40;round++){m=await M();if(!m.shop)return;
       const items=m.shop.items.filter(i=>i.id&&!i.own&&!i.poor&&!i.out&&i.cost!=null);
       const C=await cat(),once=new Set(C.filter(i=>i.once).map(i=>i.id));
-      const pick=items.filter(i=>once.has(i.id)).sort((a,b)=>((FIRST.indexOf(a.id)+1||999)-(FIRST.indexOf(b.id)+1||999))||a.cost-b.cost)[0];
+      const sell=items.find(i=>/^xs_(neutron|magnetic|pulsing|dim)_100$/.test(i.id)&&(m.inv[i.cur]||0)>=(i.cur==='dim'?DIM_KEEP+100:100));
+      const pick=sell||items.filter(i=>once.has(i.id)).sort((a,b)=>((FIRST.indexOf(a.id)+1||999)-(FIRST.indexOf(b.id)+1||999))||a.cost-b.cost)[0];
       if(pick){const L=m.shop.list,b=pick.box;
         const top=Math.max(L?L[1]:0,0),bot=Math.min(L?L[1]+L[3]:VH,VH)-4,cy=b[1]+b[3]/2;
         if(L&&(cy-20<top||cy+20>bot)){await p.mouse.move(L[0]+L[2]/2,(top+bot)/2);await p.mouse.wheel(0,cy<top+20?-150:150);await sleep(300);continue;} // scroll the shelf to it
         await click(b[0]+b[2]/2,Math.min(Math.max(cy,top+20),bot-20));await sleep(1500);const m2=await M(),it=(m2.shop&&m2.shop.items.find(i=>i.id===pick.id));
-        const ok=!it||it.own;say(`  ${ok?'BOUGHT':'tried'} ${pick.id} (${pick.text}) for ${pick.cost} ${pick.cur}`);if(ok)boughtLog.push(pick.id);else break;continue;}
+        const ok=sell?(m2.inv[pick.cur]||0)<(m.inv[pick.cur]||0):(!it||it.own);say(`  ${ok?'BOUGHT':'tried'} ${pick.id} (${pick.text}) for ${pick.cost} ${pick.cur}`);if(ok)boughtLog.push(pick.id);else break;continue;}
       const tabs=m.shop.tabs.filter(t=>t.t!==m.shop.tab&&!shopTabs.has(m.shop.id+t.t));if(tabs.length){shopTabs.add(m.shop.id+tabs[0].t);await click(...boxC(tabs[0].box));await sleep(800);continue;}
       break;}
     shopTabs.clear();await p.mouse.click(5,5,{button:'right'});await sleep(800);m=await M();if(m.shop){await p.keyboard.press('Escape');await sleep(800);}}
@@ -73,4 +75,4 @@ const FIRST=['chest_bright','proc_bright','act5','swoop','hoop1','chest_bright2'
     if(open.length)return open[0].k;
     return null;}
 })();
-const shopTried=new Map(),shopTabs=new Set();
+const shopTried=new Map(),shopTabs=new Set(),SELL=['neutron','magnetic','pulsing','dim'],DIM_KEEP=8000;

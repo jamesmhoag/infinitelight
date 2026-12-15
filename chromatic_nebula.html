@@ -873,7 +873,7 @@ function triadPresence(m){const t=sumMasses(m);if(t===0)return{r:0,y:0,b:0,min:0
 if(/[?&]sense=1/.test(location.search))window.playSense=()=>{const now=performance.now(),sh=new Set(pressedIDs),view=wrap.getBoundingClientRect(); // automated play (?sense=1): the surface as data, read only (acting is still by mouse and keys): every woken thing, where it is on the screen, its colour's effect, mass, energy, life, shining or not, and whether it could collapse into a point now
   const G=64,gw=Math.ceil(W/G),gh=Math.ceil(H/G),F=[];for(let i=0;i<gw*gh;i++)F.push({x:(i%gw)*G+G/2,y:Math.floor(i/gw)*G+G/2,n:0,m:0,c:[0,0,0,0,0,0]});
     for(const d of dormant)if(d){const f=F[Math.min(gh-1,Math.floor(d.y/G))*gw+Math.min(gw-1,Math.floor(d.x/G))];if(!f)continue;f.n++;f.m+=d.mass||0;f.c[d.ci]=(f.c[d.ci]||0)+1;}
-    return{dust:dormant.filter(Boolean).map(d=>[Math.round(d.x),Math.round(d.y),d.ci,+(d.mass||0).toFixed(1)]),field:F.filter(f=>f.n).map(f=>({x:f.x,y:f.y,n:f.n,m:Math.round(f.m),c:f.c})),fxOrder:EFFECT_NAMES,paused:!!isPaused,ts:+(timeScale||0).toFixed(2),shown:[...document.querySelectorAll('.show,.open')].filter(e=>e.offsetParent!==null).map(e=>e.id||String(e.className).slice(0,30)).slice(0,8),W,H,ox:view.left,oy:view.top,cleared:levelCleared,dark:!!blackHole,shineMax:shineMax(),shining:sh.size,dormant:dormantCount,collMass:T.collMass,
+    return{dust:dormant.filter(Boolean).map(d=>[Math.round(d.x),Math.round(d.y),d.ci,+(d.mass||0).toFixed(1)]),field:F.filter(f=>f.n).map(f=>({x:f.x,y:f.y,n:f.n,m:Math.round(f.m),c:f.c})),fxOrder:EFFECT_NAMES,clear:levelCleared&&clearInfo?{type:clearInfo.type,bright:clearInfo.whiteCount,dim:clearInfo.brownCount,exotic:clearInfo.activeCounts,mass:Math.round(clearInfo.whiteMass||clearInfo.collapsedMass||0)}:null,paused:!!isPaused,ts:+(timeScale||0).toFixed(2),shown:[...document.querySelectorAll('.show,.open')].filter(e=>e.offsetParent!==null).map(e=>e.id||String(e.className).slice(0,30)).slice(0,8),W,H,ox:view.left,oy:view.top,cleared:levelCleared,dark:!!blackHole,shineMax:shineMax(),shining:sh.size,dormant:dormantCount,collMass:T.collMass,
     things:active.filter(p=>!p.dying&&!p.captured).map(p=>({id:p.id,x:Math.round(p.x),y:Math.round(p.y),vx:+(p.vx||0).toFixed(3),vy:+(p.vy||0).toFixed(3),fx:p.isRemnant?null:EFFECT_NAMES[p.ci],kind:p.isRemnant?p.remKind:p.collapsed?'point':p.failedCollapse?'dim':'pigment',mass:Math.round(p.mass),tri:p.masses?+triadPresence(p.masses).score.toFixed(2):0,energy:+(p.energy||0).toFixed(3),life:p.lifespan===Infinity?-1:Math.round(p.lifespan||0),on:sh.has(p.id),ready:!p.isRemnant&&!p.collapsed&&isCollapseEligible(p)}))};};
 function isCollapseEligible(p){if(p.blackFx||p.whiteFx)return p.mass>T.collMass; // ECLIPSE and CRYSTALIZE both count as perfect colour / white balance
   const tri=triadPresence(p.masses);return p.mass>T.collMass&&tri.min>=T.triadMin&&tri.score>=T.triadBal;}
@@ -5504,9 +5504,9 @@ function checkLevelClear(now){
   for(let i=0;i<active.length;i++){
     const p=active[i];
     if(_zoneList.length&&zoneAtPoint(p.x,p.y))continue; // inside a Gate / Crate / Barrier: not part of this surface's tally
-    if(p.failedCollapse||(p.isRemnant&&p.remKind==='brown')){brownCount+=Math.max(1,Math.ceil((p.energy||0)*(p.enriched?100:10)));brownMass+=p.mass;brownEnergy+=p.energy;}
+    if(p.failedCollapse||(p.isRemnant&&p.remKind==='brown')){brownCount+=remnantValue(p,'dim');brownMass+=p.mass;brownEnergy+=p.energy;} // a clear collects at the same value the net does (processing is the upgrade, however it is collected)
     else if(p.isActiveRemnant&&activeCounts[p.remKind]!==undefined){activeCounts[p.remKind]+=remnantValue(p,p.remKind);}
-    else {whiteCount+=Math.max(1,Math.ceil((p.energy||0)*(p.enriched?100:10)));whiteMass+=p.mass;whiteEnergy+=p.energy;}
+    else {whiteCount+=remnantValue(p,'bright');whiteMass+=p.mass;whiteEnergy+=p.energy;}
   }
   clearInfo={type:'points',timeMs:now-levelStartTime,clicks:totalActivations,
     whiteCount,whiteMass,whiteEnergy,brownCount,brownMass,brownEnergy,activeCounts};
@@ -6351,7 +6351,7 @@ function makeMaxBrightPoint(x,y,vx,vy,now){
   for(let k=0;k<6;k++){w[k]=Math.random()*0.55;}
   w[primary]=0.6+Math.random()*0.8;
   for(let k=0;k<6;k++)sum+=w[k];
-  const maxMass=T.darkMass/4; // the mass a Point is at its max radius: a quarter of the Dark Remnant mass
+  const maxMass=T.darkMass/2; // half the Dark Remnant mass: two such Points meeting collapse straight into a Dark Remnant
   const masses=w.map(v=>v/sum*maxMass);
   const rgb=compositeRGB(masses);
   const ci=dominantCI(masses);
@@ -8418,7 +8418,7 @@ function createRadiusEstimate(t){
 // whiteTint) stays continuously accurate instead of a single stale
 // snapshot taken the instant it was placed.
 const HOLD_CHARGE_DELAY_MS=280,CHARGE_FEED_PERIOD_MS=650;
-let holdCharging=false,holdChargeObj=null,holdChargeIsDormant=false,holdChargeLastTick=0,holdCreatedThisPress=false;
+let holdMopPoint=null,holdCharging=false,holdChargeObj=null,holdChargeIsDormant=false,holdChargeLastTick=0,holdCreatedThisPress=false;
 // ── Hold-to-drain (basic cursor only) ───────────────────────────────────
 // Holding the plain cursor with at least one object activated makes THOSE objects' lifespans run out faster and faster the
 // longer the hold lasts, until each dims into its nova / remnant or dies — through the very same end-of-life path as any
@@ -8552,7 +8552,7 @@ function handleDialHold(now){ // queued rounds, a pending lone-dab fire, loading
 function handleHoldCharge(now){
   if(buildSel()||createActive()&&(isShapeCat(currentType().cat)||currentType().cat==='remove'||currentType().cat==='inertia'||currentType().cat==='select'||currentType().cat==='prefab')){holdCharging=false;return;}
   if(!mouseDown||dragMode||uiPress||overUI||pressConsumed||conMode||(isPaused&&!createActive())||(downOnRemnant&&!createActive())||(armedInvItem&&!createActive())||(!createActive()&&pressedIDs.size>0)){ // (with something activated, a basic hold drains instead — see holdDrainMul)
-    if(holdCharging){holdCharging=false;holdChargeObj=null;}
+    if(holdCharging){holdCharging=false;holdChargeObj=null;}holdMopPoint=null;
     return;
   }
   if(now-mouseDownAt<HOLD_CHARGE_DELAY_MS)return;
@@ -8575,6 +8575,7 @@ function handleHoldCharge(now){
       holdCreatedThisPress=true; // either way, this press is "handled" — mouseup must not also create/boost on release
     } else {
       const found=findChargeTarget(downX,downY);
+      if(found&&found.obj.collapsed&&!found.obj.failedCollapse){holdMopPoint=found.obj;holdChargeObj=null;return;} // a Point held is mopped (its life drains faster), never fed: its mass and energy change only by what it takes in
       holdChargeObj=found?found.obj:null;
       holdChargeIsDormant=found?found.isDormant:false;
     }
@@ -9971,7 +9972,7 @@ _pm('point-update');
       { const dAff=(q)=>q.dialT!==undefined&&q.dialT<T.dialMs+T.dialRampMs&&!q.isRemnant&&!q.dying&&!q.captured; // a String shot is only a collector while it is affected
         const rm=(dAff(a)&&b.isRemnant&&b.remKind!=='black'&&!b._collected)?b:(dAff(b)&&a.isRemnant&&a.remKind!=='black'&&!a._collected)?a:null;
         if(rm){rm._dialCollect=true;continue;} } // it takes the remnant and flies on: no bounce, no merge
-      if(!blackHole&&a.collapsed&&b.collapsed&&!a.failedCollapse&&!b.failedCollapse&&!a.isRemnant&&!b.isRemnant&&Math.min(a.mass,b.mass)>=T.darkMass/4){ // two ECLIPSE / CRYSTALIZE Points (same or opposing) of a quarter of the Dark Remnant mass or more each: a nova of both masses and an exotic remnant — or a Dark Remnant, once the two together reach its mass (two of half, at least)
+      if(!blackHole&&a.collapsed&&b.collapsed&&!a.failedCollapse&&!b.failedCollapse&&!a.isRemnant&&!b.isRemnant&&Math.min(a.mass,b.mass)>=T.darkMass/2){ // (each at least half the Dark Remnant mass, so the two together always reach it: a Dark Remnant) // two ECLIPSE / CRYSTALIZE Points (same or opposing) of a quarter of the Dark Remnant mass or more each: a nova of both masses and an exotic remnant — or a Dark Remnant, once the two together reach its mass (two of half, at least)
         const {debris,leftover}=triggerActiveRemnantNova(a,b,now,T.whiteEffMax);
         for(let di=0;di<debris.length;di++)newRemnants.push(debris[di]);
         if(leftover)newRemnants.push(leftover);
@@ -10205,7 +10206,7 @@ _pm('collisions');
       if((p.collapsed||p.failedCollapse||pressedIDs.has(p.id)||(p.whiteFx&&p.lifespan<=0))&&!isBonded(p)){ // (a CRYSTALIZE point worn out by collisions dims even when idle)
         if(!p._stasis){
           if(!_hdOn&&p._hd)p._hd=undefined; // released: every point's drain clock is cleared
-          if(_hdOn&&dt>0&&pressedIDs.has(p.id)&&p.lifespan!==Infinity){
+          if(_hdOn&&dt>0&&(pressedIDs.has(p.id)||p===holdMopPoint)&&p.lifespan!==Infinity){
             _hdAny=true;let h=p._hd;if(!h)h=p._hd={l0:p.lifespan,t:0,Td:Math.max(250,T.holdDrainK*704*Math.pow(Math.max(0.5,p.lifespan/1000),0.648))};
             if(!_mopTick){_mopTick=true;_mopAcc+=heatK('mop')*dt/Math.max(20,T.mopHeatMs||250);if(_mopAcc>=1){heatAdd(_mopAcc|0,performance.now());_mopAcc%=1;}} // mopping heats the cursor as wiping does: a heat each Mop heat ms
             h.t+=dt;const f=Math.min(1,h.t/h.Td);
@@ -12764,7 +12765,7 @@ window.rebuild=rebuild;window.toggleTrails=toggleTrails;
 // ═════════════════════════ LIVE SCENES ═════════════════════════
 // The Encyclopedia embeds a copy of this very game (same code, same physics, same effects) in a small frame and scripts a tiny world in it.
 // ── additions (v129) ──
-function riskOf(p){if(!p.collapsed||p.failedCollapse||p.isRemnant)return 0;return p.mass>=T.darkMass/2?2:p.mass>=T.darkMass/4?1:0;} // WARNING from a quarter of the Dark Remnant mass (two such make an exotic remnant), DANGER from half (two make a Dark Remnant)
+function riskOf(p){if(!p.collapsed||p.failedCollapse||p.isRemnant)return 0;return p.mass>=T.darkMass?2:p.mass>=T.darkMass/2?1:0;} // WARNING from half the Dark Remnant mass (two such meeting collapse into one), DANGER at the Dark Remnant mass (it dies into one)
 function toggleRisks(){risksOn=!risksOn;ovlSave();}
 let _rbSig='';
 function syncReadoutBtns(){const sg=[telemetryOn,risksOn,dynamicsOn,classOn,showRadii].join();if(sg===_rbSig)return;_rbSig=sg;updateInventoryUI();}
@@ -13091,7 +13092,7 @@ const CONV={
  pointdeath:{t:'Point → Bright Remnant (+ nova)',f:()=>{const m=300,e=62;return['remnant mass = Point mass × '+tvE(T.remMassFrac,'remMassFrac')+' (Remnant mass %), remnant energy = Point energy × '+tvE(T.remEnergyFrac,'remEnergyFrac')+' (Remnant energy %), colour mix × '+tvE(T.remMassFrac,'remMassFrac'),'example: a Point with mass '+tvE(m,'')+' and energy '+tvE(e,'')+' leaves mass '+tvE(cvn(m*T.remMassFrac,1),'remMassFrac')+' and energy '+tvE(cvn(e*T.remEnergyFrac,2),'remEnergyFrac'),'the rest of the energy is not carried over: the nova lays new particles with fresh energy ('+tvE(T.particleStartEnergy,'particleStartEnergy')+' ± '+tvE(T.particleEnergyJitter,'particleEnergyJitter')+', ÷ 10) × (1 − distance ÷ radius)²','nova radius = '+tvE(T.novaMassBase,'novaMassBase')+' × √mass (at least '+tvE(cvn(PIXEL_SIZE*2,1),'PIXEL_SIZE')+' px); total particle mass laid = Point mass (a thin nova fills only its outer ring)','a Point of at least half the Dark Remnant mass ('+tvE(Math.round(T.darkMass/2),'darkMass')+') leaves an ACTIVE remnant instead (type chosen as in a fusion: colour balance, then speed and spin)','two Points of at least a quarter of it each ('+tvE(Math.round(T.darkMass/4),'darkMass')+', where a Point is at its max radius) meeting leave a nova of both masses and an ACTIVE remnant','every nova slows game time: '+tvE(T.dilMin,'dilMin')+' (smallest) to '+tvE(T.dilMax,'dilMax')+' (largest), never below ×'+tvE(T.dilFloor,'dilFloor')];}},
  fuse:{t:'Bright + Bright → exotic remnant',f:()=>['they only break apart if combined motion ≥ '+tvE(T.remBounceNovaThresh,'remBounceNovaThresh')+' (each: speed ÷ '+tvE(T.maxSpeed,'maxSpeed')+' + spin ÷ '+tvE(T.maxRotSpeed,'maxRotSpeed')+'); softer hits just bounce','colour balance ≤ '+tvE(T.magBalanceLow,'magBalanceLow')+' or ≥ '+tvE(T.magBalanceHigh,'magBalanceHigh')+' → Magnetic (≥ '+tvE(T.magBWScore,'magBWScore')+' makes a Black & White one)','otherwise: (faster speed ÷ '+tvE(T.maxSpeed,'maxSpeed')+') + (faster spin ÷ '+tvE(T.maxRotSpeed,'maxRotSpeed')+') ≥ '+tvE(T.pulseSumThresh,'pulseSumThresh')+' → Pulsing, else Neutron','leftover remnant: mass × '+tvE(T.remMassFrac,'remMassFrac')+', energy × '+tvE(T.remEnergyFrac,'remEnergyFrac')+' of the two combined; the nova is sized from the combined mass']},
  crash:{t:'Active + Active → Dark Remnant',f:()=>['combined motion ≥ '+tvE(T.remBounceNovaThresh,'remBounceNovaThresh')+' (speed ÷ '+tvE(T.maxSpeed,'maxSpeed')+' + spin ÷ '+tvE(T.maxRotSpeed,'maxRotSpeed')+', both objects); softer and they bounce','they are replaced by a nova of the combined mass, then a Dark Remnant']},
- dark:{t:'Dark Remnant',f:()=>['a Point of mass ≥ '+tvE(Math.round(T.darkMass),'darkMass')+' (Dark Remnant mass) dies into one','two Points of at least a quarter of that mass each meeting with that mass between them (two of half, at least), two exotic remnants crashing, two relics meeting, or a Key also make one','it grows over '+tvE(T.blackGrowMs,'blackGrowMs')+' ms, freezes everything, then draws everything in at '+tvE(T.blackLaunchPerMs,'blackLaunchPerMs')+' objects per ms']},
+ dark:{t:'Dark Remnant',f:()=>['a Point of mass ≥ '+tvE(Math.round(T.darkMass),'darkMass')+' (Dark Remnant mass) dies into one','two Points of at least half that mass each meeting, two exotic remnants crashing, two relics meeting, or a Key also make one','it grows over '+tvE(T.blackGrowMs,'blackGrowMs')+' ms, freezes everything, then draws everything in at '+tvE(T.blackLaunchPerMs,'blackLaunchPerMs')+' objects per ms']},
  relic:{t:'Relics',f:()=>['two Dim Remnants of mass ≥ '+tvE(T.dimMassMax,'dimMassMax')+' (Dim max mass) merge: one becomes a relic (enriched) with the combined mass and energy','two relics of that mass meeting make a nova and a Dark Remnant','an ECLIPSE Point that dies leaves an enriched Dim, a CRYSTALIZE Point an enriched Bright; relics are never eaten, merged or damaged and collect as ×100']},
  collect:{t:'Collecting',f:()=>['Bright / Dim: ceil(energy × 10), at least 1; relics ceil(energy × 100)','Neutron / Magnetic / Pulsing remnants: 1 (relics 100), plus +'+tvE(Math.ceil(T.statusEnergy*10),'statusEnergy')+' (relic +'+tvE(Math.ceil(T.statusEnergy*100),'statusEnergy')+') per stacked status','so a remnant with energy '+tvE(cvn(2.3,1),'')+' collects as '+tvE(Math.ceil(2.3*10),'')+' (relic '+tvE(Math.ceil(2.3*100),'')+')']},
  status:{t:'Status energy',f:()=>['a Dim, Bright or relic gains +'+tvE(T.statusEnergy,'statusEnergy')+' energy for every new status it picks up: Enlarged, Shrunk, or (Bright only) a colour','an exotic remnant stacks them too, from the other two active types: Enlarged, Shrunk, each colour pair, each Pulsing beat — up to '+tvE(T.activeStatusMax,'activeStatusMax'),'+'+tvE(T.statusEnergy,'statusEnergy')+' energy collects as +'+tvE(Math.ceil(T.statusEnergy*10),'statusEnergy')+' (relic +'+tvE(Math.ceil(T.statusEnergy*100),'statusEnergy')+')']},
