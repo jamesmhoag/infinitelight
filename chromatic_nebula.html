@@ -4853,12 +4853,15 @@ function placeField(kind,x,y,now){
   {const ri=active.indexOf(rem);if(ri>=0)active.splice(ri,1);pressedIDs.delete(rem.id);pendingActs.delete(rem.id);}
   playRemnantActionSound(rem,true,1); // placing: that remnant type's place sound
   const h={kind,x,y,id:++itemHoldSeq,acc:0,born:now,R0:R,r0,ang:kind==='bright'?(rem.rotation||0):0};placedFields.push(h);
+  h.body={id:'fb'+h.id,x,y,vx:rem.vx||0,vy:rem.vy||0,rot:0,mass:rem.mass,energy:rem.energy||0,isRemnant:true,remKind:rem.remKind,_field:h}; // (it keeps the remnant's momentum: moving, it goes on moving; still, it stays put. Only an effect larger than the field itself can shove it: fieldShove)
   if(kind==='bright'){for(let i=0;i<active.length;i++){const p=active[i];if(fieldDist(h,p.x,p.y)<=R)stasisFreeze(p,h.id);}}
   ruleLearn(ITEM_RULE[kind],{x,y});fxEventOnce(kind==='dim'?'fx_depth':'fx_balance',{x,y});return true;
 }
 function stepPlacedField(now,dtMs){for(const h of placedFields.slice())stepOneField(h,now,dtMs);}
+function fieldShove(src,sc,dt,eR){for(const h of placedFields)if(h.body&&eR>fieldR(h))applyForce(src,h.body,sc,dt,eR);} // a DEPTH or BALANCE is shoved only by an effect whose reach is larger than the field (what is inside it never acts on it: inside, everything is stilled or swirled)
+function fieldDrift(h){const b=h.body;if(!b||isPaused)return;if(!b.vx&&!b.vy)return;const ox=h.x,oy=h.y;b.x=(b.x+b.vx*timeScale+W)%W;b.y=(b.y+b.vy*timeScale+H)%H;h.x=b.x;h.y=b.y;if(h.kind==='bright'){const dx=_wrapD(h.x-ox,W),dy=_wrapD(h.y-oy,H);for(const p of active)if(p._stasis===h.id){p.x=(p.x+dx+W)%W;p.y=(p.y+dy+H)%H;}}} // (it moves as its remnant would have; a BALANCE carries what it holds still with it)
 function stepOneField(h,now,dtMs){
-  if(blackHole||levelCleared){destroyFieldObj(h,now);return;}
+  if(blackHole||levelCleared){destroyFieldObj(h,now);return;}fieldDrift(h);
   const kind=h.kind,R=fieldR(h),sdt=isPaused?0:dtMs*Math.max(0,timeScale);
   const cost=kind==='dim'?T.dimWhirlCost:T.brightStasisCost,every=kind==='dim'?T.dimWhirlIntervalMs:T.brightStasisIntervalMs;
   h.acc+=sdt;
@@ -9737,7 +9740,7 @@ _pm('prep');  wakeBudget=Math.max(0,Math.min(simBusy()?T.wakeBusyBudget:T.wakeBu
       // Any active/pressed point within another active point's radius still
       // gets pushed/pulled/etc — activation no longer makes a point immune to
       // other active points' effects, only to being captured mid-merge.
-      if(curR>0){fillRadiusBuf(src.x,src.y,fxReach(src,curR));const brake=src.ci===5;for(let ni=0;ni<_radLen;ni++){const p=active[_radBuf[ni]];if(brake&&p.vx*p.vx+p.vy*p.vy<0.0001&&p.rot*p.rot<1e-8)continue;applyForce(src,p,sc,dt,curR);}for(const d of ducks)applyForce(src,d,sc,dt,curR);}
+      if(curR>0){fillRadiusBuf(src.x,src.y,fxReach(src,curR));const brake=src.ci===5;for(let ni=0;ni<_radLen;ni++){const p=active[_radBuf[ni]];if(brake&&p.vx*p.vx+p.vy*p.vy<0.0001&&p.rot*p.rot<1e-8)continue;applyForce(src,p,sc,dt,curR);}for(const d of ducks)applyForce(src,d,sc,dt,curR);fieldShove(src,sc,dt,curR);}
     }
   }
 
@@ -9746,7 +9749,7 @@ _pm('activated-forces');
   if(!(blackHole&&blackHole.phase!=='active'))
   for(let i=0;i<n;i++){const p=active[i];
     if((p.whiteFx||p.blackFx)&&p.collapsed&&!p._tweenW&&!p.failedCollapse&&!p.isRemnant&&!p.captured&&!p.dying&&!isBonded(p)&&!(p._nullAt>_nullNow)&&!pressedIDs.has(p.id)){colourFxSource(p,p.blackFx?'b':'w',true);continue;} // an UNSELECTED Bright CRYSTALIZE / ECLIPSE has no effect radius: it only changes what it touches (an ECLIPSE what it passes over, a CRYSTALIZE what it bonks)
-    if(!p.collapsed||p.failedCollapse||p.isRemnant||p.captured||p.dying||p.unwind||isBonded(p)||p.whiteFx||p.blackFx||p._stasis||p._nullAt>_nullNow)continue;const curR=p.wakeProgress;if(curR<=0)continue;if(curR>p.peakEffectR)p.peakEffectR=curR;fillRadiusBuf(p.x,p.y,fxReach(p,curR));const brake=p.ci===5;for(let ni=0;ni<_radLen;ni++){const q=active[_radBuf[ni]];if(brake&&q.vx*q.vx+q.vy*q.vy<0.0001&&q.rot*q.rot<1e-8)continue;applyForce(p,q,1.0,dt,curR);}for(const d of ducks)applyForce(p,d,1.0,dt,curR);}
+    if(!p.collapsed||p.failedCollapse||p.isRemnant||p.captured||p.dying||p.unwind||isBonded(p)||p.whiteFx||p.blackFx||p._stasis||p._nullAt>_nullNow)continue;const curR=p.wakeProgress;if(curR<=0)continue;if(curR>p.peakEffectR)p.peakEffectR=curR;fillRadiusBuf(p.x,p.y,fxReach(p,curR));const brake=p.ci===5;for(let ni=0;ni<_radLen;ni++){const q=active[_radBuf[ni]];if(brake&&q.vx*q.vx+q.vy*q.vy<0.0001&&q.rot*q.rot<1e-8)continue;applyForce(p,q,1.0,dt,curR);}for(const d of ducks)applyForce(p,d,1.0,dt,curR);fieldShove(p,1.0,dt,curR);}
 
 _pm('white-wake');
   // Exotic Remnant effects (Neutron/Magnetic/Pulsing) — each type wakes every dormant particle inside its effect
