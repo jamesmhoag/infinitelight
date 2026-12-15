@@ -6079,6 +6079,12 @@ let _dormantFadeOnRemove=false,_dormantInstant=false; // (every removal fades no
 // Dispersion progress advances by PIXEL_SIZE per call so the ring expands
 // one grid-cell width per frame, consistent with the old 1-px/frame rate.
 const dispersions=[];
+function settleNovaMass(d){ // the ring is laid: the nova's whole mass sits on what is actually there (cells skipped as occupied, BALANCE or void, or off the screen, take none)
+  const live=d.laid.filter(([i,q])=>dormant[i]===q),gone=d.placed-live.reduce((a,[,q])=>a+q.mass,0),want=Math.max(0,d.budget-gone); // (particles already taken in carried their share away)
+  if(live.length){sum=live.reduce((a,[,q])=>a+q.mass,0)||1,f=want/sum;for(const[,q]of live)q.mass*=f;return;} // evenly in proportion: the mix of scales is kept
+  let best=null,bd=1e18;for(const q of active){if(q.dying||q.captured||q.isRemnant)continue;const dd=Math.hypot(_wrapD(q.x-d.x,W),_wrapD(q.y-d.y,H));if(dd<bd){bd=dd;best=q;}} // nowhere to lay it: the nearest woken thing takes the meal
+  if(best&&want>0){const add=want,sm=sumMasses(best.masses)||1;for(let k=0;k<6;k++)best.masses[k]+=add*best.masses[k]/sm;best.mass+=add;updateCached(best);}
+}
 function processDispersions(now){
   for(let i=dispersions.length-1;i>=0;i--){
     const d=dispersions[i];
@@ -6086,7 +6092,7 @@ function processDispersions(now){
     // Advance one macro-particle width per call
     d.progress=Math.min(d.radius,prevR+PIXEL_SIZE);
     const r0=prevR,r1=d.progress;
-    if(r1<=r0){if(d.progress>=d.radius){d.done=true;dispersions.splice(i,1);}continue;}
+    if(r1<=r0){if(d.progress>=d.radius){d.done=true;dispersions.splice(i,1);if(!d.noParticles)settleNovaMass(d);}continue;}
     if(d.noParticles){if(d.progress>=d.radius){d.done=true;dispersions.splice(i,1);}continue;} // the pulse still travels; no particles are laid
     // Build CDF for gradient hue sampling (same as before)
     const cdf=[];let cumW=0;
@@ -6142,7 +6148,7 @@ function processDispersions(now){
       // still equals what the star actually held (see massPerCell in triggerNova).
       let mpc=d.massPerCell||1;
       if(mpc>1.4&&T.novaScaleMix>0){const hs=(((gx*73856093)^(gy2*19349663)^d.seed)>>>0)%1000/1000;mpc*=Math.max(0.2,1+(hs-0.5)*2*T.novaScaleMix);} // a mix of scales among neighbours (down to the smallest), same total on average
-      dp.mass=mpc;
+      dp.mass=mpc;d.placed+=mpc;d.laid.push([idx,dp]);
       dp.novaFresh=true;dp.novaFreshUntil=now+T.novaFreshGrace;
       dormant[idx]=dp;
       dormantCount++;
@@ -6151,7 +6157,7 @@ function processDispersions(now){
       startInterp(idx,null,dp.x,dp.y); // settles in by interpolation (from nothing) instead of popping into place
     }
     if(d.fx)flushParticlePaints();
-    if(d.progress>=d.radius){d.done=true;dispersions.splice(i,1);}
+    if(d.progress>=d.radius){d.done=true;dispersions.splice(i,1);settleNovaMass(d);}
   }
 }
 
@@ -6261,7 +6267,7 @@ function triggerNova(p,now,forceR,noParticles){
   let totalCells=Math.max(1,Math.round(Math.PI*(nebR/PIXEL_SIZE)*(nebR/PIXEL_SIZE)));
   const massBudget=Math.max(0,p.mass);
   let innerCutoff=0,massPerCell=1,_cd=null;
-  if(GW>0&&GH>0&&(_zoneList.length||massBudget<totalCells)){ // a nova too light to fill its disc (or a CONTAINED one) counts real cells: keep the full radius, but only the cells of this side count — the mass fills that (smaller or larger) space completely, nothing leaks
+  if(GW>0&&GH>0){ // the cells that really exist under the disc (on this screen, on this side) are counted — the mass fills that space completely, nothing leaks
     const dl=[],gs=Math.ceil(nebR/PIXEL_SIZE)+1,gcx0=(p.x/PIXEL_SIZE)|0,gcy0=(p.y/PIXEL_SY)|0;
     for(let gy=-Math.min(gs,GH>>1);gy<=Math.min(gs,GH>>1);gy++)for(let gx=-Math.min(gs,GW>>1);gx<=Math.min(gs,GW>>1);gx++){
       const cx2=(((gcx0+gx)%GW)+GW)%GW,cy2=(((gcy0+gy)%GH)+GH)%GH,jp={x:GRID_OX+cx2*PIXEL_SIZE+PIXEL_SIZE*0.5,y:GRID_OY+cy2*PIXEL_SY+PIXEL_SY*0.5}; // cell CENTRES (jitter only moves a particle within its cell)
@@ -6276,13 +6282,8 @@ if(!novaMayLay(jp.x,jp.y,novaSide))continue;dl.push(Math.sqrt(dd2)+((cx2*31+cy2*
     if(need<_cd.length){innerCutoff=Math.max(0,_cd[_cd.length-need]-1e-6);massPerCell=massBudget<1?1:massBudget/need;}
     else massPerCell=massBudget/Math.max(1,_cd.length);
   }
-  else if(massBudget<totalCells){
-    const emptyFrac=1-(massBudget/totalCells);
-    innerCutoff=nebR*Math.sqrt(Math.max(0,emptyFrac));
-  } else {
-    massPerCell=massBudget/totalCells;
-  }
-  const disp={side:novaSide,x:p.x,y:p.y,slotHues,progress:0,radius:nebR,seed:Math.random()*1000|0,done:false,innerCutoff,massPerCell,fx:p.whiteFx?'b':p.blackFx?'w':undefined,fxMix:(p.whiteFx||p.blackFx)?T.fxNovaMix:0}; // a CRYSTALIZE Point's nova lays ECLIPSE particles and an ECLIPSE one lays CRYSTALIZE particles (with some colour mixed in)
+  else massPerCell=massBudget/totalCells;
+  const disp={budget:massBudget,laid:[],placed:0,side:novaSide,x:p.x,y:p.y,slotHues,progress:0,radius:nebR,seed:Math.random()*1000|0,done:false,innerCutoff,massPerCell,fx:p.whiteFx?'b':p.blackFx?'w':undefined,fxMix:(p.whiteFx||p.blackFx)?T.fxNovaMix:0}; // a CRYSTALIZE Point's nova lays ECLIPSE particles and an ECLIPSE one lays CRYSTALIZE particles (with some colour mixed in)
   disp.noParticles=!!noParticles;dispersions.push(disp); // an item burst still runs the whole outward pulse — it just places no nebula particles
 
   // Death flash: bright white blast that tracks the dispersion's real growth
