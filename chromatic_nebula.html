@@ -5462,7 +5462,7 @@ function checkLevelClear(now){
   if(active.length>0)simulationStarted=true;
   if(blackHole){
     if(!blackHole.complete)return; // still consuming — not cleared yet
-    if(BUILD){if(invertMode!==blackHole.inv)toggleInvertMode();blackHole=null;simulationStarted=false;const dk=document.getElementById('dock');if(dk)dk.classList.remove('dr-hidden');flashSaveStatus(txt('build.dark_done'));return;} // a Build test: it has taken everything on the surface and goes; the surface is not cleared (no Surface Clear, the test plays on) and keeps the colour it had
+    // (a Build test plays a Dark Remnant or a tear out exactly as play does, to its clear and what it leaves; Back returns to the build)
     if(dormantCount>gateDormantCount())return; // the void's reach hasn't (yet) covered all remaining nebula — not cleared
     levelCleared=true;breakAllCreations(now);playAchievementScale(0,1.2);
     clearInfo={type:'black',timeMs:now-levelStartTime,clicks:totalActivations,
@@ -13631,8 +13631,8 @@ const jId=x=>typeof x==='string'?x:x&&x.id;
 // the sky as each time of day comes round, the weather, the water in the barrel, how far out the buoy is, what was cleaned, bought, netted and found — told from the map's log
 // (_jlog: jTell). Nothing is called by a name before it is known: a thing is described the first time it comes up and called by its short name after (jT: [[group.form]] in the
 // words, its two forms jn.t.<group>.<form> in strings.csv: 'short|as first described'), and what can be read (a shop's sign, a label, a letter, a card) is called what it says.
-// The notes run over as many pages as they need (jNote), each with a sketch of something it speaks of (jSketch: one not yet drawn first); each discovery's note faces its page
-// (the two can start on either side of a spread)
+// The notes run over as many pages as they need (jNote), each with a sketch of something it speaks of (jSketch: one not yet drawn first). A day is its happenings told through
+// in words, its records at the foot of the last page of them, the evening's reckoning, then the pages of what was found that day, for reference
 let _jlog=[];
 const jList=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' '+txt('jn.and')+' '+L[L.length-1],jTod=h=>{h=h>24?h-24:h||9;return Math.min(24,Math.max(3,Math.floor(h/3)*3));};
 function jT(J,s,mid){const o=String(s).replace(/\[\[(\w+)\.(\w+)\]\]/g,(m,g,f)=>{const v=txt('jn.t.'+g+'.'+f).split('|'),nw=!J.known.has(g);J.known.add(g);return nw&&v[1]?v[1]:v[0];});return mid?o:o.replace(/(^|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase());} // a thing as it is first described, then by its short name (each sentence begun with a capital; mid: a phrase inside a sentence, left as it is)
@@ -13777,10 +13777,13 @@ function jDays(P,put,nm){const D=[...new Set([...Object.keys(runState.jd||{}).ma
   if(!D.length)return;if(P.length%2)P.push({ch:'days',k:'blank'});if(!_jSpan.has('days.chap1'))P.push({ch:'days',k:'blank'});put({ch:'days',k:'chap',n:nm});
   const J={known:new Set(),sk:new Set(),disc:new Set(),days:0,q:{},plate:new Set()}; // what the writer has come to know, page by page (what has a name yet, what has been sketched)
   for(const d of D){const L=(runState.jd[d]||[]).map(x=>typeof x==='string'?{id:x}:x).filter(x=>jName(x.id)),day=_jlog.filter(e=>e.day===d),at=x=>x&&x.at||0,first=L.find(at);
-    jNote(put,J,{ch:'days',k:'day',id:d,key:'jd:'+d,nk:'jd:'+d,d,n:txt('journal.day',d),ok:true},jTell(first?day.filter(e=>e.at<=at(first)):day,d,J,true)); // how the day began, until the first thing came upon
-    L.forEach((x,i)=>{const pv=i?at(L[i-1]):0,seg=at(x)&&pv?day.filter(e=>e.at>pv&&e.at<=at(x)):[];jNote(put,J,{ch:'days',k:'jn',d,nk:'jn:'+d+':'+i},(i?jTell(seg,d,J,false):[]).concat(jSaw(x.id,J))); // what led to it, and what was made of it
-      put(Object.assign({ch:'days',key:x.id,n:jName(x.id),ok:true,tx:jName(x.id)},jPage(x.id)));}); // facing it, its page
-    const last=L.length?at(L[L.length-1]):0,tail=last?day.filter(e=>e.at>last):[];if(tail.length)jNote(put,J,{ch:'days',k:'jn',d,nk:'jn:'+d+':end'},jTell(tail,d,J,false));const rm=jRemarks(J,d);if(rm.length)jNote(put,J,{ch:'days',k:'jn',d,nk:'jn:'+d+':rem',hn:txt('jn.rem',d)},rm);}} // (the day closes with its remarks) // what came after
+    const E=jTell(first?day.filter(e=>e.at<=at(first)):day,d,J,true); // the day told through in words, in order: how it began, what led to each thing found and what was made of it, what came after
+    L.forEach((x,i)=>{const pv=i?at(L[i-1]):0,seg=at(x)&&pv?day.filter(e=>e.at>pv&&e.at<=at(x)):[];E.push(...(i?jTell(seg,d,J,false):[]),...[].concat(jSaw(x.id,J)||[]));});
+    const last=L.length?at(L[L.length-1]):0,tail=last?day.filter(e=>e.at>last):[];if(tail.length)E.push(...jTell(tail,d,J,false));
+    const R=E.filter(Boolean).flatMap(e=>e.rec||[]);E.forEach(e=>{if(e)delete e.rec;});const lastE=E.filter(Boolean).pop();if(lastE&&R.length)lastE.rec=R; // (the day's records together, at the foot of its last page of words)
+    jNote(put,J,{ch:'days',k:'day',id:d,key:'jd:'+d,nk:'jd:'+d,d,n:txt('journal.day',d),ok:true},E);
+    const rm=jRemarks(J,d);if(rm.length)jNote(put,J,{ch:'days',k:'jn',d,nk:'jn:'+d+':rem',hn:txt('jn.rem',d)},rm); // the evening's reckoning
+    L.forEach(x=>put(Object.assign({ch:'days',key:x.id,n:jName(x.id),ok:true,tx:jName(x.id)},jPage(x.id))));}} // then, for reference, the page of each thing found that day
 function jPage(id){const m=/^(g_|ev:)(.*)$/.exec(id)||[];return m[1]==='g_'?{k:'rule',id:m[2]}:String(m[2]).slice(0,5)==='shop_'?{k:'shop',id:m[2].slice(5)}:{k:'ev',id:m[2]};} // its page: a rule's, a shop's or an event's card
 function jFirst(){const P=journalPages(),f=p=>p.ch==='days'&&p.key&&p.k!=='day'&&p.k!=='chap';let i=P.findIndex(p=>f(p)&&ilNew(p.key));if(i<0)i=P.findIndex(f);return i>=0?i:null;} // reviewing: the first discovery not yet read (else the first of all) // a day's discovery (from before they kept their moment: just its id)
 function jName(id){const m=/^(g_|ev:)(.*)$/.exec(id);if(!m)return'';if(m[1]==='g_'){const e=RULES.find(x=>x[0]===m[2]);return e?e[2]:'';}if(m[2].slice(0,5)==='shop_')return(SHOPS[m[2].slice(5)]||{}).n||'';const e=EVENTS.find(x=>x.id===m[2]);return e?e.name:'';} // a discovery's name in the Journal ('' : none of its own)

@@ -2,25 +2,25 @@ id,tab,name,icon,text,details,note,know,needs
 surface,start,Surface,particle,"The surface is the play area. It is covered in sleeping particles, like paint that was spilled. Your job is to clean up the spill.","Starts | Sleeping particles in six colours. A few are black (ECLIPSE) or white (CRYSTALIZE).
 Clean | It is clean when nothing is left to shine. Remnants still around are collected for you, then a SURFACE CLEARED box shows everything you collected.
 Dark ending | If a Dark Remnant ends it, the box also shows remnants it swallowed. It shows no mass or energy lost.
-Again | Right-click the box to make a new surface.","The task here, so far as I can make it out: the paint on [[sheet.the]] is a mess, and it can be cleaned.","The flat, dark sheet is where the work is done.",ev:surface
+Again | Right-click the box to make a new surface.","The task here, so far as I can make it out: the pigment on [[sheet.the]] is a mess, and it can be cleaned.","The flat, dark surface is where the work is done.",ev:surface
 goal,start,The goal,pnt,"Shine particles off the surface, let them turn into remnants, then collect the remnants.","1 | Dab a particle. It wakes up as a pigment.
 2 | Shining pigments push things around. Pigments that bump can join and grow.
 3 | A big, balanced, energetic pigment becomes a Point. A weak one dims.
 4 | Points run out of life and burst. Remnants stay behind.
-5 | Click remnants to collect them. They become items you can use.","Method, as I now understand it: wake the [[speck.p]], allow them to burn down into what they leave behind, and gather that up. It resembles weeding, with prettier weeds.",Embers and gems are what there is to gather.,ev:bright
+5 | Click remnants to collect them. They become items you can use.","Method, as I now understand it: wake the [[speck.p]], allow them to burn down into what they leave behind, and gather that up. It resembles weeding, with prettier weeds.",Dim remnants and bright remnants are what there is to gather.,ev:bright
 tips,start,Good to know,dim,Small facts that explain a lot.,"Life | A pigment only loses life while it is shining. A Point always loses life. Remnants never do. (So shining a pigment is how you finish it off.)
 Cap | Only Max shining things can shine at once. A new one makes the oldest stop.
 Pause | Wheel down pauses. Wheel down again goes to x1. Wheel up from a pause goes back to the speed you had. Wheel up while playing: x0.25, x0.5, x1, x2, x4, x8.",Small details accumulate here; I note them as they come.,,
 cleared,start,Surface cleared,nova,"When nothing is left to shine, the surface washes to white and every remnant is collected for you.","Clean | No particles, pigments or Points left: only remnants. The scheme washes over to white.
 Box | A SURFACE CLEARED box lists everything collected (and, after a Dark Remnant, what it swallowed).
-Again | Right-click the box to make a new surface.","When nothing remains to be woken, [[sheet.the]] turns white and everything lying on it is collected of its own accord.",Now witnessed: the whole sheet turns white.,ev:cleared
+Again | Right-click the box to make a new surface.","When nothing remains to be woken, [[sheet.the]] turns white and everything lying on it is collected of its own accord.",Now witnessed: the whole surface turns white.,ev:cleared
 info,start,Object info,pnt,The feed and the readouts only describe an object type once you have discovered it.,"Feed | Activate one, hover one for a second in total, or collect one: its type is discovered and the feed describes it from then on.
 Readouts | Telemetry, dynamics, class and effect radii unlock per type too: turn one on, hover or shine the thing and hold enough Dim.
 Costs | Every cost is on the Discoveries tuner tab.","Nothing here makes sense on first encounter. Once a thing has been seen, there is a word for it.",,
 dab,touch,Dab (click),particle,A click is a dab.,"On a particle | Forms it into a pigment, and it shines.
 On a shining thing | Feeds it a little extra mass. It grows.
 On a remnant | Collects it. Two quick dabs on one remnant collect the nearest ones of that type too.
-Limit | Past Max shining, the oldest shining thing stops.",Method: a tap of [[pen.the]] wakes whatever it touches.,A tap is how the specks are woken.,ev:pigment
+Limit | Past Max shining, the oldest shining thing stops.",Method: a tap of [[pen.the]] wakes whatever it touches.,A tap is how the particles are woken.,ev:pigment
 wipe,touch,Wipe (swipe),particle,"Press, then drag. Everything you slide over shines.","Order | Each thing is picked once. Sliding back over it does not turn it off.
 Heat | The first thing is free. Each extra one adds heat.
 Over remnants | If you started on a remnant, the wipe collects remnants only.","Method: press and draw the nib across, and everything it passes over wakes.",Quicker than tapping them one at a time.,g_dab
@@ -29,7 +29,7 @@ Not shining | With nothing shining, holding feeds what is under the cursor: more
 On a remnant | Holding collects the remnants you drag over.","Method: holding the pen still over things already shining keeps them going, as a mop works over a floor.",It keeps a stretch of them going without waking more.,g_wipe
 dbl,touch,Double Dab (double click),particle,"Shines the nearest things on the whole screen, up to Max shining.","On a thing | Only things of that same type are picked.
 Preview | After a click, telemetry shows the ones a double dab would pick for a short time (Dbl-click ms).
-Clean slate | Everything shining stops first.",Method: two quick taps wake the nearest things across the whole sheet at once.,The quickest way to set a great many going together.,g_dab
+Clean slate | Everything shining stops first.",Method: two quick taps wake the nearest things across the whole surface at once.,The quickest way to set a great many going together.,g_dab
 heat,touch,Heat,pnt,Doing a lot heats the cursor.,"Adds heat | Wipes, double dabs, collecting several, and item use.
 Too hot | The cursor rests, then you need a brand new click.","Caution: work too quickly and the nib grows hot, and must be allowed to cool.",Too much at once and the nib overheats.,g_dbl
 rclick,touch,Right click,dim,Does the first thing that applies.,"1 | Cancels a shape you are linking, or a tool in your hand.
@@ -38,7 +38,7 @@ rclick,touch,Right click,dim,Does the first thing that applies.,"1 | Cancels a s
 shift,touch,Colour changes,pig,"Colours change slowly, never in a jump.","Next door | A neighbour colour: it changes at once and the look eases over.
 Skipping | A colour two steps away spends the time as the colour between. An opposite colour spends it as white (no effect).
 Interrupted | If more changes arrive, it stays on the colour between and the timer restarts. It finishes only when changes stop.
-Black and white | They are next to every colour. Black to white goes through a random colour.",The colours here never change abruptly; they drift gradually from one to the next.,Even the shiners change colour gradually.,ev:pigment
+Black and white | They are next to every colour. Black to white goes through a random colour.",The colours here never change abruptly; they drift gradually from one to the next.,Even the pigments change colour gradually.,ev:pigment
 particle,things,Particle,particle,A sleeping dot. It does nothing until woken.,"Forms | When shined, or when a shining ring, nova, beam, item or Dark Remnant reaches it.
 Becomes | A pigment of the same colour.
 Moves | Never, but when a settle step runs it can slide to a free neighbour spot.",[[speck.p]] do nothing whatever until woken.,A single touch suffices.,ev:pigment
@@ -75,16 +75,16 @@ Dark | At the Dark Remnant mass ({dark_mass}) it dies into a Dark Remnant; at ha
 nova,bright,Nova,nova,The ring thrown out when a Point bursts.,"Does | Pushes things away, cracks Lenses it reaches (or breaks one it bursts inside), wakes particles, then lays new particles in the burst colours.
 Size | Grows with the mass. Light ones fill only the outer ring.
 Slow | It slows the game: 5% for the smallest nova up to 50% for the largest. Each one holds its slow until its timer passes. Slows add up, to at most 75% (a quarter speed).
-Leaves | A Bright Remnant.","When [[star.a]] bursts, it throws its light out in every direction.",And a gem is left where it stood.,ev:bright
+Leaves | A Bright Remnant.","When [[star.a]] bursts, it throws its light out in every direction.",And a bright remnant is left where it stood.,ev:bright
 dim,rem,Dim Remnant,dim,A dark glowing dot.,"Born | From a pigment that ran out of life or failed to collapse. The inward flash shows it.
 Collect | Click it for DEPTH. You get 10 times its energy, rounded up, at least 1.
-Joins | Only meets Points, Dark Remnants and other Dim Remnants (those merge).","[[ember.p]]: dark, but still glowing. Worth collecting.",Each one the remainder of a shiner that burned out.,ev:dim
+Joins | Only meets Points, Dark Remnants and other Dim Remnants (those merge).","[[ember.p]]: dark, but still glowing. Worth collecting.",Each one the remnant of a pigment that burned out.,ev:dim
 brem,rem,Bright Remnant,brem,A small white diamond.,"Born | From a Point that burst.
 Collect | Gives BALANCE, 10 times its energy rounded up.
 Bumps | Slow bumps bounce, spinning them. A fast one makes a nova and an exotic remnant.
-Which one | Colours very lopsided or very balanced: Magnetic. Fast and spinning: Pulsing. Otherwise Neutron.",[[gem.p]]: small white diamonds.,Each one the remainder of a star that burst.,ev:bright
+Which one | Colours very lopsided or very balanced: Magnetic. Fast and spinning: Pulsing. Otherwise Neutron.",[[gem.p]]: small white diamonds.,Each one the remnant of a point that burst.,ev:bright
 neutron,rem,Neutron Remnant,neutron,A square that breathes in and out.,"Collect | Gives DYNAMISM: 1, plus each status stacked on it.
-Does | In its range, things become Enlarged while it is big and Shrunk while it is small. They stay that way until they merge.",[[breather.p]]: small squares that breathe in and out.,Produced when two gems collide hard.,ev:neutron
+Does | In its range, things become Enlarged while it is big and Shrunk while it is small. They stay that way until they merge.",[[breather.p]]: small squares that breathe in and out.,Produced when two bright remnants collide hard.,ev:neutron
 magnetic,rem,Magnetic Remnant,magnetic,A diamond cut in two colours.,"Collect | Gives HARMONY: 1, plus each status stacked on it.
 Does | Each half turns things in its half to its colour. Two opposite colours blend to white and switch effects off.
 Black and white | A very balanced Bright makes one that crystalizes on one side and eclipses on the other.",[[twotone.p]]: diamonds divided between two colours.,Produced by collision as well.,ev:magnetic
@@ -97,7 +97,7 @@ Magnetic onto others | A Neutron or Pulsing becomes coloured with its pair. It t
 Bright remnants | Neutron scales them. Magnetic tints them. Pulsing cannot shine them, because remnants cannot shine.
 Dim and Dark | Magnetic leaves them alone. They keep their colour.
 Never push | Coloured exotic remnants never push other exotic remnants.
-Crash | Two exotic remnants that hit hard make a Dark Remnant. A soft hit just bounces.",The remainders pass their particular effects to one another when close together.,As a beater sets the others beating.,ev:fx_pulse
+Crash | Two exotic remnants that hit hard make a Dark Remnant. A soft hit just bounces.",The remnants pass their particular effects to one another when close together.,As a pulsing remnant sets the others beating.,ev:fx_pulse
 dark,rem,Dark Remnant,dark,A huge dark circle. It cannot be collected.,"Comes from | A giant Point, two big ECLIPSE or CRYSTALIZE Points meeting, two exotic remnants crashing, or a Key.
 Does | Breaks every Lens and Gate, freezes everything, then draws all of it in until the surface is empty.
 Dock | The items and feed hide until it is over.","[[dark.a]] cannot be collected, and is best kept clear of.",Witnessed: it draws in everything near it.,ev:dark
@@ -111,16 +111,16 @@ Full | A full item will not collect.
 Heat | Collecting several in one press adds heat.",What is gathered is not merely kept; it is turned into things that can be used.,All of it ends up in the chest below deck.,ev:cabin
 DEPTH,items,DEPTH,dim,Costs Dim. Click to place a whirl circle.,"Does | Pulls everything in its reach round and in. Things inside ignore other effects. It wakes particles inside.
 Cost | Dim, every few moments while it stands.
-Click it | Click it again to destroy it. A new one removes what it overlaps.","Paid for in [[ember.p]]: a circle set down on the sheet, in which anything that enters will spin.",Set one down; things spun within it.,ev:fx_depth
+Click it | Click it again to destroy it. A new one removes what it overlaps.","Paid for in [[ember.p]]: a circle set down on the surface, in which anything that enters will spin.",Set one down; things spun within it.,ev:fx_depth
 BALANCE,items,BALANCE,bright,Costs Bright. Click to place a square.,"Does | Freezes everything inside, even life timers. Nothing is affected, formed or woken inside. Things outside bounce off.
 Allowed | You can still collect what is inside.
 Break | When it ends, everything moves again exactly as before.
 Cost | Bright, every few moments.","Paid for in [[gem.p]]: a square set down, within which everything holds still.",Set one down; everything inside held still.,ev:fx_balance
 DYNAMISM,items,DYNAMISM,neutron,Costs 1 Neutron per touched thing.,"Does | Touched particles and pigments stop and are held. Already big: they shrink. Already small: they grow. Otherwise it is random.
 Big | It bursts like a small nova.
-Small | It pulls everything near inward.",[[breather.a]] spent for each thing touched.,"Breathers, spent.",ev:neutron
-HARMONY,items,HARMONY,magnetic,Costs 1 Magnetic per touched thing.,Does | Each touched thing gets one new random colour (sometimes black). Everything touched in one go gets the same colour.,[[twotone.a]] spent for each thing touched.,"Two-tones, spent.",ev:magnetic
-RHYTHM,items,RHYTHM,pulsing,Costs 1 Pulsing per touched thing.,"Does | Touched things get the same random direction, speed and spin. Particles wake first.",[[beater.a]] spent for each thing touched.,"Beaters, spent.",ev:pulsing
+Small | It pulls everything near inward.",[[breather.a]] spent for each thing touched.,"Neutron remnants, spent.",ev:neutron
+HARMONY,items,HARMONY,magnetic,Costs 1 Magnetic per touched thing.,Does | Each touched thing gets one new random colour (sometimes black). Everything touched in one go gets the same colour.,[[twotone.a]] spent for each thing touched.,"Magnetic remnants, spent.",ev:magnetic
+RHYTHM,items,RHYTHM,pulsing,Costs 1 Pulsing per touched thing.,"Does | Touched things get the same random direction, speed and spin. Particles wake first.",[[beater.a]] spent for each thing touched.,"Pulsing remnants, spent.",ev:pulsing
 String,items,String,dial,Fires loaded pigments and Points at the cursor.,"Earn | One point follows another with the same speed and spin and a steady gap for a few seconds. A faint line and counter show the hold, and +1 shows when you win.
 Globe | Use a Lens on a chasing pair: a globe forms, its size set by their speed. The pair flies to its edge, wraps to the back side (shrunk, lens bending the other way) and returns. Each full lap earns 1 String.
 Load | Shining things load when you pick the String. A ring marks each one. Dab, wipe or double dab more, up to Max shining. With none loaded, a double dab on empty space loads the nearest.
@@ -140,7 +140,7 @@ discover,start,Discoveries,dim,Interface elements start hidden. Hold enough Dim 
 Revealing | Hover it while the Dim you hold is at least its cost. Nothing is spent. It dissolves into particles and stays discovered (saved with your inventory).
 Inactive | A discovered element whose requirement is not met, such as an item at 0, still shows as inactive.
 Always visible | The feed, telemetry and the H / Esc keys are never gated. The DEPTH (Dim) slot costs 0 so you can always see your Dim.
-Costs | Set every element's cost on the Discoveries tuner tab. Typing a number sets the last row you touched.","A curious feature: certain things reveal themselves only once enough [[ember.p]] are held, like paying to see behind a curtain.","Embers, then, function as a kind of currency here.",ev:dim
+Costs | Set every element's cost on the Discoveries tuner tab. Typing a number sets the last row you touched.","A curious feature: certain things reveal themselves only once enough [[ember.p]] are held, like paying to see behind a curtain.","Dim remnants, then, function as a kind of currency here.",ev:dim
 cache,start,Item cache,dim,"A set of one-shot tools in the inventory, shown from the Modes menu.","Clear | Sets every item to 0 (one shot).
 Fill | Sets every item to its max (one shot). That includes Dim, so it discovers everything.
 Off | Toggles disable mode. While it is on, clicking an item switches it off or on. A disabled item is dimmed, cannot be armed or cycled to, but can still be collected. The list saves with your inventory and with map saves.","Found a drawer of single-use tools, each good for one application only.",,
@@ -151,7 +151,7 @@ Made with | The Create tool.",A solid line can be laid down; things rebound from
 Port,shapes,Port / Window,barrier,"An edge that works like the screen edge, in a round or upright-rectangle area.","Inside | Anything inside that reaches the edge comes back in on the opposite side, keeping its speed and heading.
 Outside | Things outside bounce off it. Effect radii and novas do not cross it.
 Window | A Port with glass: same wrapping, and nothing under the glass can be clicked.
-Made with | The Create tool: hold and drag a rectangle (wheel while dragging: ellipse). No Inertializer.",A window: an edge that behaves like the edge of the sheet itself.,,
+Made with | The Create tool: hold and drag a rectangle (wheel while dragging: ellipse). No Inertializer.",A window: an edge that behaves like the edge of the surface itself.,,
 Plate,shapes,Plate,plate,Solid steel that rings like a bell.,"Bounce | Objects bounce off with their momentum.
 Colour | It is tinted by the colour of whatever touched it last and flashes for 700 ms. A click rings it too.
 Inside | Nothing can be inside it. Anything caught inside is pushed out.","A plate of steel, which rings like a bell when struck.",,
@@ -166,19 +166,19 @@ Panes | A tinted pane keeps applying its colour's effect while you play it.","A 
 Prism,items,Prism,prism,Loop around a first point. Its job is copied.,"Does | Things the edges touch take the first point's colour, or crystallize, or turn black. Its other corners become copies too.
 Magnetic start | It changes between the two colours with a middle colour between.",A loop drawn round a first point copies what that point does.,Built one: whatever its edges touch takes the first point's colour.,ev:pat_prism
 Knot,items,Knot,knot,A 3-point loop.,"Does | Whatever its edges touch becomes a remnant: Dim for pigments and particles, Bright for Points.
-Corners | When a Knot breaks, its corners are left behind.",A loop of three points.,Built one: whatever its edges touch becomes remainders.,ev:pat_knot
+Corners | When a Knot breaks, its corners are left behind.",A loop of three points.,Built one: whatever its edges touch becomes remnants.,ev:pat_knot
 Gate,items,Gate,gate,A locked fence.,"Does | Keeps contents in and others out. A different edge type makes it one-way.
 Key | Posts light in an order. Click the same order once. A mistake loses the Key.","A fence, locked.",Built one: it locks in whatever it encloses.,ev:pat_gate
 Key,items,Key,key,"Opens a Gate, or ends the surface.","Gate | Repeat the post pattern.
-Open surface | Needs enough Points that match the key shape. Repeat their pattern and a Dark Remnant begins.",It opens a gate — or finishes the sheet outright.,Built one.,ev:pat_key
+Open surface | Needs enough Points that match the key shape. Repeat their pattern and a Dark Remnant begins.",It opens a gate — or finishes the surface outright.,Built one.,ev:pat_key
 Lens,items,Lens,lens,A fixed window.,"Make | Link a loop, or click inside a finished shape to fill it. A Prism lends its colour.
 On a Weave | Use a Lens on a point of a Weave group that is counting. A round Lens forms through the 3 furthest star points and all five are held inside, still counting Weaves until the Lens is cracked.
-Break | Double-click or click or hold it many times and it cracks, then breaks into Bright Remnants.",A window that stays where it is placed.,Built one: glass that breaks into gems when cracked.,ev:pat_lens
+Break | Double-click or click or hold it many times and it cracks, then breaks into Bright Remnants.",A window that stays where it is placed.,Built one: glass that breaks into bright remnants when cracked.,ev:pat_lens
 together,start,Play together,dim,"Esc, then Invite a friend: a link is copied for you to send. Your friend opens it and plays on your surface with you.","Shining | You share the same shine cap (Max shining): whatever either of you lights counts toward it.
 Heat | Each of you has your own heat.
 Collecting | Whatever your friend collects goes to their own save; whatever you collect is yours. The score shows both.
 Their right-click | Puts out only what they lit.
-Connection | Your two browsers talk directly; a free public service only introduces them. Some strict networks block it.","Company is possible: send word to a friend, and they arrive on the same sheet.",,
+Connection | Your two browsers talk directly; a free public service only introduces them. Some strict networks block it.","Company is possible: send word to a friend, and they arrive on the same surface.",,
 menu,start,Pause menu (Esc),dim,Esc pauses and opens the menu. ~ (or H) hides the panels.,"Sound | Turn sound on or off and set the volume.
 Readouts | Switch telemetry, risks, dynamics, class and effect radii.
 Guide | Opens this guide.
@@ -186,14 +186,14 @@ Leave | Quit to the Surface Map or the main menu. An unfinished surface is saved
 hubmap,surf,Surface Map,particle,A map of hexes around The Point. Every hex is a surface covered in spilled particles.,"Start | At Twilight the Point bursts out three rings, every hex at 1.00. You stand beside it.
 Particle layer | An uncleared hex shows the particles still on it, one pattern running on across the hexes. The more value a hex holds, the more of it is covered.
 Value | The open hexes share what the Point put out. Locked hexes (next to a bright clear) keep theirs.
-Saved | The map is saved as you go. New map starts the map again but keeps every item you have.","Seen from above it all fits together: [[tile.p]] about [[light.the]], each with a sheet of spilled paint beneath.",Every pool has a sheet beneath it like the one already worked.,ev:surface
+Saved | The map is saved as you go. New map starts the map again but keeps every item you have.","Seen from above it all fits together: [[tile.p]] about [[light.the]], each with a surface of spilled paint beneath.",Every pool has a surface beneath it like the one already worked.,ev:surface
 hubtime,surf,Time of day,nova,Every move is one time of day (clearing a surface takes none).,"The day | Twilight, Dawn, Morning, Midday, Afternoon, Dusk, Evening, Midnight: eight turns. Midnight is the last.
 Next day | After Midnight the rings fall back into the Point one by one, faster each time, it flashes and bursts out again: a new day at Twilight. Days count your attempts.
 Day log | Each day is logged: how it ended (Bright collapse, Dark collapse, or neither at Midnight) and how many bright and dark hexes you cleared.
-Free | A String move takes no time.","Each crossing to the next pool takes a whole stretch of the day — morning to noon, noon to afternoon. Clearing the paint, by contrast, takes no time at all.",Which accounts for how quickly the days pass out here.,f:move
+Free | A String move takes no time.","Each crossing to the next pool takes a whole stretch of the day — morning to noon, noon to afternoon. Clearing the pigment, by contrast, takes no time at all.",Which accounts for how quickly the days pass out here.,f:move
 hubcell,surf,Entering a hex,particle,Click your own hex (or press Space) to enter its surface.,"Same surface | A hex always makes the same surface.
 Leaving | Esc, then Quit, saves the surface at that exact moment. Enter the hex again to continue it.
-Continue | Continue on the main menu goes straight back to a surface you left from the main menu.","To reach the sheet: over the side, directly where the buoy lies.","Down to the sheet, where the paint is.",ev:surface
+Continue | Continue on the main menu goes straight back to a surface you left from the main menu.","To reach the surface: over the side, directly where the buoy lies.","Down to the surface, where the pigment is.",ev:surface
 hubmove,surf,Moving,pnt,Click a neighbouring hex to move there. Each move takes one time of day.,"Spread | A new ring of hexes is added and the value is shared out again.
 Abandon | Moving away from an unfinished surface throws it away.
 Pass through | You can move through cleared hexes in a straight line.",The buoy will go only to the next pool along.,"Confirmed: one crossing, one stretch of the day.",f:move
@@ -218,7 +218,7 @@ Change | At each new hour the light moves round to it, as a hex's new picture ea
 Surface | A surface's ducks are lit for the hour you entered it.","Everything on the water takes the colour of the hour: the ducks, their wakes, the glow.","Most evident at dusk, when everything turns orange.",f:tod.18
 hublake,surf,The lake,duck:classic,Your ducks swim in the open water round the map.,"Brush | Brush one slowly with the cursor and it spins where it is.
 Hit | Cross it fast and it putters off the way you pushed it (Duck bump speed).
-Dunk | Click it: it sinks into the water, stays under a moment, then comes back up with a splash.",Ducks swim in the open water beyond the paint.,Those that appear on the sheets end up there.,ev:duck
+Dunk | Click it: it sinks into the water, stays under a moment, then comes back up with a splash.",Ducks swim in the open water beyond the pigment.,Those that appear on the surfaces end up there.,ev:duck
 hubbottle,surf,Message in a bottle,bottle,"Now and then a corked bottle floats onto the lake, or bobs up out of it.","Brush | It rocks and drifts like a duck: brush it and it turns, hit it and it skims away.
 Glass | Clear, green or brown glass, half under the water, reflected in it like a duck.
 Open | Click it: the cork comes out and the letter inside is unrolled to read. The empty bottle goes back on the water.
@@ -249,7 +249,7 @@ Feed | Hover a duck to see its type and variation.
 Solid | Things bounce off a duck the way they bounce off a CRYSTALIZE point. It never breaks, and every hit makes it squeak or quack.
 Tumbles | It is a real 3D duck: any push it gets on the surface also tumbles it.
 Dark | Nothing consumes a duck, except a Dark Remnant before you collect it.
-Collection | Your ducks sit together at true size. Swipe across one to spin it; click it to turn it and zoom in.","Sometimes what would have been [[dark.a]] comes out as a rubber duck instead, and the sheet carries on.",Witnessed.,ev:duck
+Collection | Your ducks sit together at true size. Swipe across one to spin it; click it to turn it and zoom in.","Sometimes what would have been [[dark.a]] comes out as a rubber duck instead, and the surface carries on.",Witnessed.,ev:duck
 duckexo,ducks,Exotic ducks,duck:rainbow,A duck can be an exotic: the classic duck with ONE thing changed.,"Colour | Six effect colours (body, with the opposite colour on the beak), then Crystalize and Eclipse (as those points), then Rainbow.
 Size | Microscopic, Wee, Tiny, Small, Big, Huge, Massive, Mega, plus Big Head.
 Material | Wood, Silhouette (all black from any side, a Dark Remnant's heartbeat behind it), Paper (a flat drawing of the duck, cut out and turning), Glass, Metal, Dim, Bright, Shining, plus Gold.
@@ -259,4 +259,4 @@ One change | Exotics never mix: there is no tiny rainbow metal duck.",Some ducks
 rift,rem,Rift,dark,"When too much mass gathers in one place, the surface cracks across like glass and tears open along the crack.","When | The mass of everything inside one area (about twice Rift area across) reaches Rift mass.
 Opens | A crack runs across the screen at a random angle through that mass, then opens into a jagged black stripe (Rift width). Whatever it opens over is lost.
 Ends | A wave runs out from it on both sides and draws everything straight across to it, as a Dark Remnant does. Remnants can still be collected at the last second; the rest are destroyed.
-On the map | The hex is gone, a scar, and the hexes beside it are drained of their particles. You cannot move over a Rift, and a String cannot shoot through one. Scars side by side join into one edge, three into a triangle. They are gone at Midnight.","Too much weight in one place cracks the sheet like glass, and it opens along the crack.",Witnessed a tear.,ev:rift
+On the map | The hex is gone, a scar, and the hexes beside it are drained of their particles. You cannot move over a Rift, and a String cannot shoot through one. Scars side by side join into one edge, three into a triangle. They are gone at Midnight.","Too much weight in one place cracks the surface like glass, and it opens along the crack.",Witnessed a tear.,ev:rift
