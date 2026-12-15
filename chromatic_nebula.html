@@ -13786,7 +13786,7 @@ function jDays(P,put,nm){const D=[...new Set([...Object.keys(runState.jd||{}).ma
     const last=L.length?at(L[L.length-1]):0,tail=last?day.filter(e=>e.at>last):[];if(tail.length)E.push(...jTell(tail,d,J,false));
     const R=E.filter(Boolean).flatMap(e=>e.rec||[]);E.forEach(e=>{if(e)delete e.rec;});const lastE=E.filter(Boolean).pop();if(lastE&&R.length)lastE.rec=R; // (the day's records together, at the foot of its last page of words)
     jNote(put,J,{ch:'days',k:'day',id:d,key:'jd:'+d,nk:'jd:'+d,d,n:txt('journal.day',d),ok:true},E);
-    const rm=jRemarks(J,d);if(rm.length)jNote(put,J,{ch:'days',k:'jn',d,nk:'jn:'+d+':rem',hn:txt('jn.rem',d)},rm); // the evening's reckoning
+    const rm=day.some(e=>e.k==='end')?jRemarks(J,d):[];if(rm.length)jNote(put,J,{ch:'days',k:'jn',d,nk:'jn:'+d+':rem',hn:txt('jn.rem',d)},rm); // the evening's reckoning (only once the day has ended)
     L.forEach(x=>put(Object.assign({ch:'days',key:x.id,n:jName(x.id),ok:true,tx:jName(x.id)},jPage(x.id))));}} // then, for reference, the page of each thing found that day
 function jPage(id){const m=/^(g_|ev:)(.*)$/.exec(id)||[];return m[1]==='g_'?{k:'rule',id:m[2]}:String(m[2]).slice(0,5)==='shop_'?{k:'shop',id:m[2].slice(5)}:{k:'ev',id:m[2]};} // its page: a rule's, a shop's or an event's card
 function jFirst(){const P=journalPages(),f=p=>p.ch==='days'&&p.key&&p.k!=='day'&&p.k!=='chap';let i=P.findIndex(p=>f(p)&&ilNew(p.key));if(i<0)i=P.findIndex(f);return i>=0?i:null;} // reviewing: the first discovery not yet read (else the first of all) // a day's discovery (from before they kept their moment: just its id)

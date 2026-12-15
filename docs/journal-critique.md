@@ -531,6 +531,29 @@ Three runs, each a new game over 7 days, aiming at circle 5 (30 pools). A string
 2. **Anchor and motor now.** At Midnight, an anchor or motor on the hull still prevents a wreck. Should that move to the anchor plus a non-hull ride-out item?
 3. **How a zone is played.** Does a zone level stand in for the hex dive, and how is the outcome resolved: cleared before the Dark Remnant goes, or it goes?
 
+## Round 21: a hands-on playtest (interface only)
+
+Played a new game with a player's hands only: mouse, keyboard and screenshots (`tools/play/`). No game code was called. Targets were picked by eye from the screenshot: `dots.py` finds the bright dots in it.
+
+**What happened (about 15 minutes, all on the first surface, morning of day 1)**
+1. Named the buoy and set sail. Space dived the hex beside the Point.
+2. Clicked five particles: they woke ("First Light").
+3. A grid of clicks, then held wipes across the surface: hundreds woke, but none shone. The readout said r=0, v=0, and life runs down only while a pigment shines.
+4. Held the nib on one pigment for five seconds: it became a dim remnant. Clicking it collected it ("collected 1 dim remnant for 1 DEPTH").
+5. Rounds of dabbing the brightest dots (25 a round, 20 s apart, 10 rounds): Dim rose to 5 and seven things were recorded, but the surface was still nearly full. No Point formed, no nova, no Bright.
+
+**Usability findings**
+- **Waking and shining look the same.** A wipe wakes hundreds, but they sit unlit. Only a dab shines one, and only a few can shine at once. Nothing on screen says the shining limit is reached or why a dab did nothing.
+- **Right-click did not stop the shining** as the hint says. It switched the dock to the overlay set (class, m·e, motion, target, threat), and clicks then seemed to do nothing until Home was picked again.
+- **The Guide opens on the Journal at "Day 1 · evening reckoning"** in the morning. *Fixed: the reckoning is written only once the day has ended.*
+- **The rule pages that would teach the controls are locked behind Dim costs** (6, 9, 18 Dim), and a new player has none.
+- **No speed control on the surface** in a new game.
+- **Effects are tiny at this window size** (25 px rings on 1280 × 800). A shining pigment is hard to tell from a woken one.
+
+**Limits of this test**
+- **Frame rate:** headless Chromium draws the surface at about 24 frames a second at 1280 × 800 (about 50 at 800 × 500). The map with the surface inside it seemed slower still, so real time ran slow.
+- **Not cleared:** I could not clear a surface by hand in the time. Nothing here measures a skilled player's pace.
+
 ## What remains (for the next pass)
 - ~~**The dive itself is still a count.**~~ (done in round 4) The sheets are where most of the play happens, but the surface only reports how many of each thing happened, not their order or the player's hand in them; the most vivid writing (a chain of collisions, a rescue from darkness) needs the surface to log its moments.
 - **Character.** The writer's holiday, the office left behind, are mentioned on the first page and in an occasional mood line; a longer run (a week) would want the person to change too — more at ease, more possessive of the place, homesick or not.
