@@ -554,6 +554,22 @@ Played a new game with a player's hands only: mouse, keyboard and screenshots (`
 - **Frame rate:** headless Chromium draws the surface at about 24 frames a second at 1280 × 800 (about 50 at 800 × 500). The map with the surface inside it seemed slower still, so real time ran slow.
 - **Not cleared:** I could not clear a surface by hand in the time. Nothing here measures a skilled player's pace.
 
+## Round 22: second hands-on session (interface only)
+
+**Checked and working**
+- **Turning in:** the hammock below deck opens the Journal on the finished day. Closing it fades to black, and you wake below deck on the next day.
+- **Discovery pages:** they read in the writer's voice, under the writer's titles ("Going over the side", "A touch of the nib", "Taking stock").
+
+**Found**
+- **Shine is 1 to start**, and a new shine stops the oldest. Both work as designed.
+- **The opening is very slow.** A single shine on a mass-1 pigment ran out into a speck of a remnant without waking anything near it. Many dabs over 15 minutes in the first session never formed a point. It is not clear to a new player what grows a pigment into a point; the Journal says it, but only after it has been seen.
+- **A reload during the night resumes the sleep in view**, not in the dark. Minor.
+- **Surfacing is unclear:** the buoy icon in the dock opens Status, and rising takes Esc, then "Rise to the surface".
+
+**Next**
+- Play with the upgrades bought: Nib shine at INFINITE LINE and Bright processing, to see how a well-equipped player clears.
+- Decide how a new player first sees a point form, perhaps the first surface seeded so one is near.
+
 ## What remains (for the next pass)
 - ~~**The dive itself is still a count.**~~ (done in round 4) The sheets are where most of the play happens, but the surface only reports how many of each thing happened, not their order or the player's hand in them; the most vivid writing (a chain of collisions, a rescue from darkness) needs the surface to log its moments.
 - **Character.** The writer's holiday, the office left behind, are mentioned on the first page and in an occasional mood line; a longer run (a week) would want the person to change too — more at ease, more possessive of the place, homesick or not.
