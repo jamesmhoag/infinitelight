@@ -20,12 +20,14 @@ const FIRST=['act5','chest_bright','proc_bright','swoop','hoop1','chest_bright2'
   while(Date.now()-t0<HOURS*3600e3){
     let m=await M();
     const sig=[m.view,m.day,m.clock,m.phase,m.buoy+'',m.shop&&m.shop.id].join('|');stuck=sig===lastSig?stuck+1:0;lastSig=sig;
+    if(stuck>25){say('stuck: '+sig+(m.shop?' (in '+m.shop.id+')':''));if(SHOTS)await p.screenshot({path:`${SHOTS}/stuck_${Date.now()}.png`});await p.keyboard.press('Escape');await sleep(800);await p.mouse.click(5,VH/2);stuck=0;}
     if(m.day!==lastDay){lastDay=m.day;say(`DAY ${m.day} · ${await progress(m)} · purse ${JSON.stringify(m.inv)}`);}
     if(m.ended){say('the run has ended: '+m.phase);break;}
     if(m.view==='level'){ // under: play it to a clear, then wait to be back on the map
       dives++;const cell=m.buoy+'';say(`dive #${dives} at ${cell} (day ${m.day}, ${m.clock}:00)`);
       const st=await playSurface(c,Number(process.env.DIVE_SECS||1500),0,'');
       say(`  surface: ${st.cleared?'cleared '+JSON.stringify(st.clear):'not cleared'} · points ${st.points} · taken ${st.collect} (${['white','brown','neutron','magnetic','pulsing'].map(k=>k+' '+(st[k]||0)).join(', ')})`);
+      if(st.gaveUp){await p.keyboard.press('Escape');await sleep(800);const fr=p.frames().find(f=>/chromatic/.test(f.url()));const b=await fr.evaluate(()=>{const e=document.getElementById('gmMap');if(!e)return null;const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];});if(b)await p.mouse.click(b[0],b[1]);say('  rose to the surface (left unfinished)');gaveUp.add(cell);}
       for(let i=0;i<60;i++){await sleep(1000);if(st.cleared&&i%5===1)await p.mouse.click(400,250,{button:'right'});m=await M();if(m.view!=='level')break;} // (a cleared surface: a right click goes back up)
       await sleep(4000);m=await M();const inv=JSON.stringify(m.inv);if(inv!==lastInv){say(`  purse ${inv}`);lastInv=inv;} // (the purse reaches the map a moment after the clear)
       continue;}
@@ -34,27 +36,27 @@ const FIRST=['act5','chest_bright','proc_bright','swoop','hoop1','chest_bright2'
     if(m.phase==='collapse'||m.asleep){await sleep(2000);continue;}
     // shopping: beside main street (or a pop-up) and something wanted is affordable there
     const want=await wanted(m);
-    const at=m.shops.find(s=>s.lit&&s.here&&want.some(w=>w.shop===s.id)&&s.spot);
-    if(at&&!(shopTried.get(at.key)>=m.day*24+m.clock)){shopTried.set(at.key,m.day*24+m.clock);say(`  into ${at.id} for ${want.filter(w=>w.shop===at.id).map(w=>w.id).join(', ')}`);await click(...at.spot);await sleep(1500);continue;}
+    const at=want.map(w=>m.shops.find(s=>s.id===w.shop&&s.lit&&s.here&&s.spot)).find(Boolean); // the shop of the most wanted thing that is open and beside you
+    if(at&&!(shopTried.get(at.key)>=m.day*24+m.clock)){shopTried.set(at.key,m.day*24+m.clock);say(`  into ${at.id} for ${want.filter(w=>w.shop===at.id).map(w=>w.id).join(', ')} (wanted: ${want.slice(0,6).map(w=>w.id).join(', ')})`);await click(...at.spot);await sleep(1500);continue;}
     const here=m.cells.find(x=>x.q===m.buoy[0]&&x.r===m.buoy[1]);
-    if(here&&!here.cap&&here.v>0&&!m.tired){await p.keyboard.press('Space');await sleep(6000);continue;} // the hex you float on is not yet cleared: over the side
+    if(here&&!here.cap&&here.v>0&&!m.tired&&!gaveUp.has(m.buoy+'')){await p.keyboard.press('Space');await sleep(6000);continue;} // the hex you float on is not yet cleared: over the side
     if(m.canRest&&(m.tired||m.dry||!m.moves.length)){say(`rest (${m.tired?'Midnight':m.dry?'out of water':'nowhere to go'}) at ${m.clock}:00`);await click(...boxC(m.restBox));await sleep(4000);continue;}
     // sail: toward a shop that has what is wanted and is open, else to the richest uncleared hex in reach
     const mv=pickMove(m,want);
     if(mv){const xy=await scr(mv.join(','));await click(xy[0],xy[1]);await sleep(2500);continue;}
     if(m.canRest){say('rest (nothing better)');await click(...boxC(m.restBox));await sleep(4000);continue;}
-    if(stuck>20){say('stuck: '+sig);if(SHOTS)await p.screenshot({path:`${SHOTS}/stuck_${Date.now()}.png`});await p.keyboard.press('Escape');stuck=0;}
     await sleep(1500);
   }
   say(`END · dives ${dives} · ${await progress(await M())} · bought: ${boughtLog.join(', ')}`);
   await c.b.close();
   // ── helpers ──
   async function wanted(m){const C=await cat(),own=new Set(C.filter(i=>i.own).map(i=>i.id));
-    const w=C.filter(i=>i.once&&!i.own&&i.cur!=='gift'&&(!i.req||own.has(i.req))&&(m.inv[i.cur]||0)>=i.cost);
+    const w=C.filter(i=>i.once&&!i.own&&i.cur!=='gift'&&(!i.req||own.has(i.req))&&(m.inv[i.cur]||0)>=i.cost&&!(notShown.get(i.id)===m.day));
     for(const k of SELL)if((m.inv[k]||0)>=(k==='dim'?DIM_KEEP+100:100))w.push({id:'xs_'+k+'_100',shop:'xact',cost:100,cur:k,sell:1}); // exotics sell at XACT change for 8.5 Bright each (Dim for a tenth of one, so only what is beyond what Dim's shelves need)
     return w.sort((a,b)=>(b.sell||0)-(a.sell||0)||((FIRST.indexOf(a.id)+1||999)-(FIRST.indexOf(b.id)+1||999))||a.cost-b.cost);}
   async function shopHere(m){ // a shop is open: buy what is wanted on each tab, cheapest first, then leave
-    for(let round=0;round<40;round++){m=await M();if(!m.shop)return;
+    const m0={id:m.shop.id,day:m.day};
+    for(let round=0;round<40;round++){m=await M();if(!m.shop)return;for(const i of m.shop.items)if(i.id)shopSeen.push(i.id);
       const items=m.shop.items.filter(i=>i.id&&!i.own&&!i.poor&&!i.out&&i.cost!=null);
       const C=await cat(),once=new Set(C.filter(i=>i.once).map(i=>i.id));
       const sell=items.find(i=>/^xs_(neutron|magnetic|pulsing|dim)_100$/.test(i.id)&&(m.inv[i.cur]||0)>=(i.cur==='dim'?DIM_KEEP+100:100));
@@ -63,9 +65,10 @@ const FIRST=['act5','chest_bright','proc_bright','swoop','hoop1','chest_bright2'
         const top=Math.max(L?L[1]:0,0),bot=Math.min(L?L[1]+L[3]:VH,VH)-4,cy=b[1]+b[3]/2;
         if(L&&(cy-20<top||cy+20>bot)){await p.mouse.move(L[0]+L[2]/2,(top+bot)/2);await p.mouse.wheel(0,cy<top+20?-150:150);await sleep(300);continue;} // scroll the shelf to it
         await click(b[0]+b[2]/2,Math.min(Math.max(cy,top+20),bot-20));await sleep(1500);const m2=await M(),it=(m2.shop&&m2.shop.items.find(i=>i.id===pick.id));
-        const ok=sell?(m2.inv[pick.cur]||0)<(m.inv[pick.cur]||0):(!it||it.own);say(`  ${ok?'BOUGHT':'tried'} ${pick.id} (${pick.text}) for ${pick.cost} ${pick.cur}`);if(ok)boughtLog.push(pick.id);else break;continue;}
+        const ok=sell?(m2.inv[pick.cur]||0)<(m.inv[pick.cur]||0):!!((await cat()).find(i=>i.id===pick.id)||{}).own; /* owned by the game's own record, not by how the row looks */say(`  ${ok?'BOUGHT':'tried'} ${pick.id} (${pick.text}) for ${pick.cost} ${pick.cur}`);if(ok)boughtLog.push(pick.id);else break;continue;}
       const tabs=m.shop.tabs.filter(t=>t.t!==m.shop.tab&&!shopTabs.has(m.shop.id+t.t));if(tabs.length){shopTabs.add(m.shop.id+tabs[0].t);await click(...boxC(tabs[0].box));await sleep(800);continue;}
       break;}
+    {const C=await cat(),seen=new Set(shopSeen);for(const i of C)if(i.shop===m0.id&&!seen.has(i.id)&&!i.own)notShown.set(i.id,m0.day);shopSeen.length=0;} // (what this shop did not show today: not wanted from it again today)
     shopTabs.clear();await p.mouse.click(5,5,{button:'right'});await sleep(800);m=await M();if(m.shop){await p.keyboard.press('Escape');await sleep(800);}}
   function pickMove(m,want){
     const cell=k=>m.cells.find(x=>x.q===k[0]&&x.r===k[1]),hd=(a,b)=>(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[0]+a[1]-b[0]-b[1]))/2;
@@ -75,4 +78,4 @@ const FIRST=['act5','chest_bright','proc_bright','swoop','hoop1','chest_bright2'
     if(open.length)return open[0].k;
     return null;}
 })();
-const shopTried=new Map(),shopTabs=new Set(),SELL=['neutron','magnetic','pulsing','dim'],DIM_KEEP=8000;
+const gaveUp=new Set(),shopTried=new Map(),shopTabs=new Set(),notShown=new Map(),shopSeen=[],SELL=['neutron','magnetic','pulsing','dim'],DIM_KEEP=8000;

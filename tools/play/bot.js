@@ -9,8 +9,10 @@
 const start=require('./start.js');
 const SECS=+(process.argv[2]||1200),SHOTS=process.env.SHOTS||'',GATHER=!!process.env.GATHER; // GATHER=1: herd everything into the heaviest point (no net, no shining out)
 const PUSH=new Set(['THROW','FLING']),PULL=new Set(['WHIRL','CATCH','ORBIT']);
-async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();const tap=(x,y,o)=>Number.isFinite(x)&&Number.isFinite(y)?p.mouse.click(x,y,o):Promise.resolve();const dust0=s.dormant; // (tap: a thing with no place yet is not clicked)
+async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();const tap=(x,y,o)=>Number.isFinite(x)&&Number.isFinite(y)?p.mouse.click(x,y,o):Promise.resolve();const dust0=Math.max(s.dormant,Math.round(s.W*s.H/400)); // (the surface full: one grain a 20px cell, so a surface resumed half done still knows its endgame) (tap: a thing with no place yet is not clicked)
   const SPEED=+(process.env.SPEED||1);for(let i=0;i<6&&s.speed!==SPEED;i++){const sc=s.dock.find(d=>d.k==='speedctl');if(!sc)break;await tap(sc.box[0]+sc.box[2]/2,sc.box[1]+sc.box[3]/2);await sleep(200);s=await S();} // the dock's game speed (1×, 2×, 4×, 8×)
+  const hidden=(x,y)=>y<50||y>s.H-36||s.dock.some(d=>x>d.box[0]-8&&x<d.box[0]+d.box[2]+8&&y>d.box[1]-8&&y<d.box[1]+d.box[3]+8); // under the dock or the feed: a click there lands on the panels
+  const tapClear=async(x,y)=>{const h=hidden(x,y);if(h){await p.keyboard.press('h');await sleep(150);}await tap(x,y);if(h){await sleep(100);await p.keyboard.press('h');}};
   const slot=async k=>{for(let i=0;i<5;i++){const d=s.dock.find(x=>x.k===k);if(d)return d;if(s.shining)await tap(400,250,{button:'right'});await tap(400,250,{button:'right'});await sleep(250);s=await S();}return null;}; // a dock item: right clicks (nothing shining) step through the dock's sets until it shows
   const t0=Date.now(),seen=new Map(),rest=new Map(),tried=new Map(),stat={scatter:0,ride:0,stop:0,collect:0,points:0,dims:0,peak:0};
   const say=m=>console.log(`${((Date.now()-t0)/1000).toFixed(1).padStart(6)}s ${m}`);
@@ -19,7 +21,8 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();const 
   say(`fps ${fps}  dust ${s.dormant}  need mass > ${s.collMass}`);
   let job=null,shot=0; // job: what is shining now and why {id,kind,since,last}
   const stop=async why=>{await tap(640,400,{button:'right'});stat.stop++;if(job)rest.set(job.id,Date.now());say(`  stop #${job&&job.id} (${why})`);job=null;await sleep(120);};
-  const shine=async(t,kind)=>{const t2=(await S()).things.find(x=>x.id===t.id);if(!t2)return false;await tap(t2.x+s.ox,t2.y+s.oy);job={id:t.id,kind,since:Date.now(),m0:t.mass};return true;};
+  const shine=async(t,kind)=>{const t2=(await S()).things.find(x=>x.id===t.id);if(!t2)return false;const under=hidden(t2.x+s.ox,t2.y+s.oy);if(under){await p.keyboard.press('h');await sleep(150);} // under the dock: the panels are hidden (H) for the click, then shown again
+    await tap(t2.x+s.ox,t2.y+s.oy);if(under){await sleep(100);await p.keyboard.press('h');}job={id:t.id,kind,since:Date.now(),m0:t.mass};return true;};
   while(Date.now()-t0<SECS*1000){
     s=await S();const now=Date.now();if(s.cleared){say('CLEARED '+JSON.stringify(s.clear));stat.cleared=1;stat.clear=s.clear;break;}if(s.dark&&!stat.dark){stat.dark=1;say('*** DARK REMNANT');}
     const th=s.things,pig=th.filter(t=>t.kind==='pigment');
@@ -30,8 +33,12 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();const 
     for(const[id,k]of tried)if(!th.some(t=>t.id===id)){tried.delete(id);stat.collect++;stat[k]=(stat[k]||0)+1;say(`  taken: ${k} #${id}`);} // (the net draws it in, then flips: it is gone a moment later)
     if(now-(stat._m||0)>30000){stat._m=now;const dm=s.dust.reduce((a,d)=>a+d[3],0),tm=th.reduce((a,t)=>a+t.mass,0);const hp=th.filter(t=>t.kind==='point').sort((a,b)=>b.mass-a.mass)[0];say(`  heaviest point ${hp?hp.mass:'-'}${s.dark?'  DARK REMNANT':''}  mass: dust ${Math.round(dm)} + woken ${tm} = ${Math.round(dm+tm)} (${s.dormant} grains, ${pig.length} pigments, ${th.length-pig.length} other)`);}
     // derisk: a Point at WARNING (half the Dark Remnant mass) or DANGER is unwound with a Spindle, before it meets another or dies into a Dark Remnant
-    if(!GATHER&&s.risk.length&&(s.inv.leash||0)>0&&!(stat._unw>now-4000)){stat._unw=now;const r=th.find(t=>t.id===s.risk[0].id);const d=r&&await slot('leash');
+    if(!GATHER&&s.risk.length&&(s.inv.leash||0)>=5&&!(stat._unw>now-4000)){stat._unw=now;const r=th.find(t=>t.id===s.risk[0].id);const d=r&&await slot('leash');
       if(d){await tap(d.box[0]+d.box[2]/2,d.box[1]+d.box[3]/2);await sleep(200);const r2=(await S()).things.find(t=>t.id===r.id);if(r2)await tap(r2.x+s.ox,r2.y+s.oy);await sleep(300);await tap(400,250,{button:'right'});stat.unwind=(stat.unwind||0)+1;say(`Spindle: unwound Point #${r.id} m${r.mass} (risk ${s.risk[0].risk})`);job=null;continue;}}
+    if(!GATHER&&s.risk.length&&!((s.inv.leash||0)>=5)){const r=th.find(t=>t.id===s.risk[0].id);if(r){ // no Spindles to spare: mop it (a hold on a Point drains its life) so it dies at WARNING, into an exotic remnant, before it can reach DANGER or meet another
+      if(s.shining){await tap(400,250,{button:'right'});await sleep(150);}await p.mouse.move(r.x+s.ox,r.y+s.oy);await p.mouse.down();const h0=Date.now();
+      while(Date.now()-h0<15000){await sleep(200);const t=(await S()).things.find(x=>x.id===r.id);if(!t||t.kind!=='point')break;await p.mouse.move(t.x+s.ox,t.y+s.oy);}
+      await p.mouse.up();stat.mopped=(stat.mopped||0)+1;say(`mopped Point #${r.id} m${r.mass} (risk ${s.risk[0].risk})`);job=null;continue;}}
     const cur=job&&th.find(t=>t.id===job.id);
     if(job&&!cur){say(`  #${job.id} is gone (taken in / collapsed)`);job=null;}
     if(cur){ // tend what is shining
@@ -44,13 +51,21 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();const 
     if(!cur){
       // endgame: little dust left, so a lopsided pigment will never balance; shine it out (a dim remnant, taken in the net) so the surface can clear
       if(!GATHER&&s.dormant<dust0*(+process.env.FINISH_AT||0.12)){const F=pig.filter(t=>!t.on&&(s.dormant===0||!(t.tri>=0.15&&t.mass>120))).sort((a,b)=>b.mass-a.mass).slice(0,s.shineMax); // as many as the nib can shine at once
-        if(F.length){const ids=[];for(const f of F)if(await shine(f,'finish'))ids.push(f.id);stat.finish=(stat.finish||0)+ids.length;say(`finish: shine out ${F.map(f=>'#'+f.id+' '+f.fx+' m'+f.mass).join(', ')}`);
+        if(F.length){const ids=[];for(const f of F)if(await shine(f,'finish'))ids.push(f.id);stat.finish=(stat.finish||0)+ids.length;say(`finish: shine out ${F.map(f=>'#'+f.id+' '+f.fx+' m'+f.mass+' @'+f.x+','+f.y).join(', ')}`);
           await sleep(200);const lt=F[F.length-1],l2=(await S()).things.find(x=>x.id===lt.id);if(l2)await p.mouse.move(l2.x+s.ox,l2.y+s.oy);await p.mouse.down(); // a hold while they shine mops their life away (every one shining)
           const h0=Date.now();while(Date.now()-h0<12000){await sleep(150);const T=(await S()).things;if(!ids.some(id=>{const t=T.find(x=>x.id===id);return t&&t.kind==='pigment';}))break;}
           await p.mouse.up();
           {const h1=Date.now();while(Date.now()-h1<90000){const T=(await S()).things;if(!ids.some(id=>{const t=T.find(x=>x.id===id);return t&&t.kind==='pigment'&&t.on;}))break;await sleep(500);}} // the hold no longer drains (an overheated nib): let them shine out on their own
           job=null;await sleep(300);continue;}
-        if(!pig.some(t=>t.on)&&s.dust.length){for(const g of s.dust.slice(0,Math.max(1,s.shineMax)))await tap(g[0]+s.ox,g[1]+s.oy);stat.sweep=(stat.sweep||0)+1;await sleep(250);continue;}} // nothing left to shine out but a few grains: wake them (they are shone out next)
+        if(!pig.some(t=>t.on)&&s.dust.length){const vis=s.dust.filter(g=>!hidden(g[0]+s.ox,g[1]+s.oy)),hid=s.dust.filter(g=>hidden(g[0]+s.ox,g[1]+s.oy));
+          let gs=vis.slice(0,Math.max(1,s.shineMax));
+          if(!gs.length){ // every grain left is under the dock or the feed: wake what is beside one (its effect reaches it), else give the surface up for now
+            const g=hid[0],nb=th.filter(t=>!hidden(t.x+s.ox,t.y+s.oy)&&Math.hypot(t.x-g[0],t.y-g[1])<60).sort((a,b)=>Math.hypot(a.x-g[0],a.y-g[1])-Math.hypot(b.x-g[0],b.y-g[1]))[0];
+            if(nb){await tap(nb.x+s.ox,nb.y+s.oy);await sleep(1500);continue;}
+            stat.hiddenLeft=(stat.hiddenLeft||0)+1;if(stat.hiddenLeft>40){say(`  giving up: ${hid.length} grain(s) only under the panels, e.g. ${JSON.stringify(hid[0])}`);stat.gaveUp=1;break;}}
+          for(const g of gs)await tapClear(g[0]+s.ox,g[1]+s.oy);stat.sweep=(stat.sweep||0)+1;
+          if(stat.sweep%20===0){say(`  sweep #${stat.sweep}: ${s.dust.length} grains left, e.g. ${JSON.stringify(gs)}; heat-blocked? ${s.hot} paused ${s.paused} shown ${JSON.stringify(s.shown)}`);if(process.env.SHOTS)await p.screenshot({path:`${process.env.SHOTS}/sweep_${stat.sweep}.png`});}
+          await sleep(250);continue;}} // nothing left to shine out but a few grains: wake them (they are shone out next)
       // herd: GATHER pushes the heaviest loose thing (exotic remnants first: a point meeting one fuses) into the heaviest point;
       // HERD=white pushes each Bright remnant into its nearest Point (a Point meeting a Bright remnant leaves an exotic remnant, worth 8.5 Bright at XACT change)
       const HW=process.env.HERD==='white',pts=th.filter(t=>t.kind==='point');
