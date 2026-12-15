@@ -1,7 +1,7 @@
 // Shared start for automated play: a fresh game, the buoy named, up on deck and over the side; returns {b,p,fr,S}
 const {chromium}=require('playwright');const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 module.exports=async(url='http://localhost:8765/Surface_Map_HUB.html?sense=1')=>{
-  const b=await chromium.launch({args:(process.env.GLARGS||'').split(' ').filter(Boolean)}),p=await(await b.newContext({viewport:{width:1280,height:800}})).newPage();
+  const b=await chromium.launch({args:(process.env.GLARGS||'').split(' ').filter(Boolean)}),p=await(await b.newContext({viewport:{width:+(process.env.VW||1280),height:+(process.env.VH||800)}})).newPage();
   p.on('pageerror',e=>console.log('PAGEERR',e.message));await p.goto(url,{waitUntil:'load'});
   const view=()=>p.evaluate(()=>window.mapSense?mapSense().view:'');
   for(let i=0;i<60;i++){const v=await view(); // whatever the game asks first: a name below deck, the ladder up, then Space dives the hex you float on

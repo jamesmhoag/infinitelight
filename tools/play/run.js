@@ -1,0 +1,76 @@
+// A whole game played by mouse and keys (?sense=1 to read the map, the shops and the surface as data):
+// dive, play the surface to a clear, come up, sail, shop, rest, day after day. Goal: own everything the shops sell for good.
+// Run (game served on :8765): node tools/play/run.js [hours]   env VW/VH window size, LOG=<file> progress log, SHOTS=<dir>
+const start=require('./start.js'),playSurface=require('./bot.js'),fs=require('fs');
+const VH=+(process.env.VH||800),HOURS=+(process.argv[2]||2),LOG=process.env.LOG||'',SHOTS=process.env.SHOTS||'';
+// what to buy first (the rest: cheapest first). Money first: room for Bright, then what makes each Bright worth more, then more shine and speed.
+const FIRST=['chest_bright','proc_bright','act5','swoop','hoop1','chest_bright2','act15','spd2','strainer','mesh','fence','proc_magnetic','proc_neutron','proc_pulsing','chest_bright3','act30','spd8','proc_relic'];
+(async()=>{
+  const c=await start(),{p,sleep}=c,t0=Date.now();
+  const say=m=>{const l=`${new Date().toISOString().slice(11,19)} +${((Date.now()-t0)/60000).toFixed(1)}m ${m}`;console.log(l);if(LOG)fs.appendFileSync(LOG,l+'\n');};
+  const M=()=>p.evaluate(()=>{const s=mapSense();delete s.screen;return s;}),scr=k=>p.evaluate(k=>mapSense().screen(k),k);
+  const cat=()=>p.evaluate(()=>mapCatalog());
+  const click=async(x,y,o)=>{if(Number.isFinite(x)&&Number.isFinite(y))await p.mouse.click(x,y,o);};
+  const boxC=b=>[b[0]+b[2]/2,b[1]+b[3]/2];
+  const C0=await cat(),ONCE=C0.filter(i=>i.once),onceN=ONCE.length;
+  const progress=async m=>{const C=await cat(),own=C.filter(i=>i.once&&i.own);const by={};for(const i of C.filter(i=>i.once)){by[i.shop]=by[i.shop]||[0,0];by[i.shop][1]++;if(i.own)by[i.shop][0]++;}
+    return `owned ${own.length}/${onceN} · `+Object.entries(by).map(([k,v])=>k+' '+v[0]+'/'+v[1]).join(' ');};
+  let dives=0,clears={bright:0,dark:0},lastDay=0,lastInv='',boughtLog=[],stuck=0,lastSig='';
+  say(`start · ${onceN} things to own for good`);
+  while(Date.now()-t0<HOURS*3600e3){
+    let m=await M();
+    const sig=[m.view,m.day,m.clock,m.phase,m.buoy+'',m.shop&&m.shop.id].join('|');stuck=sig===lastSig?stuck+1:0;lastSig=sig;
+    if(m.day!==lastDay){lastDay=m.day;say(`DAY ${m.day} · ${await progress(m)} · purse ${JSON.stringify(m.inv)}`);}
+    if(m.ended){say('the run has ended: '+m.phase);break;}
+    if(m.view==='level'){ // under: play it to a clear, then wait to be back on the map
+      dives++;const cell=m.buoy+'';say(`dive #${dives} at ${cell} (day ${m.day}, ${m.clock}:00)`);
+      const st=await playSurface(c,Number(process.env.DIVE_SECS||1500),0,'');
+      say(`  surface: ${st.cleared?'cleared':'not cleared'} · points ${st.points} · taken ${st.collect} (${['white','brown','neutron','magnetic','pulsing'].map(k=>k+' '+(st[k]||0)).join(', ')})`);
+      for(let i=0;i<60;i++){await sleep(1000);if(st.cleared&&i%5===1)await p.mouse.click(400,250,{button:'right'});m=await M();if(m.view!=='level')break;} // (a cleared surface: a right click goes back up)
+      const inv=JSON.stringify(m.inv);if(inv!==lastInv){say(`  purse ${inv}`);lastInv=inv;}
+      continue;}
+    if(m.view==='overlay'||m.view==='cabin'||m.menu){await p.keyboard.press('Escape');await sleep(1500);continue;} // the Journal at a day's end, below deck, a menu: close it
+    if(m.shop){await shopHere(m);continue;}
+    if(m.phase==='collapse'||m.asleep){await sleep(2000);continue;}
+    // shopping: beside main street (or a pop-up) and something wanted is affordable there
+    const want=await wanted(m);
+    const at=m.shops.find(s=>s.lit&&s.here&&want.some(w=>w.shop===s.id)&&s.spot);
+    if(at&&!(shopTried.get(at.key)>=m.day*24+m.clock)){shopTried.set(at.key,m.day*24+m.clock);say(`  into ${at.id} for ${want.filter(w=>w.shop===at.id).map(w=>w.id).join(', ')}`);await click(...at.spot);await sleep(1500);continue;}
+    const here=m.cells.find(x=>x.q===m.buoy[0]&&x.r===m.buoy[1]);
+    if(here&&!here.cap&&here.v>0&&!m.tired){await p.keyboard.press('Space');await sleep(6000);continue;} // the hex you float on is not yet cleared: over the side
+    if(m.canRest&&(m.tired||m.dry||!m.moves.length)){say(`rest (${m.tired?'Midnight':m.dry?'out of water':'nowhere to go'}) at ${m.clock}:00`);await click(...boxC(m.restBox));await sleep(4000);continue;}
+    // sail: toward a shop that has what is wanted and is open, else to the richest uncleared hex in reach
+    const mv=pickMove(m,want);
+    if(mv){const xy=await scr(mv.join(','));await click(xy[0],xy[1]);await sleep(2500);continue;}
+    if(m.canRest){say('rest (nothing better)');await click(...boxC(m.restBox));await sleep(4000);continue;}
+    if(stuck>20){say('stuck: '+sig);if(SHOTS)await p.screenshot({path:`${SHOTS}/stuck_${Date.now()}.png`});await p.keyboard.press('Escape');stuck=0;}
+    await sleep(1500);
+  }
+  say(`END · dives ${dives} · ${await progress(await M())} · bought: ${boughtLog.join(', ')}`);
+  await c.b.close();
+  // ── helpers ──
+  async function wanted(m){const C=await cat(),own=new Set(C.filter(i=>i.own).map(i=>i.id));
+    const w=C.filter(i=>i.once&&!i.own&&i.cur!=='gift'&&(!i.req||own.has(i.req))&&(m.inv[i.cur]||0)>=i.cost);
+    return w.sort((a,b)=>((FIRST.indexOf(a.id)+1||999)-(FIRST.indexOf(b.id)+1||999))||a.cost-b.cost);}
+  async function shopHere(m){ // a shop is open: buy what is wanted on each tab, cheapest first, then leave
+    for(let round=0;round<40;round++){m=await M();if(!m.shop)return;
+      const items=m.shop.items.filter(i=>i.id&&!i.own&&!i.poor&&!i.out&&i.cost!=null);
+      const C=await cat(),once=new Set(C.filter(i=>i.once).map(i=>i.id));
+      const pick=items.filter(i=>once.has(i.id)).sort((a,b)=>((FIRST.indexOf(a.id)+1||999)-(FIRST.indexOf(b.id)+1||999))||a.cost-b.cost)[0];
+      if(pick){const L=m.shop.list,b=pick.box;
+        const top=Math.max(L?L[1]:0,0),bot=Math.min(L?L[1]+L[3]:VH,VH)-4,cy=b[1]+b[3]/2;
+        if(L&&(cy-20<top||cy+20>bot)){await p.mouse.move(L[0]+L[2]/2,(top+bot)/2);await p.mouse.wheel(0,cy<top+20?-150:150);await sleep(300);continue;} // scroll the shelf to it
+        await click(b[0]+b[2]/2,Math.min(Math.max(cy,top+20),bot-20));await sleep(1500);const m2=await M(),it=(m2.shop&&m2.shop.items.find(i=>i.id===pick.id));
+        const ok=!it||it.own;say(`  ${ok?'BOUGHT':'tried'} ${pick.id} (${pick.text}) for ${pick.cost} ${pick.cur}`);if(ok)boughtLog.push(pick.id);else break;continue;}
+      const tabs=m.shop.tabs.filter(t=>t.t!==m.shop.tab&&!shopTabs.has(m.shop.id+t.t));if(tabs.length){shopTabs.add(m.shop.id+tabs[0].t);await click(...boxC(tabs[0].box));await sleep(800);continue;}
+      break;}
+    shopTabs.clear();await p.mouse.click(5,5,{button:'right'});await sleep(800);m=await M();if(m.shop){await p.keyboard.press('Escape');await sleep(800);}}
+  function pickMove(m,want){
+    const cell=k=>m.cells.find(x=>x.q===k[0]&&x.r===k[1]),hd=(a,b)=>(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[0]+a[1]-b[0]-b[1]))/2;
+    const goShop=want.length&&m.shops.some(s=>s.lit&&want.some(w=>w.shop===s.id));
+    if(goShop){const s=m.shops.find(s=>s.lit&&want.some(w=>w.shop===s.id)),h=[s.hex.q,s.hex.r];const best=m.moves.slice().sort((a,b)=>hd(a,h)-hd(b,h))[0];if(best&&hd(best,h)<hd(m.buoy,h))return best;}
+    const open=m.moves.map(k=>({k,c:cell(k)})).filter(o=>o.c&&!o.c.cap&&o.c.v>0&&!o.c.rift&&!o.c.ice).sort((a,b)=>b.c.v-a.c.v);
+    if(open.length)return open[0].k;
+    return null;}
+})();
+const shopTried=new Map(),shopTabs=new Set();

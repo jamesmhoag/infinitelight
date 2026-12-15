@@ -1,6 +1,7 @@
 // An automated player for the surface. It reads the surface as data (?sense=1: playSense, read only)
 // and acts only as a player would: left clicks to wake/shine, a right click to stop shining.
 // Run (game served on :8765): node tools/play/bot.js [seconds]   env SHOTS=<dir> for a screenshot every 15 s
+// NET=0: remnants are left lying: a bright clear counts each one left at 10 × its energy, where the net (without Bright processing) takes it as 1.
 // GATHER=1: once a point stands, a THROW grain is woken just behind a remnant or pigment, on the far side from the heaviest point, so it is pushed in.
 // Strategy (what the colours do): THROW/FLING grains woken where the dust is thick send pigments flying through it;
 // a moving pigment takes in the dust it crosses (unshined, it costs no life); a moving puller (WHIRL/CATCH/ORBIT)
@@ -8,23 +9,22 @@
 const start=require('./start.js');
 const SECS=+(process.argv[2]||1200),SHOTS=process.env.SHOTS||'',GATHER=!!process.env.GATHER; // GATHER=1: herd everything into the heaviest point (no net, no shining out)
 const PUSH=new Set(['THROW','FLING']),PULL=new Set(['WHIRL','CATCH','ORBIT']);
-(async()=>{
-  const{b,p,S,sleep}=await start();let s=await S();const dust0=s.dormant;
+async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();const tap=(x,y,o)=>Number.isFinite(x)&&Number.isFinite(y)?p.mouse.click(x,y,o):Promise.resolve();const dust0=s.dormant; // (tap: a thing with no place yet is not clicked)
   const t0=Date.now(),seen=new Map(),rest=new Map(),tried=new Map(),stat={scatter:0,ride:0,stop:0,collect:0,points:0,dims:0,peak:0};
   const say=m=>console.log(`${((Date.now()-t0)/1000).toFixed(1).padStart(6)}s ${m}`);
   const sp=t=>Math.hypot(t.vx,t.vy),near=(d,x,y,r)=>Math.hypot(d[0]-x,d[1]-y)<=r;
   const fps=await p.frames()[1].evaluate(()=>new Promise(r=>{let n=0;const t=performance.now(),k=()=>{n++;performance.now()-t<1000?requestAnimationFrame(k):r(n);};requestAnimationFrame(k);}));
   say(`fps ${fps}  dust ${s.dormant}  need mass > ${s.collMass}`);
   let job=null,shot=0; // job: what is shining now and why {id,kind,since,last}
-  const stop=async why=>{await p.mouse.click(640,400,{button:'right'});stat.stop++;if(job)rest.set(job.id,Date.now());say(`  stop #${job&&job.id} (${why})`);job=null;await sleep(120);};
-  const shine=async(t,kind)=>{const t2=(await S()).things.find(x=>x.id===t.id);if(!t2)return false;await p.mouse.click(t2.x+s.ox,t2.y+s.oy);job={id:t.id,kind,since:Date.now(),m0:t.mass};return true;};
+  const stop=async why=>{await tap(640,400,{button:'right'});stat.stop++;if(job)rest.set(job.id,Date.now());say(`  stop #${job&&job.id} (${why})`);job=null;await sleep(120);};
+  const shine=async(t,kind)=>{const t2=(await S()).things.find(x=>x.id===t.id);if(!t2)return false;await tap(t2.x+s.ox,t2.y+s.oy);job={id:t.id,kind,since:Date.now(),m0:t.mass};return true;};
   while(Date.now()-t0<SECS*1000){
-    s=await S();const now=Date.now();if(s.cleared){say('CLEARED');break;}if(s.dark&&!stat.dark){stat.dark=1;say('*** DARK REMNANT');}
+    s=await S();const now=Date.now();if(s.cleared){say('CLEARED');stat.cleared=1;break;}if(s.dark&&!stat.dark){stat.dark=1;say('*** DARK REMNANT');}
     const th=s.things,pig=th.filter(t=>t.kind==='pigment');
     for(const t of th){const k=seen.get(t.id);if(k!==t.kind){if(t.kind==='point'){stat.points++;say(`** POINT #${t.id} mass ${t.mass}${t.mass>15000?' (bright fusion)':''}`);}else if(/neutron|magnetic|pulsing/.test(t.kind)){say(`exotic ${t.kind} #${t.id} m${t.mass}`);}else if(t.kind==='brown'){stat.dims++;say(`dim remnant #${t.id} m${t.mass}`);}seen.set(t.id,t.kind);}if(t.kind==='pigment')stat.peak=Math.max(stat.peak,t.mass);}
     // remnants lying about (not points): take them, whatever is shining (a click on a remnant takes it, it wakes nothing)
-    const rem=!GATHER&&th.find(t=>t.kind!=='pigment'&&t.kind!=='point'&&!(rest.get('r'+t.id)>now-4000));
-    if(rem){const r2=(await S()).things.find(t=>t.id===rem.id);if(r2){await p.mouse.click(r2.x+s.ox,r2.y+s.oy);rest.set('r'+rem.id,now+3000);tried.set(rem.id,rem.kind);say(`net over ${rem.kind} #${rem.id} m${rem.mass}`);await sleep(150);continue;}}
+    const rem=!GATHER&&process.env.NET!=='0'&&th.find(t=>t.kind!=='pigment'&&t.kind!=='point'&&!(rest.get('r'+t.id)>now-4000));
+    if(rem){const r2=(await S()).things.find(t=>t.id===rem.id);if(r2){await tap(r2.x+s.ox,r2.y+s.oy);rest.set('r'+rem.id,now+3000);tried.set(rem.id,rem.kind);say(`net over ${rem.kind} #${rem.id} m${rem.mass}`);await sleep(150);continue;}}
     for(const[id,k]of tried)if(!th.some(t=>t.id===id)){tried.delete(id);stat.collect++;stat[k]=(stat[k]||0)+1;say(`  taken: ${k} #${id}`);} // (the net draws it in, then flips: it is gone a moment later)
     const cur=job&&th.find(t=>t.id===job.id);
     if(job&&!cur){say(`  #${job.id} is gone (taken in / collapsed)`);job=null;}
@@ -37,11 +37,12 @@ const PUSH=new Set(['THROW','FLING']),PULL=new Set(['WHIRL','CATCH','ORBIT']);
     }
     if(!cur){
       // endgame: little dust left, so a lopsided pigment will never balance; shine it out (a dim remnant, taken in the net) so the surface can clear
-      if(!GATHER&&s.dormant<dust0*(+process.env.FINISH_AT||0.12)){const f=pig.filter(t=>!t.on&&!(t.tri>=0.15&&t.mass>120)).sort((a,b)=>b.mass-a.mass)[0];
+      if(!GATHER&&s.dormant<dust0*(+process.env.FINISH_AT||0.12)){const f=pig.filter(t=>!t.on&&(s.dormant===0||!(t.tri>=0.15&&t.mass>120))).sort((a,b)=>b.mass-a.mass)[0];
         if(f&&await shine(f,'finish')){stat.finish=(stat.finish||0)+1;say(`finish: shine out #${f.id} ${f.fx} m${f.mass} tri${f.tri} life${f.life}`);
           await sleep(200);await p.mouse.down(); // a hold while it shines mops its life away
           const h0=Date.now();while(Date.now()-h0<12000){await sleep(150);const t=(await S()).things.find(x=>x.id===f.id);if(!t||t.kind!=='pigment')break;}
-          await p.mouse.up();job=null;await sleep(300);continue;}}
+          await p.mouse.up();job=null;await sleep(300);continue;}
+        if(!f&&!pig.some(t=>t.on)&&s.dust.length){const g=s.dust[0];await tap(g[0]+s.ox,g[1]+s.oy);stat.sweep=(stat.sweep||0)+1;await sleep(250);continue;}} // nothing left to shine out but a few grains: wake one (it is shone out next)
       // herd: push the heaviest loose thing (exotic remnants first: a point meeting one fuses) into the heaviest point
       const H=GATHER&&th.filter(t=>t.kind==='point').sort((a,b)=>b.mass-a.mass)[0];
       if(H){const EX={neutron:3,magnetic:3,pulsing:3,white:2,brown:1};
@@ -49,7 +50,7 @@ const PUSH=new Set(['THROW','FLING']),PULL=new Set(['WHIRL','CATCH','ORBIT']);
         let done=false;for(const o of loose.slice(0,6)){const d=Math.hypot(H.x-o.x,H.y-o.y)||1,ux=(H.x-o.x)/d,uy=(H.y-o.y)/d,sx=o.x-ux*14,sy=o.y-uy*14;
           const g=s.dust.filter(e=>PUSH.has(s.fxOrder[e[2]])&&Math.hypot(e[0]-sx,e[1]-sy)<11&&(e[0]-o.x)*ux+(e[1]-o.y)*uy<-4).sort((a,b)=>Math.hypot(a[0]-sx,a[1]-sy)-Math.hypot(b[0]-sx,b[1]-sy))[0];
           rest.set('h'+o.id,now);if(!g)continue;
-          await p.mouse.click(g[0]+s.ox,g[1]+s.oy);await sleep(120);const w=(await S()).things.find(t=>t.on);
+          await tap(g[0]+s.ox,g[1]+s.oy);await sleep(120);const w=(await S()).things.find(t=>t.on);
           if(w){job={id:w.id,kind:'herd',tgt:o.id,to:H.id,since:Date.now()};stat.herd=(stat.herd||0)+1;say(`herd ${o.kind} #${o.id} m${o.mass} toward point #${H.id} m${H.mass} (${Math.round(d)}px) with ${w.fx}`);done=true;break;}}
         if(done)continue;}
       // a) ride: shine the heaviest moving puller (it gathers along its path)
@@ -60,14 +61,19 @@ const PUSH=new Set(['THROW','FLING']),PULL=new Set(['WHIRL','CATCH','ORBIT']);
       let best=null;for(let i=0;i<cand.length;i+=Math.max(1,Math.floor(cand.length/150))){const d=cand[i],around=s.dust.filter(e=>near(e,d[0],d[1],60)),n=around.length;
         const c=[0,0,0];for(const e of around)c[[0,0,1,2,2,0][e[2]]]++; // (rough primaries: red-ish / yellow-ish / blue-ish)
         const sc=n*(0.5+Math.min(...c)/Math.max(1,...c));if(!best||sc>best.sc)best={d,sc,n};}
-      if(best){await p.mouse.click(best.d[0]+s.ox,best.d[1]+s.oy);await sleep(150);const s2=await S(),w=s2.things.find(t=>t.on);
+      if(best){await tap(best.d[0]+s.ox,best.d[1]+s.oy);await sleep(150);const s2=await S(),w=s2.things.find(t=>t.on);
         if(w){job={id:w.id,kind:'scatter',since:Date.now()};stat.scatter++;say(`scatter: woke ${w.fx} #${w.id} in dust ${best.n}`);}}
     }
+    { // frozen? (nothing woken moves, nothing shines, for a while): say what is up, screenshot it, and try Esc
+      const sig=th.slice(0,12).map(t=>t.x+','+t.y).join(';')+'|'+s.dormant;if(sig!==stat._sig){stat._sig=sig;stat._sigAt=now;}
+      else if(now-stat._sigAt>8000&&th.length){stat._sigAt=now;stat.frozen=(stat.frozen||0)+1;say(`  FROZEN? paused ${s.paused} ts ${s.ts} shown ${JSON.stringify(s.shown)}`);if(SHOTS||process.env.FROZE)await p.screenshot({path:`${SHOTS||process.env.FROZE}/frozen_${Date.now()}.png`});await p.keyboard.press('Escape');}}
     if(now-(stat._m||0)>30000){stat._m=now;const dm=s.dust.reduce((a,d)=>a+d[3],0),tm=th.reduce((a,t)=>a+t.mass,0);const hp=th.filter(t=>t.kind==='point').sort((a,b)=>b.mass-a.mass)[0];say(`  heaviest point ${hp?hp.mass:'-'}${s.dark?'  DARK REMNANT':''}  mass: dust ${Math.round(dm)} + woken ${tm} = ${Math.round(dm+tm)} (${s.dormant} grains, ${pig.length} pigments, ${th.length-pig.length} other)`);}
     if(SHOTS&&now-t0>shot*15000){await p.screenshot({path:`${SHOTS}/bot${String(shot).padStart(2,'0')}.png`});shot++;}
     await sleep(100);
   }
   s=await S();const k={},top=s.things.filter(t=>t.kind==='pigment').sort((a,b)=>b.mass-a.mass).slice(0,5).map(t=>`${t.fx} m${t.mass} tri${t.tri}`);for(const t of s.things)k[t.kind]=(k[t.kind]||0)+1;
-  delete stat._m;say(`END ${JSON.stringify(stat)}\n   dust left ${s.dormant}, things ${JSON.stringify(k)}, heaviest: ${top.join(' | ')}`);
+  delete stat._m;delete stat._sig;delete stat._sigAt;say(`END ${JSON.stringify(stat)}\n   dust left ${s.dormant}, things ${JSON.stringify(k)}, heaviest: ${top.join(' | ')}`);
   if(SHOTS)await p.screenshot({path:`${SHOTS}/bot_end.png`});
-  await b.close();})();
+  return stat;}
+module.exports=playSurface;
+if(require.main===module)(async()=>{const c=await start();await playSurface(c,SECS,GATHER,SHOTS);await c.b.close();})();

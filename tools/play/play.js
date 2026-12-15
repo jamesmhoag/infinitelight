@@ -16,6 +16,8 @@ http.createServer(async(req,res)=>{const u=url.parse(req.url,true),q=u.query,c=u
  else if(c==='reload'){await p.reload({waitUntil:'load'});}
  else if(c==='sense'){const f=p.frames().find(f=>/chromatic/.test(f.url()));out=JSON.stringify(await f.evaluate(()=>window.playSense&&playSense()));}
  else if(c==='msense'){out=JSON.stringify(await p.evaluate(K=>{const s=mapSense();s.at=K?s.screen(K):s.screen(s.buoy.join(','));delete s.screen;return s;},q.k||null));}
+ else if(c==='ev'){out=JSON.stringify(await p.evaluate(x=>{try{return eval(x);}catch(e){return 'EXC '+e.message;}},q.x));}
+ else if(c==='fev'){const f=p.frames().find(f=>/chromatic/.test(f.url()));out=JSON.stringify(await f.evaluate(x=>{try{return eval(x);}catch(e){return 'EXC '+e.message;}},q.x));}
  else if(c==='wait')await p.waitForTimeout(+q.ms);
  if(q.shot!==undefined||c==='shot'){await p.waitForTimeout(+(q.after||300));const f=`s${String(++n).padStart(3,'0')}${q.name?'_'+q.name:''}.png`;await p.screenshot({path:f});out=f;}
 }catch(e){out='ERR '+e.message.slice(0,200);}res.end(out+'\n');}).listen(9100);console.log('ready');})();
