@@ -5505,7 +5505,7 @@ function checkLevelClear(now){
     const p=active[i];
     if(_zoneList.length&&zoneAtPoint(p.x,p.y))continue; // inside a Gate / Crate / Barrier: not part of this surface's tally
     if(p.failedCollapse||(p.isRemnant&&p.remKind==='brown')){brownCount+=remnantValue(p,'dim');brownMass+=p.mass;brownEnergy+=p.energy;} // a clear collects at the same value the net does (processing is the upgrade, however it is collected)
-    else if(p.isActiveRemnant&&activeCounts[p.remKind]!==undefined){activeCounts[p.remKind]+=remnantValue(p,p.remKind);}
+    else if(p.isActiveRemnant&&activeCounts[p.remKind]!==undefined){if(netCan(p.remKind))activeCounts[p.remKind]+=remnantValue(p,p.remKind);} // an exotic is collected at a clear only with its net gear, as by hand
     else {whiteCount+=remnantValue(p,'bright');whiteMass+=p.mass;whiteEnergy+=p.energy;}
   }
   clearInfo={type:'points',timeMs:now-levelStartTime,clicks:totalActivations,
