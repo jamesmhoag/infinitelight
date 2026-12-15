@@ -616,7 +616,13 @@ Played a new game with a player's hands only: mouse, keyboard and screenshots (`
 - Neither long run cleared: one stopped at 126 grains and 49 pigments, the other at 190 grains and 73 pigments.
 - Design question: should a lopsided heavy pigment go dim on its own, or should points take in pigments more readily late on, so the tail is shorter?
 
-**Unconfirmed.** In the first, untracked run, a point of mass 21,168 and a WHIRL of mass 15,743 appeared, more than the whole surface's starting mass (about 5,870). The mass-tracked runs never showed it, so its source is unknown.
+**Where extra mass comes from (traced in the code, nothing changed).**
+- *The bright fusion* (`triggerMaxBrightFusion`): an exotic remnant striking a bright remnant hard enough, or a living point meeting an exotic remnant, fires a nova of both inputs' full mass *and* makes a new point of `darkMass/4`, which is 21,157 mass from nothing. The run-1 point of 21,168 was this. Its later death nova then enriched the dust heavily, which is how a WHIRL reached 15,743.
+- *Every point death*: the nova lays back the point's full mass *and* a bright remnant keeps `remMassFrac` (20%), so each death adds 20%. The same holds for remnant-collision novas (a bright remnant left) and exotic remnant novas.
+- *ECLIPSE point death*: a full nova *and* a dim remnant of the full mass, so the mass doubles.
+- *Losses*: ring cells skipped while laying (already holding a particle, inside a BALANCE, void), and big novas whose disc is larger than the screen. Their cell count is π(r/pitch)² rather than the cells that actually exist, so each particle gets too little. The net also removes whatever it takes.
+- *Not to spec*: nova mass beyond what the ring can hold is spread over every new particle (each over 1 mass, sizes varied by `novaScaleMix`). It is not given evenly to the pigments left in the blast. At pitch ~22 px and radius 5√mass, the ring holds ~0.15 × mass cells, so every nova has an excess (~6.6 mass per particle).
+- *Scale*: Dark Remnant 84,630; active remnant from a death 42,315; Rift 250,000. A day-1 surface is ~5,870, so gathering everything cannot reach a dark remnant or a rift unless mass is created.
 
 ## What remains (for the next pass)
 - ~~**The dive itself is still a count.**~~ (done in round 4) The sheets are where most of the play happens, but the surface only reports how many of each thing happened, not their order or the player's hand in them; the most vivid writing (a chain of collisions, a rescue from darkness) needs the surface to log its moments.
