@@ -13,6 +13,7 @@ http.createServer(async(req,res)=>{const u=url.parse(req.url,true),q=u.query,c=u
  else if(c==='key')await p.keyboard.press(q.k);
  else if(c==='type')await p.keyboard.type(q.t);
  else if(c==='wheel'){await p.mouse.move(X,Y);await p.mouse.wheel(0,+q.dy);}
+ else if(c==='reload'){await p.reload({waitUntil:'load'});}
  else if(c==='wait')await p.waitForTimeout(+q.ms);
  if(q.shot!==undefined||c==='shot'){await p.waitForTimeout(+(q.after||300));const f=`s${String(++n).padStart(3,'0')}${q.name?'_'+q.name:''}.png`;await p.screenshot({path:f});out=f;}
 }catch(e){out='ERR '+e.message.slice(0,200);}res.end(out+'\n');}).listen(9100);console.log('ready');})();

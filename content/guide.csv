@@ -125,17 +125,17 @@ String,items,String,dial,Fires loaded pigments and Points at the cursor.,"Earn |
 Globe | Use a Lens on a chasing pair: a globe forms, its size set by their speed. The pair flies to its edge, wraps to the back side (shrunk, lens bending the other way) and returns. Each full lap earns 1 String.
 Load | Shining things load when you pick the String. A ring marks each one. Dab, wipe or double dab more, up to Max shining. With none loaded, a double dab on empty space loads the nearest.
 Fire | A lone dab on empty space fires them all, one after another, at the cursor. Hold fires one at a time and its target follows the cursor. A double dab fires all, then loads the nearest.
-Flying | Rounds fly at double speed, ignore effects, and collect remnants. A target marks the spot and bursts into sparks.",A string: it loads [[star.p]] and [[shiner.p]] and fires them wherever the pen points.,Earned by a long pursuit.,ev:string
+Flying | Rounds fly at double speed, ignore effects, and collect remnants. A target marks the spot and bursts into sparks.",A string: it loads [[star.p]] and [[shiner.p]] and fires them wherever the pen points.,Left behind by a long pursuit.,ev:string
 Spindle,items,Spindle,leash,Unwinds Points and Pigments back into particles.,"Earn | One point circles a still one enough times. A faint counter shows the laps, and +1 shows when you win. A Lens on that pair keeps it going until the Lens is cracked.
 Use | Dab, wipe or double dab Points and Pigments (never particles or remnants). 1 Spindle per target, and the same heat rules as every item.
 Untouchable | While it unwinds nothing collides with it or affects it, and it affects nothing.
 Unwind | Each tick the target gives back the same share of its starting mass (Unwind %), so a huge Point unwinds as fast as a small Pigment, as new particles around it, coloured from its colour balance with the Nova blend. A still target spreads wider over time; a moving one leaves a narrow line. Mass and energy also add to particles already there.
 While unwinding | No effect of its own and it cannot be consumed, but other colour effects still move it. New particles are protected from absorption while they form.
-End | When the mass is gone it disappears. No remnant.",A spindle: it winds [[star.p]] and [[shiner.p]] back into [[speck.p]].,Earned by one point circling another until it came undone.,ev:spindle
+End | When the mass is gone it disappears. No remnant.",A spindle: it winds [[star.p]] and [[shiner.p]] back into [[speck.p]].,Left behind by one point circling another until it came undone.,ev:spindle
 Weave,items,Weave,weave,"Earned by five points holding perfectly still, close together. It builds Patterns and keeps them alive.","Earn | Five points (Weave points) inside the Weave radius, each at least the Min point gap apart, ALL with no motion and no spin, held for Weave seconds. If any one moves or spins the count restarts. A pentagram is drawn between them (A→C→E→B→D→A).
 Mode | Click the Weave item, then click lit points in order to link a shape. Each completed Pattern uses 1 Weave. 3 corners Prism, 4 Gate, 5 Lens; a 3 loop with a spur inside is a Knot; spurs out on both sides a Key.
 Patterns | A Prism or Knot Pattern costs 1 of its own item to place, then the Pattern cost of that item each Pattern interval (same interval for both). With none left it breaks. Lenses and Gates cost nothing, and a Pattern made fixed stops paying.
-Min gap | Points closer than Min point gap never count for Weave, String orbits or Spindle leashes.","A weave, earned when five of them held perfectly still. With it, loops of light can be built and maintained.",Earned by five holding still.,ev:weave
+Min gap | Points closer than Min point gap never count for Weave, String orbits or Spindle leashes.","A weave, left behind when five of them held perfectly still. With it, loops of light can be built and maintained.",Left behind by five holding still.,ev:weave
 discover,start,Discoveries,dim,Interface elements start hidden. Hold enough Dim while hovering one and it appears.,"Hidden | An element you have not discovered is invisible. Hovering it shows a black shape with its Dim cost in dark grey. It cannot be clicked or scrolled.
 Revealing | Hover it while the Dim you hold is at least its cost. Nothing is spent. It dissolves into particles and stays discovered (saved with your inventory).
 Inactive | A discovered element whose requirement is not met, such as an item at 0, still shows as inactive.
@@ -237,7 +237,7 @@ One of each | A shop that already stands at that rank or better does not open ag
 Order | When a clear earns more than one: first the Duck Shop, then the best-ranked exotic shop (a tie at random), then BRiGHT IDEAS, and last Dim's.
 Where | On its own bright hex. A Dark Remnant clear's pop-up opens on the nearest open bright hex, or a free spot in the Point hex.
 Again | Every time of day, each cleared surface that earned a pop-up and has none open tries again: a hex a shop moved out of, a dark clear that found no room, a day it was a holiday.
-Stays | A pop-up stays while its clear lasts.",Water cleared with enough of one kind of thing can open a small shop upon it: a pop-up.,"Unlike those about the light, these must be earned.",g_shopstreet
+Stays | A pop-up stays while its clear lasts.",Water cleared with enough of one kind of thing can open a small shop upon it: a pop-up.,"Unlike those about the light, these have to be found.",g_shopstreet
 shopbuy,shops,Buying,sign:xact,Click an open shop to see what it sells.,"Tabs | A shop that takes more than one thing has a tab for each; your purse for the tab shows as a slot in the dock.
 Details | Point at an item to read about it in the feed.
 Kept | Upgrades are kept for good, and each item is discovered the first time you see it. Some things are once a day.
