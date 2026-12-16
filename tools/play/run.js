@@ -42,6 +42,9 @@ const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoo
     if(here&&!here.cap&&here.v>0&&!m.tired&&!gaveUp.has(m.buoy+'')){await p.keyboard.press('Space');await sleep(6000);continue;} // the hex you float on is not yet cleared: over the side
     if(m.canRest&&(m.tired||m.dry||!m.moves.length)){say(`rest (${m.tired?'Midnight':m.dry?'out of water':'nowhere to go'}) at ${m.clock}:00`);await click(...boxC(m.restBox));await sleep(4000);continue;}
     // sail: toward a shop that has what is wanted and is open, else to the richest uncleared hex in reach
+    if(m.ring>1&&m.clock+3*(m.ring-1)>=24){const hd0=k=>(Math.abs(k[0])+Math.abs(k[1])+Math.abs(k[0]+k[1]))/2,home=m.moves.slice().sort((a,b)=>hd0(a)-hd0(b))[0]; // late: back beside the light before Midnight (docked there, nothing on the mounts goes overboard)
+      if(home&&hd0(home)<m.ring){say(`  heading in to dock (ring ${m.ring}, ${m.clock}:00)`);const xy=await scr(home.join(','));await click(xy[0],xy[1]);await sleep(2500);continue;}}
+    if(m.clock>=21&&m.ring<=1&&m.canRest&&!(here&&!here.cap&&here.v>0)){say(`rest docked beside the light at ${m.clock}:00`);await click(...boxC(m.restBox));await sleep(4000);continue;}
     const mv=pickMove(m,want);
     if(mv){const xy=await scr(mv.join(','));await click(xy[0],xy[1]);await sleep(2500);continue;}
     if(m.canRest){say('rest (nothing better)');await click(...boxC(m.restBox));await sleep(4000);continue;}

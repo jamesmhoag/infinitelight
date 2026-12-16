@@ -29,10 +29,11 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();const 
   while(Date.now()-t0<SECS*1000){
     s=await S();const now=Date.now();if(s.cleared){say('CLEARED '+JSON.stringify(s.clear));stat.cleared=1;stat.clear=s.clear;break;}if(s.dark&&!stat.dark){stat.dark=1;say('*** DARK REMNANT');}
     const th=s.things,pig=th.filter(t=>t.kind==='pigment');
+    {const k=s.dormant+'|'+pig.length+'|'+th.length;if(k!==stat._pk){stat._pk=k;stat._pkAt=now;}else if(now-stat._pkAt>180000&&s.dormant<dust0*0.12){say(`  giving up: nothing has changed for 3 minutes (${s.dormant} grains, ${pig.length} pigments, ${th.length-pig.length} remnants)`);stat.gaveUp=1;for(const t of (await S()).things.filter(t=>t.kind!=='pigment'&&t.kind!=='point')){await tapClear(t.x+s.ox,t.y+s.oy);await sleep(300);}break;}} // the endgame stalled
     for(const t of th){const k=seen.get(t.id);if(k!==t.kind){if(t.kind==='point'){stat.points++;say(`** POINT #${t.id} mass ${t.mass}${t.mass>15000?' (bright fusion)':''}`);}else if(/neutron|magnetic|pulsing/.test(t.kind)){say(`exotic ${t.kind} #${t.id} m${t.mass}`);}else if(t.kind==='brown'){stat.dims++;say(`dim remnant #${t.id} m${t.mass}`);}seen.set(t.id,t.kind);}if(t.kind==='pigment')stat.peak=Math.max(stat.peak,t.mass);}
     // remnants lying about (not points): take them, whatever is shining (a click on a remnant takes it, it wakes nothing)
-    const rem=!GATHER&&process.env.NET!=='0'&&th.find(t=>t.kind!=='pigment'&&t.kind!=='point'&&(process.env.NET!=='dim'||t.kind==='brown')&&!(rest.get('r'+t.id)>now-4000));
-    if(rem){const r2=(await S()).things.find(t=>t.id===rem.id);if(r2){await tap(r2.x+s.ox,r2.y+s.oy);rest.set('r'+rem.id,now+3000);tried.set(rem.id,rem.kind);say(`net over ${rem.kind} #${rem.id} m${rem.mass}`);await sleep(150);continue;}}
+    const rem=!GATHER&&process.env.NET!=='0'&&th.find(t=>t.kind!=='pigment'&&t.kind!=='point'&&(process.env.NET!=='dim'||t.kind==='brown')&&!((stat._nt||{})[t.id]>=3)&&!(rest.get('r'+t.id)>now-4000));
+    if(rem){const r2=(await S()).things.find(t=>t.id===rem.id);if(r2){await tap(r2.x+s.ox,r2.y+s.oy);rest.set('r'+rem.id,now+3000);tried.set(rem.id,rem.kind);stat._nt=stat._nt||{};stat._nt[rem.id]=(stat._nt[rem.id]||0)+1;say(`net over ${rem.kind} #${rem.id} m${rem.mass}`);await sleep(150);continue;}}
     for(const[id,k]of tried)if(!th.some(t=>t.id===id)){tried.delete(id);stat.collect++;stat[k]=(stat[k]||0)+1;say(`  taken: ${k} #${id}`);} // (the net draws it in, then flips: it is gone a moment later)
     if(now-(stat._m||0)>30000){stat._m=now;const dm=s.dust.reduce((a,d)=>a+d[3],0),tm=th.reduce((a,t)=>a+t.mass,0);const hp=th.filter(t=>t.kind==='point').sort((a,b)=>b.mass-a.mass)[0];say(`  heaviest point ${hp?hp.mass:'-'}${s.dark?'  DARK REMNANT':''}  mass: dust ${Math.round(dm)} + woken ${tm} = ${Math.round(dm+tm)} (${s.dormant} grains, ${pig.length} pigments, ${th.length-pig.length} other)`);}
     // derisk: a Point at WARNING (half the Dark Remnant mass) or DANGER is unwound with a Spindle, before it meets another or dies into a Dark Remnant
@@ -82,6 +83,32 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();const 
           await tap(g[0]+s.ox,g[1]+s.oy);await sleep(120);const w=(await S()).things.find(t=>t.on);
           if(w){job={id:w.id,kind:'herd',tgt:o.id,to:H.id,since:Date.now()};stat.herd=(stat.herd||0)+1;say(`herd ${o.kind} #${o.id} m${o.mass} toward point #${H.id} m${H.mass} (${Math.round(d)}px) with ${w.fx}`);done=true;break;}}
         if(done)continue;}
+      // Weave: link Points into a Pattern (1 Weave), which collects its item while it holds: a Knot (a 3-loop round a Point inside it) collects Knots, a 5-loop collects Lenses, a 3-loop Prisms
+      if(!GATHER&&(s.inv.weave||0)>0&&!(stat._wvAt>now-20000)){const P=th.filter(t=>t.kind==='point'&&!hidden(t.x+s.ox,t.y+s.oy));let order=null,close=null,what='';
+        const ang=(a,b,c)=>{const u=[a.x-b.x,a.y-b.y],v=[c.x-b.x,c.y-b.y];return Math.acos(Math.max(-1,Math.min(1,(u[0]*v[0]+u[1]*v[1])/((Math.hypot(...u)*Math.hypot(...v))||1))))*57.3;},minAng=(a,b,c)=>Math.min(ang(b,a,c),ang(a,b,c),ang(a,c,b));
+        const inTri=(p,a,b,c)=>{const d=(u,v,w)=>(u.x-w.x)*(v.y-w.y)-(v.x-w.x)*(u.y-w.y),d1=d(p,a,b),d2=d(p,b,c),d3=d(p,c,a);return!((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0));};
+        {let best=null; // Knot: start on the Point inside, then the triangle round it (each leg as wide as the game's Min leg angle allows), back to its first corner
+          const legs=c=>{let m=180;for(let n=2;n<c.length;n++)m=Math.min(m,ang(c[n-2],c[n-1],c[n]));return Math.min(m,ang(c[c.length-2],c[c.length-1],c[1]));};
+          for(const q of P){const o=P.filter(x=>x!==q);for(let i=0;i<o.length;i++)for(let j=0;j<o.length;j++)for(let k=0;k<o.length;k++){if(i===j||j===k||i===k)continue;const A=o[i],B=o[j],C=o[k];if(!inTri(q,A,B,C))continue;const m=legs([q,A,B,C]);if(m>=22&&(!best||m>best.m))best={m,o:[q,A,B,C]};}}
+          if(best){order=best.o;close=best.o[1];what='Knot';}}
+        if(!order&&P.length>=5){const c=P.slice(0,5),cx=c.reduce((a,t)=>a+t.x,0)/5,cy=c.reduce((a,t)=>a+t.y,0)/5;order=c.sort((a,b)=>Math.atan2(a.y-cy,a.x-cx)-Math.atan2(b.y-cy,b.x-cx));close=order[0];what='Lens';}
+        if(!order&&P.length>=3){let best=null;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)for(let k=j+1;k<P.length;k++){const m=minAng(P[i],P[j],P[k]);if(m>=30&&(!best||m>best.m))best={m,o:[P[i],P[j],P[k]]};}if(best){order=best.o;close=order[0];what='Prism';}} // (a leg pinched under the game's Min leg angle will not close)
+        if(order){stat._wvAt=now;if(s.shining)await tap(400,250,{button:'right'});await sleep(150);const d=await slot('weave');
+          if(d){await tap(d.box[0]+d.box[2]/2,d.box[1]+d.box[3]/2);await sleep(250);
+            const dbg=[];{const s1=await S();dbg.push('armed:'+s1.con);}
+            for(const q of [...order,close]){const t=(await S()).things.find(x=>x.id===q.id);if(!t)break;await tap(t.x+s.ox,t.y+s.oy);await sleep(400);const s2=await S();dbg.push(s2.chain+'/'+s2.bonds);}
+            await sleep(300);const w2=(await S()).inv.weave;say(`Weave: ${what} pattern through ${order.length} Points (${w2<s.inv.weave?'formed':'did not form'}) [${dbg.join(' ')}]`);stat.weaves=(stat.weaves||0)+(w2<s.inv.weave?1:0);
+            await tap(400,250,{button:'right'});await sleep(150);}
+          job=null;continue;}}
+      // String: load the shining pigments and fire them at a heavy, balanced pigment, so they merge into it on purpose (a String shot homes on what it is aimed at)
+      if(!GATHER&&(s.inv.dial||0)>0&&!(stat._strAt>now-25000)){const T0=pig.filter(t=>t.tri>=0.15&&t.mass>=60&&t.mass<202).sort((a,b)=>b.mass-a.mass)[0];
+        const L=T0&&pig.filter(t=>t!==T0&&t.mass>=5&&!(rest.get(t.id)>now-3000)).sort((a,b)=>Math.hypot(a.x-T0.x,a.y-T0.y)-Math.hypot(b.x-T0.x,b.y-T0.y)).slice(0,Math.max(1,s.shineMax));
+        if(T0&&L.length){stat._strAt=now;if(s.shining)await tap(400,250,{button:'right'});await sleep(150);for(const q of L)await shine(q,'load');job=null;
+          const d=await slot('dial');if(d){await tap(d.box[0]+d.box[2]/2,d.box[1]+d.box[3]/2);await sleep(250);s=await S();const t2=s.things.find(x=>x.id===T0.id);
+            if(t2){let best=null;for(let k=0;k<12;k++){const a=k/12*6.2832,x=t2.x+Math.cos(a)*30,y=t2.y+Math.sin(a)*30;const clear=!s.things.some(o=>Math.hypot(o.x-x,o.y-y)<24)&&!hidden(x+s.ox,y+s.oy);if(clear){best=[x,y];break;}} // empty space just beside the target (a dab on a thing would shine it)
+              if(best){await tap(best[0]+s.ox,best[1]+s.oy);stat.strings=(stat.strings||0)+1;say(`String: fired ${L.length} pigment(s) at #${T0.id} ${T0.fx} m${T0.mass} tri${T0.tri}`);}}
+            await sleep(300);await tap(400,250,{button:'right'});await sleep(150);}
+          continue;}}
       // a) ride: shine the heaviest moving puller (it gathers along its path)
       const ride=pig.filter(t=>PULL.has(t.fx)&&sp(t)>0.4&&t.life>2500&&!(rest.get(t.id)>now-4000)).sort((a,b)=>b.mass*sp(b)-a.mass*sp(a))[0];
       if(ride&&await shine(ride,'ride')){stat.ride++;say(`ride #${ride.id} ${ride.fx} m${ride.mass} v${sp(ride).toFixed(1)} tri${ride.tri} life${ride.life}`);continue;}
@@ -96,7 +123,6 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();const 
     { // frozen? (nothing woken moves, nothing shines, for a while): say what is up, screenshot it, and try Esc
       const sig=th.slice(0,12).map(t=>t.x+','+t.y).join(';')+'|'+s.dormant;if(sig!==stat._sig){stat._sig=sig;stat._sigAt=now;}
       else if(now-stat._sigAt>8000&&th.length){stat._sigAt=now;stat.frozen=(stat.frozen||0)+1;say(`  FROZEN? paused ${s.paused} ts ${s.ts} shown ${JSON.stringify(s.shown)}`);if(SHOTS||process.env.FROZE)await p.screenshot({path:`${SHOTS||process.env.FROZE}/frozen_${Date.now()}.png`});}}
-    {const k=s.dormant+'|'+pig.length+'|'+th.length;if(k!==stat._pk){stat._pk=k;stat._pkAt=now;}else if(now-stat._pkAt>180000&&s.dormant<dust0*0.12){say(`  giving up: nothing has changed for 3 minutes (${s.dormant} grains, ${pig.length} pigments, ${th.length-pig.length} remnants)`);stat.gaveUp=1;for(const t of (await S()).things.filter(t=>t.kind!=='pigment'&&t.kind!=='point')){await tapClear(t.x+s.ox,t.y+s.oy);await sleep(300);}break;}} // the endgame stalled
     if(s.paused||s.speed<SPEED){const sc=s.dock.find(d=>d.k==='speedctl'); // paused (the speed button cycles round to Pause, or Esc): the speed button plays on (Pause → 1× → 2× → 4×)
       if(s.paused&&!stat._pz){stat._pz=1;say('  paused: playing on');}
       if(sc&&!(stat._spAt>now-600)){stat._spAt=now;await tap(sc.box[0]+sc.box[2]/2,sc.box[1]+sc.box[3]/2);await sleep(250);continue;}
@@ -105,7 +131,7 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();const 
     await sleep(100);
   }
   s=await S();const k={},top=s.things.filter(t=>t.kind==='pigment').sort((a,b)=>b.mass-a.mass).slice(0,5).map(t=>`${t.fx} m${t.mass} tri${t.tri}`);for(const t of s.things)k[t.kind]=(k[t.kind]||0)+1;
-  delete stat._m;delete stat._sig;delete stat._pz;delete stat._unw;delete stat._tries;delete stat._spAt;delete stat._pk;delete stat._pkAt;delete stat._sigAt;say(`END ${JSON.stringify(stat)}\n   dust left ${s.dormant}, things ${JSON.stringify(k)}, heaviest: ${top.join(' | ')}`);
+  delete stat._m;delete stat._sig;delete stat._pz;delete stat._unw;delete stat._tries;delete stat._spAt;delete stat._strAt;delete stat._wvAt;delete stat._nt;delete stat._pk;delete stat._pkAt;delete stat._sigAt;say(`END ${JSON.stringify(stat)}\n   dust left ${s.dormant}, things ${JSON.stringify(k)}, heaviest: ${top.join(' | ')}`);
   if(SHOTS)await p.screenshot({path:`${SHOTS}/bot_end.png`});
   return stat;}
 module.exports=playSurface;
