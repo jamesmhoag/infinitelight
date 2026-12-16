@@ -561,7 +561,8 @@ function singEarn(fl){const out=[],seen=new Set(),F={};for(const f of fl||[])if(
 function singDraw(toys){toys=toys||{};if(!deck.length&&discard.length&&reshuffles>0){reshuffles--;deck=discard;discard=[];feed(txt('map.sing.reshuffled'),txt('map.sing.reshuffled_d',deck.length));}
   if(!deck.length||SCENE||MP.on)return;const n=Math.min(deck.length,3+(toys.more||0)),top=Math.max(...deck.map(c=>c.t)),sh=L=>L.slice().sort(()=>Math.random()-0.5),pri=sh(deck.filter(c=>c.fl||c.t===top)),rest=sh(deck.filter(c=>!(c.fl||c.t===top)));
   const hand=pri.concat(rest).slice(0,n);deck=deck.filter(c=>!hand.includes(c));for(let i=0;i<Math.min(hand.length,toys.up||0);i++){const u=singCard(hand[i].t+1,hand[i].m,hand[i].fl);u.id=hand[i].id;hand[i]=u;} // (Pinwheel: a card a tier better)
-  singHand=hand;if(currentView==='map'){currentView='overlay';showNeb(true);}neb({cmd:'singDraw',cards:hand,skip:(toys.skip||0)>0});saveMap();} // (shown by the surface, over the map)
+  singHand=hand;singShow((toys.skip||0)>0);saveMap();}
+function singShow(skip){if(currentView==='map'){currentView='overlay';showNeb(true);}neb({cmd:'singDraw',cards:singHand,skip});} // (shown by the surface, over the map; a hand dealt and not yet picked is shown again when the game is opened again)
 function singPicked(m){if(!singHand)return;jot('sing',{n:m.title||''});for(const c of singHand)if(c.id!==m.id)discard.push(c);singHand=null;feed(m.title||txt('map.sing.passed'),m.text||'');saveMap();}
 const plantBud=()=>Math.max(2,Math.round(T.mapPlantBud!=null?T.mapPlantBud:4)),plantBloom=()=>Math.max(plantBud(),Math.round(T.mapPlantBloom!=null?T.mapPlantBloom:5)),plantStage=p=>p.bloom?5:!p.n?0:p.n>=plantBud()?4:p.n>=plantBud()-1?3:p.n>=2?2:1;
 const plantType=p=>'plant:'+(p.m||'paper')+':'+Math.max(1,plantStage(p))+':'+Math.max(0,plantBud()-4),plantTier=k=>{const c=cells[k],g=c&&c.mergeId!=null?mergeGroups.find(x=>x.id===c.mergeId):null;return g?(g.type==='hex'?3:2):1;};
@@ -1628,7 +1629,7 @@ window.addEventListener('message',e=>{
   if(!nebReady&&m.T){ // the first word from the surface ('ready', or its answer to the 'state' asked for at start — whichever page loaded first)
     nebReady=true;neb({cmd:'day',day});neb({cmd:'ui',hidden:document.body.classList.contains('ui-hidden')});buildTune();mapResize();pondSpawn();setTimeout(pvPrune,3000);
     if(/[?&]resume=1/.test(location.search)){history.replaceState(null,'',location.pathname);const c=nebulaCellKey&&cells[nebulaCellKey];if(c&&!c.cap&&c.q===pQ&&c.r===pR){enterNebula(nebulaCellKey);return;}}
-    hubEvent('map');
+    hubEvent('map');if(singHand&&currentView==='map')singShow(false);
   }
   if(m.type==='ready'||m.type==='state');
   else if(m.type==='preview'){if(!m.img)prevPending.delete(m.key);hubLog('preview '+m.key+(m.ms!=null?' built in '+m.ms.toFixed(0)+' ms':'')+(m.img?'':' (skipped)'));if(m.img){IDB.put('pv:'+m.sig,m.img).catch(()=>{});setPrev(m.key,m.sig,m.img);}}
