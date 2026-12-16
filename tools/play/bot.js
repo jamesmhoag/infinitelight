@@ -68,7 +68,8 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();let la
           let gs=vis.slice(0,Math.max(1,s.shineMax));
           if(!gs.length){ // every grain left is under the dock or the feed: wake what is beside one (its effect reaches it), else give the surface up for now
             const g=hid[0],nb=th.filter(t=>!hidden(t.x+s.ox,t.y+s.oy)&&Math.hypot(t.x-g[0],t.y-g[1])<60).sort((a,b)=>Math.hypot(a.x-g[0],a.y-g[1])-Math.hypot(b.x-g[0],b.y-g[1]))[0];
-            if((stat.flips||0)<6){await flip();stat.flips=(stat.flips||0)+1;await sleep(600);continue;} // the dock moves to the other edge (it was flipping straight back before the grains were reached)
+            if((stat.flips||0)<2&&s.feedBox&&s.feedBox[2]>0){await flip();stat.flips=(stat.flips||0)+1;await sleep(600);continue;} // the dock moves to the other edge
+            if((stat.uiHide||0)<4){stat.uiHide=(stat.uiHide||0)+1;await p.keyboard.press('h');await sleep(500);for(const g2 of hid.slice(0,Math.max(1,s.shineMax)))await tap(g2[0]+s.ox,g2[1]+s.oy);await sleep(400);await p.keyboard.press('h');await sleep(300);say(`  grains under the dock: H hid the panels, dabbed ${Math.min(hid.length,Math.max(1,s.shineMax))}, H brought them back`);continue;} // no feed to flip the dock by: H hides the panels a moment (as a player can)
             if(nb){await tap(nb.x+s.ox,nb.y+s.oy);await sleep(1500);continue;}
             stat.hiddenLeft=(stat.hiddenLeft||0)+1;await sleep(500);if(stat.hiddenLeft>40){say(`  giving up: ${hid.length} grain(s) only under the panels, e.g. ${JSON.stringify(hid[0])}`);stat.gaveUp=1;for(const t of (await S()).things.filter(t=>t.kind!=='pigment'&&t.kind!=='point')){await tapClear(t.x+s.ox,t.y+s.oy);await sleep(300);}break;}}
           for(const g of gs)await tapClear(g[0]+s.ox,g[1]+s.oy);stat.sweep=(stat.sweep||0)+1;
