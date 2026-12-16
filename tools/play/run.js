@@ -88,4 +88,4 @@ const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoo
     if(open.length)return open[0].k;
     return null;}
 })();
-const gaveUp=new Set(),shopTried=new Map(),shopTabs=new Set(),notShown=new Map(),shopSeen=[],SELL=['neutron','magnetic','pulsing','dim'],DIM_KEEP=+(process.env.DIM_KEEP||300);
+const gaveUp=new Set(),shopTried=new Map(),shopTabs=new Set(),notShown=new Map(),shopSeen=[],SELL=['neutron','magnetic','pulsing','dim'],DIM_KEEP=+(process.env.DIM_KEEP||3200);
