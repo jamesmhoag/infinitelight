@@ -26,6 +26,7 @@ const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoo
     if(m.ended){say('the run has ended: '+m.phase);break;}
     if(m.view==='level'){ // under: play it to a clear, then wait to be back on the map
       dives++;const cell=m.buoy+'';say(`dive #${dives} at ${cell} (day ${m.day}, ${m.clock}:00)`);
+      if(LOG)process.env.SIGHT=require('path').dirname(LOG)+`/sightings_day${m.day}_dive${dives}_${cell.replace(',','_')}.jsonl`; // what the bot saw and collected, line by line
       const st=await playSurface(c,Number(process.env.DIVE_SECS||1500),0,'');
       say(`  surface: ${st.cleared?'cleared '+JSON.stringify(st.clear):'not cleared'} · shines ${st.shines||0} (missed ${st.miss||0}) · points ${st.points} · taken ${st.collect} (${['white','brown','neutron','magnetic','pulsing'].map(k=>k+' '+(st[k]||0)).join(', ')})`);
       if(st.gaveUp){await p.keyboard.press('Escape');await sleep(800);const fr=p.frames().find(f=>/chromatic/.test(f.url()));const b=await fr.evaluate(()=>{const e=document.getElementById('gmMap');if(!e)return null;const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];});if(b)await p.mouse.click(b[0],b[1]);say('  rose to the surface (left unfinished)');gaveUp.add(cell);}
@@ -52,7 +53,7 @@ const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoo
     await sleep(1500);
   }
   say(`END · dives ${dives} · ${await progress(await M())} · bought: ${boughtLog.join(', ')}`);
-  await c.b.close();
+  await p.close().catch(()=>{});await Promise.race([c.b.close(),sleep(20000)]);process.exit(0); // (the page closed first: its video is finished; a browser that will not close is left)
   // ── helpers ──
   async function wanted(m){const C=await cat(),own=new Set(C.filter(i=>i.own).map(i=>i.id));
     const goal=FIRST.map(id=>C.find(i=>i.id===id)).find(i=>i&&!i.own&&(!i.req||own.has(i.req))&&!(notShown.get(i.id)===m.day)),reserve=goal&&goal.cur==='bright'?goal.cost:0; // save toward the next upgrade that matters
