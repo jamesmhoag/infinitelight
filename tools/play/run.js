@@ -15,7 +15,7 @@ const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoo
   const C0=await cat(),ONCE=C0.filter(i=>i.once),onceN=ONCE.length;
   const progress=async m=>{const C=await cat(),own=C.filter(i=>i.once&&i.own);const by={};for(const i of C.filter(i=>i.once)){by[i.shop]=by[i.shop]||[0,0];by[i.shop][1]++;if(i.own)by[i.shop][0]++;}
     return `owned ${own.length}/${onceN} · `+Object.entries(by).map(([k,v])=>k+' '+v[0]+'/'+v[1]).join(' ');};
-  let dayV={},dives=0,clears={bright:0,dark:0},lastDay=0,lastInv='',boughtLog=[],stuck=0,lastSig='';
+  let dived={},dayV={},dives=0,clears={bright:0,dark:0},lastDay=0,lastInv='',boughtLog=[],stuck=0,lastSig='';
   say(`start · ${onceN} things to own for good`);
   while(Date.now()-t0<HOURS*3600e3){
     let m=await M();
@@ -25,13 +25,13 @@ const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoo
     if(m.day!==lastDay){lastDay=m.day;say(`DAY ${m.day} · ${await progress(m)} · purse ${JSON.stringify(m.inv)}`);}
     if(m.ended){say('the run has ended: '+m.phase);break;}
     if(m.view==='level'){ // under: play it to a clear, then wait to be back on the map
-      dives++;const cell=m.buoy+'';{const hc=m.cells.find(x=>x.q===m.buoy[0]&&x.r===m.buoy[1]);say(`dive #${dives} at ${cell} (day ${m.day}, ${m.clock}:00, hex value ${hc?hc.v:'?'} of the day's best ${dayV[m.day]||'?'})`);}
+      dives++;dived[m.day]=(dived[m.day]||0)+1;const cell=m.buoy+'';{const hc=m.cells.find(x=>x.q===m.buoy[0]&&x.r===m.buoy[1]);say(`dive #${dives} at ${cell} (day ${m.day}, ${m.clock}:00, hex value ${hc?hc.v:'?'} of the day's best ${dayV[m.day]||'?'})`);}
       if(LOG)process.env.SIGHT=require('path').dirname(LOG)+`/sightings_day${m.day}_dive${dives}_${cell.replace(',','_')}.jsonl`; // what the bot saw and collected, line by line
       const st=await playSurface(c,Number(process.env.DIVE_SECS||1500),0,'');
       say(`  surface: ${st.cleared?'cleared '+JSON.stringify(st.clear):'not cleared'} · shines ${st.shines||0} (missed ${st.miss||0}) · points ${st.points} · taken ${st.collect} (${['white','brown','neutron','magnetic','pulsing'].map(k=>k+' '+(st[k]||0)).join(', ')})`);
       if(st.gaveUp){await p.keyboard.press('Escape');await sleep(800);const fr=p.frames().find(f=>/chromatic/.test(f.url()));const b=await fr.evaluate(()=>{const e=document.getElementById('gmMap');if(!e)return null;const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];});if(b)await p.mouse.click(b[0],b[1]);say('  rose to the surface (left unfinished)');gaveUp.add(cell);}
       for(let i=0;i<60;i++){await sleep(1000);if(st.cleared&&i%5===1)await p.mouse.click(400,250,{button:'right'});m=await M();if(m.view!=='level')break;} // (a cleared surface: a right click goes back up)
-      await sleep(4000);m=await M();const inv=JSON.stringify(m.inv);if(inv!==lastInv){say(`  purse ${inv}`);lastInv=inv;} // (the purse reaches the map a moment after the clear)
+      for(let i=0;i<10;i++){await sleep(1500);m=await M();if(JSON.stringify(m.inv)!==lastInv)break;}const inv=JSON.stringify(m.inv);if(inv!==lastInv){say(`  purse ${inv}`);lastInv=inv;} // (the purse reaches the map a moment after the clear)
       if(process.env.ONE_DIVE)break;continue;} // ONE_DIVE=1: stop after the dive (a video a dive, with VIDEO=<dir>)
     if(m.view==='overlay'||m.view==='cabin'||m.menu){await p.keyboard.press('Escape');await sleep(1500);continue;} // the Journal at a day's end, below deck, a menu: close it
     if(m.shop){await shopHere(m);continue;}
@@ -40,9 +40,9 @@ const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoo
     const want=await wanted(m);
     const at=want.map(w=>m.shops.find(s=>s.id===w.shop&&s.lit&&s.here&&s.spot)).find(Boolean); // the shop of the most wanted thing that is open and beside you
     if(at&&!(shopTried.get(at.key)>=m.day*24+m.clock)){shopTried.set(at.key,m.day*24+m.clock);say(`  into ${at.id} for ${want.filter(w=>w.shop===at.id).map(w=>w.id).join(', ')} (wanted: ${want.slice(0,6).map(w=>w.id).join(', ')})`);await click(...at.spot);await sleep(1500);continue;}
-    const here=m.cells.find(x=>x.q===m.buoy[0]&&x.r===m.buoy[1]),best=Math.max(0,...m.cells.filter(x=>!x.cap&&!x.rift).map(x=>x.v));dayV[m.day]=Math.max(dayV[m.day]||0,best);
+    const here=m.cells.find(x=>x.q===m.buoy[0]&&x.r===m.buoy[1]);
     const shopFirst=want.length&&m.shops.some(s=>s.lit&&want.some(w=>w.shop===s.id)); // something wanted is affordable and its shop is open: buy it before diving again (an upgrade bought now pays on every dive after)
-    const reach=[here,...m.moves.map(k=>m.cells.find(x=>x.q===k[0]&&x.r===k[1]))].filter(x=>x&&!x.cap&&!x.rift&&!x.ice),nearBest=Math.max(0,...reach.map(x=>x.v)),thin=nearBest<dayV[m.day]*(+process.env.VFRAC||0.45); // the day spreads the light thinner each time of day: once a hex holds under 45% of the day's best, a dive there is little; the night's rest brings a full day back
+    const reach=[here,...m.moves.map(k=>m.cells.find(x=>x.q===k[0]&&x.r===k[1]))].filter(x=>x&&!x.cap&&!x.rift&&!x.ice),nearBest=Math.max(0,...reach.map(x=>x.v));dayV[m.day]=Math.max(dayV[m.day]||0,nearBest);const thin=(dived[m.day]||0)>0&&nearBest<dayV[m.day]*(+process.env.VFRAC||0.45); // (measured on what is in reach today, and never before the day's first dive) // the day spreads the light thinner each time of day: once a hex holds under 45% of the day's best, a dive there is little; the night's rest brings a full day back
     if(thin&&m.canRest&&!m.tired&&!shopFirst){say(`rest early: hexes in reach are thin now (${nearBest} of the day's best ${dayV[m.day]}) at ${m.clock}:00`);await click(...boxC(m.restBox));await sleep(4000);continue;}
     if(here&&!here.cap&&here.v>0&&!m.tired&&!gaveUp.has(m.buoy+'')&&!shopFirst&&!thin){await p.keyboard.press('Space');await sleep(6000);continue;} // the hex you float on is not yet cleared: over the side
     if(m.canRest&&(m.tired||m.dry||!m.moves.length)){say(`rest (${m.tired?'Midnight':m.dry?'out of water':'nowhere to go'}) at ${m.clock}:00`);await click(...boxC(m.restBox));await sleep(4000);continue;}
@@ -88,4 +88,4 @@ const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoo
     if(open.length)return open[0].k;
     return null;}
 })();
-const gaveUp=new Set(),shopTried=new Map(),shopTabs=new Set(),notShown=new Map(),shopSeen=[],SELL=['neutron','magnetic','pulsing','dim'],DIM_KEEP=3200;
+const gaveUp=new Set(),shopTried=new Map(),shopTabs=new Set(),notShown=new Map(),shopSeen=[],SELL=['neutron','magnetic','pulsing','dim'],DIM_KEEP=+(process.env.DIM_KEEP||300);
