@@ -4,7 +4,7 @@
 const start=require('./start.js'),playSurface=require('./bot.js'),fs=require('fs');
 const VH=+(process.env.VH||800),HOURS=+(process.argv[2]||2),LOG=process.env.LOG||'',SHOTS=process.env.SHOTS||'';
 // what to buy first (the rest: cheapest first). Money first: room for Bright, then what makes each Bright worth more, then more shine and speed.
-const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoop','hoop1','chest_bright2','act15','spd2','proc_magnetic','proc_neutron','proc_pulsing','chest_bright3','act30','spd8','proc_relic'];
+const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoop','hoop1','chest_bright2','act15','spd2','proc_magnetic','proc_neutron','proc_pulsing','chest_bright3','act30','spd8','proc_relic','spd0'];
 (async()=>{
   const c=await start(),{p,sleep}=c,t0=Date.now();
   const say=m=>{const l=`${new Date().toISOString().slice(11,19)} +${((Date.now()-t0)/60000).toFixed(1)}m ${m}`;console.log(l);if(LOG)fs.appendFileSync(LOG,l+'\n');};
