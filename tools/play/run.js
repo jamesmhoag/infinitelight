@@ -19,6 +19,7 @@ const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoo
   say(`start · ${onceN} things to own for good`);
   while(Date.now()-t0<HOURS*3600e3){
     let m=await M();
+    if(m.view==='overlay'){const f=p.frames().find(f=>/chromatic_nebula/.test(f.url()));const cards=f&&await f.$$('.ev-draw .mtg');if(cards&&cards.length){const T=await Promise.all(cards.map(c=>c.innerText()));const i=Math.max(0,T.findIndex(t=>/change comes up short/i.test(t)));say(`singularity dealt: ${T.map(t=>t.split('\n').pop()).join(' | ')} → picked ${i+1}`);await cards[i].click();await sleep(1500);continue;}} // a Dark Remnant's collapse deals singularities the next morning: pick the one that hurts least (short change: the bot seldom sells)
     const sig=[m.view,m.day,m.clock,m.phase,m.buoy+'',m.shop&&m.shop.id].join('|');stuck=sig===lastSig?stuck+1:0;lastSig=sig;
     if(stuck>25){say('stuck: '+sig+(m.shop?' (in '+m.shop.id+')':''));if(SHOTS)await p.screenshot({path:`${SHOTS}/stuck_${Date.now()}.png`});await p.keyboard.press('Escape');await sleep(800);await p.mouse.click(5,VH/2);stuck=0;}
     if(m.day!==lastDay){lastDay=m.day;say(`DAY ${m.day} · ${await progress(m)} · purse ${JSON.stringify(m.inv)}`);}
