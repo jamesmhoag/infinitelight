@@ -82,7 +82,7 @@ button:hover{background:rgba(255,255,255,0.15);}
     <button onclick="resetConfig()" style="display:none" data-tx="surf.ui.reset"></button>
   </div>
   <div id="modesPanel">
-    <button id="pb" onclick="togglePause()" data-tx="surf.ui.pause_off"></button>
+    <button id="pb" onclick="if(canPause()||isPaused)togglePause()" data-tx="surf.ui.pause_off"></button>
     <button id="tb" onclick="toggleTrails()" data-tx="surf.ui.trails_off"></button>
     <button id="mb" onclick="toggleMute()" data-tx="surf.ui.sound_off"></button>
     <button id="pvb" onclick="toggleParticleView()" data-tx="surf.ui.particle_map_off"></button>
@@ -352,19 +352,20 @@ function flushPendingActs(now){
   flushingActs=false;
 }
 let conMode=false,conKind='leash',conLevel=0,lastLoopNow=0; // conKind: 'leash' = build rewarded Patterns · 'knot' = link a 3-point loop that dims everything inside // Pattern mode (entered from pause with the wheel) / its fade level
-const SPEED_LADDER=[1,2,4,8]; // slow modes removed: slowing now comes only from nova time dilation
+const speedLadder=()=>BUILD?[1,2,4,8]:[...(gearOn('spd05')?[0.5]:[]),1,...(gearOn('spd2')?[2]:[]),...(gearOn('spd8')?[4,8]:[])]; // game speed is an upgrade (BRiGHT IDEAS): normal time only until 0.5×, 2× or 8× (with 4×) is bought
+const canPause=()=>BUILD||gearOn('spd0'); // the functional pause (time stopped, the scene still in hand) is the dearest speed upgrade; Esc's menu pauses for everyone but covers the scene
 function speedLabel(m){return m<1?'\u00d7'+m:m+'\u00d7';}
 function speedStep(dir,now){ // dir>0 slower, dir<0 faster: Pause \u21c4 \u00d70.25 \u21c4 \u00d70.5 \u21c4 \u00d71 \u21c4 \u00d72 \u21c4 \u00d74 \u21c4 \u00d78
   if(dir>0){
     if(isPaused)return false;
-    const i=SPEED_LADDER.indexOf(speedMult);
-    if(i<=0){togglePause();return true;}
-    speedMult=SPEED_LADDER[i-1];setPauseTarget(speedMult,now);updateInventoryUI();return true;
+    const L=speedLadder(),i=L.indexOf(speedMult);
+    if(i<=0){if(!canPause())return false;togglePause();return true;}
+    speedMult=L[i-1];setPauseTarget(speedMult,now);updateInventoryUI();return true;
   }
-  if(isPaused){speedMult=SPEED_LADDER[0];togglePause();return true;}
-  const i=SPEED_LADDER.indexOf(speedMult);
-  if(i>=SPEED_LADDER.length-1)return false;
-  speedMult=SPEED_LADDER[i+1];setPauseTarget(speedMult,now);updateInventoryUI();return true;
+  const L=speedLadder();if(isPaused){speedMult=1;togglePause();return true;}
+  const i=L.indexOf(speedMult);
+  if(i>=L.length-1)return false;
+  speedMult=L[i+1];setPauseTarget(speedMult,now);updateInventoryUI();return true;
 }
 let speedMult=1,lastWheelStep=0,prePauseSpeed=1; // 1 = normal, 2 = double speed (mouse wheel in activation mode)
 let resumeRef=1,timeScale=1,pauseTarget=1,pauseFromScale=1,pauseRampStart=0,pauseRampDur=0,isPaused=false;
@@ -395,7 +396,7 @@ function togglePause(){
   const tb=document.getElementById('tb');if(tb)tb.textContent=txt('surf.trails',(trails?txt('surf.on_2'):txt('surf.off_2')));
   updateParticleBtn();
   const pb=document.getElementById('pb');if(pb)pb.textContent=txt('surf.pause',(isPaused?txt('surf.on_2'):txt('surf.off_2')));
-  if(isPaused){prePauseSpeed=speedMult;speedMult=1;}else if(!SPEED_LADDER.includes(speedMult))speedMult=1;
+  if(isPaused){prePauseSpeed=speedMult;speedMult=1;}else if(!speedLadder().includes(speedMult))speedMult=1;
   setPauseTarget(isPaused?0:speedMult,performance.now());
   updateInventoryUI();
 }
@@ -412,9 +413,9 @@ function wheelSpeedStep(dir,now){ // wheel DOWN: pause from anywhere; from a pau
   if(gateFx||blackHole||now-lastWheelStep<260)return; // (a Dark Remnant locks pause / speed altogether)
   if(dir<0&&conMode)setConMode(false); // leaving Pattern mode never blocks the speed change
   lastWheelStep=now;
-  if(dir>0){if(isPaused){speedMult=1;togglePause();}else togglePause();updateInventoryUI();return;}
+  if(dir>0){if(isPaused){speedMult=1;togglePause();}else if(canPause())togglePause();updateInventoryUI();return;}
   if(isPaused){speedMult=prePauseSpeed||1;togglePause();updateInventoryUI();return;} // resumes at the speed it was paused from
-  const i=SPEED_LADDER.indexOf(speedMult);speedMult=SPEED_LADDER[(i+1)%SPEED_LADDER.length];setPauseTarget(speedMult,now);updateInventoryUI();
+  const L=speedLadder(),i=L.indexOf(speedMult);speedMult=L[(i+1)%L.length];setPauseTarget(speedMult,now);updateInventoryUI();
 }
 function updateTimeScale(now){
   if(pauseRampDur<=0){baseScale=pauseTarget;timeScale=baseScale*stepDilation(now);return timeScale;}
@@ -2117,11 +2118,12 @@ const runNow=()=>(runState.day||0)*24+(runState.clock||3); // the map's day and 
 function fortuneStart(c){c=c||runState.fortune;const g=c&&c.good?FORTUNE_GOOD[c.id]||{}:{};if(g.next)runState.next=g.next;if(g.next==='rare'){runState.keysGone=1;inventory.key=0;}} // yesterday's pick takes hold: a fortune's next drop, and the Keys a rare one costs
 function runExpire(){if(runState.bonus&&runState.bonus.until&&runNow()>=runState.bonus.until){runState.bonus=null;return true;}return false;} // a Daily Wonder's full day is over // (dimDone: what Dim's Carnival has done today — each of its cards is once a day) // a new run's state (shared.js: runBad, runGood, runBonus read it)
 function runT(k){ // a tuner as today's fortune, daily wonder, Luck Charms and the Lucky Duck make it (the tuner itself is never changed, so the config is never saved with them)
+  if(k==='riftMass'){const v2=(T.riftMult||0)*T.darkMass;return v2>0&&runBad(runState,'rift')?Math.max(T.darkMass*0.0118,v2-T.darkMass*0.118):v2;} // a Rift's mass is a multiple of the Dark Remnant mass (one tuner scales them all; a Rifty day: about a ninth of a Dark Remnant less)
   const v=T[k],r=runState,lucky=discSeen.has('up:lucky'),L=c=>runFx(r).filter(f=>f.luck===c).length; // (each good fortune or singularity with that luck: +20%)
   if(k==='duckChance')return runBad(r,'noduck')?0:v*(lucky?2:1)+0.05*(r.charm||0)+0.2*L('d');
   if(k==='duckExoticChance')return v*(lucky?2:1)+0.2*L('e');if(k==='duckRareChance')return v*(lucky?2:1)+0.2*L('r');if(k==='duckMidChance')return v*(lucky?2:1)+0.1*L('r');if(k==='duckLuckStep')return lucky?0.04:v;
   if(k==='orbitsPerDial'||k==='weaveMinPoints')return v+(runBad(r,'laps')?1:0);if(k==='flockSecondsPerLeash'||k==='weaveSeconds')return v+(runBad(r,'slow')?1:0);
-  if(k==='riftMass')return v>0&&runBad(r,'rift')?Math.max(1000,v-10000):v;return v;}
+  return v;}
 function invFull(kind){return !BUILD&&inventory[kind]>=invMaxFor(kind);} // a purse with no room left: nothing more of that kind is earned or bought. Remnants are still collected (a rupee pouch: taken off the surface, counted for the surface's tally and its shops, nothing added past the cap). Never in Build mode, where every item is endless: collecting and earning still happen there, so nothing on a surface is out of reach
 function invFullMsg(kind){return T.chestOn&&!BUILD&&CHEST_KINDS.includes(kind)?txt(shopCap(kind,k=>discSeen.has(k))?'surf.compartment_full':'surf.chest_full',INV_LABEL[kind]):txt('surf.is_full',INV_LABEL[kind]);} // what is full: its own compartment, the shared chest, or (Chest off) its purse
 // The treasure chest (Chest on): the remnants you hold (Bright, Neutron, Magnetic, Pulsing, each at the value it was collected at) share one chest of Chest
@@ -4478,9 +4480,11 @@ function cycleSpeedCtl(){ // click: Pause \u2192 1\u00d7 \u2192 2\u00d7 \u2192 4
   if(gateFx||blackHole)return;
   const now=performance.now();
   if(isPaused){speedMult=1;togglePause();return;}
-  if(speedMult<1){speedMult=1;setPauseTarget(1,now);updateInventoryUI();return;}
-  if(speedMult>=8){togglePause();return;}
-  speedMult=SPEED_LADDER[SPEED_LADDER.indexOf(speedMult)+1];setPauseTarget(speedMult,now);updateInventoryUI();
+  const L=speedLadder(),i=L.indexOf(speedMult);
+  if(L.length<2&&!canPause()){flashSaveStatus(txt('surf.speed_locked'));return;} // normal time only, until a speed upgrade is bought
+  if(i<L.length-1){speedMult=L[i+1];setPauseTarget(speedMult,now);updateInventoryUI();return;}
+  if(canPause()){togglePause();return;}
+  speedMult=L[0];setPauseTarget(speedMult,now);updateInventoryUI();
 }
 function wheelOnSpeedCtl(e){
   e.preventDefault();e.stopPropagation();
@@ -10870,9 +10874,9 @@ INV_DESC.weave='Earned by 5 perfectly still points close together · click for W
 // the 3 speed states is current (top=2×, middle=1×, bottom=Paused), and each chevron is lit only when scrolling
 // that way would actually still do something — dim/greyed at whichever end is already maxed out.
 function speedIconSVG(){
-  const fr=isPaused?0:(SPEED_LADDER.indexOf(speedMult)+1)/SPEED_LADDER.length; // 0 = paused .. 1 = \u00d78
+  const fr=isPaused?0:(speedLadder().indexOf(speedMult)+1)/speedLadder().length; // 0 = paused .. 1 = \u00d78
   const wheelY=-0.2-4.4*fr;
-  const canUp=isPaused||speedMult<8,canDown=!isPaused;
+  const L=speedLadder(),canUp=isPaused||speedMult<L[L.length-1],canDown=!isPaused&&(speedMult>L[0]||canPause());
   return `<svg width="15" height="15" viewBox="-9 -9 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
     <path d="M-2 -7.9 L0 -9.6 L2 -7.9" opacity="${canUp?1:0.3}"/>
     <rect x="-4.2" y="-6.5" width="8.4" height="13" rx="4.2"/>
@@ -14123,7 +14127,7 @@ function restoreSession(d){
   rebuildGlassList();_shapeSet=new Set(fixedShapes);
   surfaceTally=x.tally||{};surfaceEv=x.evs||{};surfaceTL=x.tl||{};surfaceLost=x.lost||{};levelStartTime=now-(x.elapsed||0);for(const d of (x.ducks||[]))if(DUCK_TYPES[d.type]){d.born=now-1e4;ducks.push(d);}for(const g of (x.goods||[]))spawnGood(g.x,g.y,now-1e4,g,g);
   if(x.invert)toggleInvertMode();
-  if(x.speed&&SPEED_LADDER.includes(x.speed)){speedMult=x.speed;setPauseTarget(speedMult,now);}
+  if(x.speed&&speedLadder().includes(x.speed)){speedMult=x.speed;setPauseTarget(speedMult,now);}
 }
 function spillTint(t){if(!t||!(t.w||t.b))return;const L=[];for(let i=0;i<dormant.length;i++){const q=dormant[i];if(q&&!q.whiteFx&&!q.blackFx)L.push(q);}L.sort(()=>Math.random()-0.5);let i=0; // what the last collapse took in, laid through every new surface: CRYSTALIZE for its bright clears, ECLIPSE for its Dark Remnants
   for(let n=0;n<(t.w|0)&&i<L.length;n++)_rawWhite(L[i++]);for(let n=0;n<(t.b|0)&&i<L.length;n++){const q=L[i++];blackFields(q);_pixPaintQueue.push(q);}}
@@ -14686,7 +14690,7 @@ function riftFormsDraw(c,now){const ms=Math.max(1,T.riftCrackMs||260),S=Math.max
     else{const u=Math.min(1,(now-f.grow)/ms);n=f.n-1+(1-Math.pow(1-u,3));}
     if(n>0.01)drawRiftCrack(c,riftCrackPath(f.x,f.y,f,n),now,th);}}
 
-SCENES.rift={dur:9000,setup(S){T.riftMass=2650;T.riftR=60;for(let i=0;i<6;i++){const a=i/6*6.2832,r=S.rem(S.W/2+Math.cos(a)*90,S.H/2+Math.sin(a)*70,'brown');r.mass=450;updateCached(r);r.vx=-Math.cos(a)*0.9;r.vy=-Math.sin(a)*0.7;}}}; // dim remnants drift together until their mass tears the surface
+SCENES.rift={dur:9000,setup(S){T.riftMult=2650/T.darkMass;T.riftR=60;for(let i=0;i<6;i++){const a=i/6*6.2832,r=S.rem(S.W/2+Math.cos(a)*90,S.H/2+Math.sin(a)*70,'brown');r.mass=450;updateCached(r);r.vx=-Math.cos(a)*0.9;r.vy=-Math.sin(a)*0.7;}}}; // dim remnants drift together until their mass tears the surface
 Object.assign(RULE_EV,{rift:'rift'});Object.assign(RULE_SCENES,{rift:['rift']});
 
 

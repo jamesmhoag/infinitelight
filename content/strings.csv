@@ -403,6 +403,7 @@ surf.dynamics,Mass & energy: {state},surface,state = $0 — ON or OFF
 surf.on_2, ON,surface,
 surf.off_2, OFF,surface,
 surf.trails,Trails:{state},surface,state = $0 — ON or OFF
+surf.speed_locked,"Normal time only: game speed (0.5×, 2×, 8×) and the pause are upgrades at BRiGHT IDEAS",surface,
 surf.edm,EDM sounds:{state},surface,"state = $0 — ON or OFF (every instrument played as a house track's: Modes, until gear turns it on)"
 surf.pause,Pause:{state},surface,state = $0 — ON or OFF
 surf.gate_mode_loop_lit," Gate mode — loop lit points, or click inside a Pattern",surface,
