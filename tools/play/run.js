@@ -54,7 +54,8 @@ const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoo
   await c.b.close();
   // ── helpers ──
   async function wanted(m){const C=await cat(),own=new Set(C.filter(i=>i.own).map(i=>i.id));
-    const w=C.filter(i=>i.once&&!i.own&&i.cur!=='gift'&&(!i.req||own.has(i.req))&&(m.inv[i.cur]||0)>=i.cost&&!(notShown.get(i.id)===m.day));
+    const goal=FIRST.map(id=>C.find(i=>i.id===id)).find(i=>i&&!i.own&&(!i.req||own.has(i.req))&&!(notShown.get(i.id)===m.day)),reserve=goal&&goal.cur==='bright'?goal.cost:0; // save toward the next upgrade that matters
+    const w=C.filter(i=>i.once&&!i.own&&i.cur!=='gift'&&(!i.req||own.has(i.req))&&(m.inv[i.cur]||0)>=i.cost&&!(notShown.get(i.id)===m.day)&&(i.cur!=='bright'||FIRST.includes(i.id)||(m.inv.bright||0)-i.cost>=reserve));
     for(const k of SELL)if((m.inv[k]||0)>=(k==='dim'?DIM_KEEP+100:100))w.push({id:'xs_'+k+'_100',shop:'xact',cost:100,cur:k,sell:1}); // exotics sell at XACT change for 8.5 Bright each (Dim for a tenth of one, so only what is beyond what Dim's shelves need)
     return w.sort((a,b)=>(b.sell||0)-(a.sell||0)||((FIRST.indexOf(a.id)+1||999)-(FIRST.indexOf(b.id)+1||999))||a.cost-b.cost);}
   async function shopHere(m){ // a shop is open: buy what is wanted on each tab, cheapest first, then leave
@@ -82,4 +83,4 @@ const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoo
     if(open.length)return open[0].k;
     return null;}
 })();
-const gaveUp=new Set(),shopTried=new Map(),shopTabs=new Set(),notShown=new Map(),shopSeen=[],SELL=['neutron','magnetic','pulsing','dim'],DIM_KEEP=8000;
+const gaveUp=new Set(),shopTried=new Map(),shopTabs=new Set(),notShown=new Map(),shopSeen=[],SELL=['neutron','magnetic','pulsing','dim'],DIM_KEEP=3200;

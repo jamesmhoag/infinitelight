@@ -24,7 +24,7 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();const 
   const stop=async why=>{await tap(640,400,{button:'right'});stat.stop++;if(job)rest.set(job.id,Date.now());say(`  stop #${job&&job.id} (${why})`);job=null;await sleep(120);};
   const shine=async(t,kind)=>{const t2=(await S()).things.find(x=>x.id===t.id);if(!t2)return false;if(hidden(t2.x+s.ox,t2.y+s.oy))await flip(); // under the dock: the dock goes to the other edge first
     await tap(t2.x+s.ox,t2.y+s.oy);job={id:t.id,kind,since:Date.now(),m0:t.mass};
-    await sleep(60);{const t3=(await S()).things.find(x=>x.id===t.id);stat.shines=(stat.shines||0)+1;if(t3&&!t3.on)stat.miss=(stat.miss||0)+1;} /* a shine that did not take: counted (at 4x a moving target can be missed) */
+    await sleep(60);{const t3=(await S()).things.find(x=>x.id===t.id);stat.shines=(stat.shines||0)+1;if(t3&&!t3.on&&t3.life>800&&!(s.shining>=s.shineMax)){stat.miss=(stat.miss||0)+1;if(process.env.SHOTS&&stat.miss%8===1){await p.mouse.move(t3.x+s.ox,t3.y+s.oy);await p.screenshot({path:`${process.env.SHOTS}/miss_${Date.now()}_${Math.round(t3.x+s.ox)}_${Math.round(t3.y+s.oy)}_${t3.fx}.png`});say(`  miss: #${t3.id} ${t3.fx} m${t3.mass} @${Math.round(t3.x)},${Math.round(t3.y)} life ${t3.life} hot ${(await S()).hot} con ${s.con} armed ${s.armed}`);}}} /* a shine that did not take: counted (at 4x a moving target can be missed) */
     return true;};
   while(Date.now()-t0<SECS*1000){
     s=await S();const now=Date.now();if(s.cleared){say('CLEARED '+JSON.stringify(s.clear));stat.cleared=1;stat.clear=s.clear;break;}if(s.dark&&!stat.dark){stat.dark=1;say('*** DARK REMNANT');}
@@ -38,11 +38,11 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();const 
     if(now-(stat._m||0)>30000){stat._m=now;const dm=s.dust.reduce((a,d)=>a+d[3],0),tm=th.reduce((a,t)=>a+t.mass,0);const hp=th.filter(t=>t.kind==='point').sort((a,b)=>b.mass-a.mass)[0];say(`  heaviest point ${hp?hp.mass:'-'}${s.dark?'  DARK REMNANT':''}  mass: dust ${Math.round(dm)} + woken ${tm} = ${Math.round(dm+tm)} (${s.dormant} grains, ${pig.length} pigments, ${th.length-pig.length} other)`);}
     // derisk: a Point at WARNING (half the Dark Remnant mass) or DANGER is unwound with a Spindle, before it meets another or dies into a Dark Remnant
     if(!GATHER&&s.risk.length&&(s.inv.leash||0)>=5&&!(stat._unw>now-4000)){stat._unw=now;const r=th.find(t=>t.id===s.risk[0].id);const d=r&&await slot('leash');
-      if(d){await tap(d.box[0]+d.box[2]/2,d.box[1]+d.box[3]/2);await sleep(200);const r2=(await S()).things.find(t=>t.id===r.id);if(r2)await tap(r2.x+s.ox,r2.y+s.oy);await sleep(300);await tap(400,250,{button:'right'});stat.unwind=(stat.unwind||0)+1;say(`Spindle: unwound Point #${r.id} m${r.mass} (risk ${s.risk[0].risk})`);job=null;continue;}}
+      if(d){await tap(d.box[0]+d.box[2]/2,d.box[1]+d.box[3]/2);await sleep(200);const r2=(await S()).things.find(t=>t.id===r.id);if(r2)await tap(r2.x+s.ox,r2.y+s.oy);await sleep(300);await tap(400,250,{button:'right'});stat.unwind=(stat.unwind||0)+1;say(`Spindle: unwound Point #${r.id} m${r.mass} (risk ${(s.risk[0]||{}).risk||'?'})`);job=null;continue;}}
     if(!GATHER&&s.risk.length&&!((s.inv.leash||0)>=5)){const r=th.find(t=>t.id===s.risk[0].id);if(r){ // no Spindles to spare: mop it (a hold on a Point drains its life) so it dies at WARNING, into an exotic remnant, before it can reach DANGER or meet another
       if(s.shining){await tap(400,250,{button:'right'});await sleep(150);}await p.mouse.move(r.x+s.ox,r.y+s.oy);await p.mouse.down();const h0=Date.now();
       while(Date.now()-h0<15000){await sleep(200);const t=(await S()).things.find(x=>x.id===r.id);if(!t||t.kind!=='point')break;await p.mouse.move(t.x+s.ox,t.y+s.oy);}
-      await p.mouse.up();stat.mopped=(stat.mopped||0)+1;say(`mopped Point #${r.id} m${r.mass} (risk ${s.risk[0].risk})`);job=null;continue;}}
+      await p.mouse.up();stat.mopped=(stat.mopped||0)+1;say(`mopped Point #${r.id} m${r.mass} (risk ${(s.risk[0]||{}).risk||'?'})`);job=null;continue;}}
     const cur=job&&th.find(t=>t.id===job.id);
     if(job&&!cur){say(`  #${job.id} is gone (taken in / collapsed)`);job=null;}
     if(cur){ // tend what is shining
