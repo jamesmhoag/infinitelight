@@ -44,7 +44,7 @@ button:hover{background:rgba(255,255,255,0.15);}
 #modesPanel button{display:block;width:100%;margin:3px 0;text-align:left;}
 #modesPanel .div{border-top:1px solid rgba(255,255,255,0.1);margin:5px 0;}#modesPanel .ttl{font-size:10px;letter-spacing:1px;color:#888;margin:2px 2px 0;text-transform:uppercase;}
 #saveStatus{display:none!important;position:absolute;top:40px;left:50%;transform:translateX(-50%);font:11px/1.4 monospace;pointer-events:none;white-space:nowrap;color:#fff;background:rgba(0,0,0,0.7);padding:4px 10px;border-radius:6px;z-index:15;opacity:0;transition:opacity 0.3s;}
-#wrap.ui-hidden #saveStatus,#wrap.dock-min #touch-info{display:none!important;}#inventoryPanel .slot.dmin .ic{opacity:.6}#inventoryPanel .slot.dmin:hover .ic{opacity:1} /* ~: everything but the time of day and the inventory */
+#wrap.all-hidden #dock,#wrap.ui-hidden #saveStatus,#wrap.dock-min #touch-info{display:none!important;}#inventoryPanel .slot.dmin .ic{opacity:.6}#inventoryPanel .slot.dmin:hover .ic{opacity:1} /* ~: everything but the time of day and the inventory */
 #inventoryPanel{position:static;pointer-events:auto;display:none;gap:3px;background:rgba(0,0,0,0.75);border:0;border-radius:0;padding:3px 5px;}
 #dock.bottom #inventoryPanel{border-bottom:1px solid rgba(255,255,255,0.12);}
 #dock.top #inventoryPanel{border-top:1px solid rgba(255,255,255,0.12);}
@@ -276,15 +276,16 @@ setTimeout(()=>{const g=id=>document.getElementById(id);
     layoutDock();
   }
   window.setDockSide=setDockSide;
-  touchInfoEl.addEventListener('click',()=>setDockSide(dock.classList.contains('bottom')?'top':'bottom'));
+  dock.addEventListener('click',e=>{if(e.target.closest('.slot,button,input,select,a'))return;setDockSide(dock.classList.contains('bottom')?'top':'bottom');}); // a click on any part of the dock that is not a button (the feed, the bar between slots) moves it to the other edge
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(layoutDock).observe(dock);
   window.addEventListener('resize',layoutDock);
   layoutDock();
 }
 let spaceHeld=false;
+function uiStep(){const st=wrap.classList.contains('all-hidden')?0:wrap.classList.contains('ui-hidden')?1:2;wrap.classList.toggle('ui-hidden',st!==1);wrap.classList.toggle('all-hidden',st===2);hubPost({type:'ui',hidden:st!==1});}
 document.addEventListener('keydown',e=>{
   const _typing=/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||'');
-  if((e.key==='h'||e.key==='H'||e.key==='~'||e.key==='`')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!_typing){wrap.classList.toggle('ui-hidden');hubPost({type:'ui',hidden:wrap.classList.contains('ui-hidden')});} // (the map's time of day and panels, over the surface, hide with it) // H or ~: hides / shows the buttons, panels, statistics and the feed — the item inventory (and the map's time of day) stay
+  if((e.key==='h'||e.key==='H'||e.key==='~'||e.key==='`')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!_typing)uiStep(); // (the map's time of day and panels, over the surface, hide with it) // H or ~ steps through: the panels shown → everything hidden, the dock and feed too (to reach what lies under them) → as it was (panels hidden, the dock shown)
   if(_rulesOpen&&_rulesMode==='guide'&&!_typing&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){_jGo=Math.max(0,_bookPg.guide+(e.key==='ArrowRight'?1:-1))*2;rulesRender();return;} // the Journal's pages turn
   if(e.key==='Escape'&&!_typing){e.preventDefault();toggleGameMenu();return;} // Esc: the pause menu (sound, readouts, guide, quit)
   if(_menuOpen)return; // the pause menu takes no game keys
@@ -14172,7 +14173,7 @@ window.addEventListener('message',e=>{
   else if(m.cmd==='chest'){const r=chestOpen();hubPost(Object.assign({type:'chested',id:m.id},r));hubState();} // a treasure chest on the lake: a Key opens it
   else if(m.cmd==='giveDuck'){if(DUCK_TYPES[m.type]){duckLog[m.type]=(duckLog[m.type]||0)+1;saveInventory();hubState();}} // a duck from a bottle on the lake
   else if(m.cmd==='dockmin')dockMinToggle(!!m.v);
-  else if(m.cmd==='ui')wrap.classList.toggle('ui-hidden',!!m.hidden); // ~ on the map: one hide / show for both
+  else if(m.cmd==='ui'){if(m.step)uiStep();else{wrap.classList.toggle('ui-hidden',!!m.hidden);wrap.classList.remove('all-hidden');}} // ~ on the map: one hide / show for both
   else if(m.cmd==='tune'){applyLoadedConfig(m.T,true);debounceSave();}
   else if(m.cmd==='test'&&['discAll','testFill','unlockAll','testOn','testOff','testRun'].includes(m.f)){window[m.f](m.a);}
   else if(m.cmd==='evrec'){IDB.get('evrec:'+m.id).then(r=>{if(r&&r.id)_evRecs[r.id]=r;}).catch(()=>{});} /* an event recorded on the Surface Map (mapRec): kept with yours */

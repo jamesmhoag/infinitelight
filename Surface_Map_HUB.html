@@ -1193,7 +1193,7 @@ document.addEventListener('keydown',e=>{if(currentView==='cabin'){if(e.key==='Es
   if(e.code==='Escape'){e.preventDefault();if(letter){closeLetter();return;}if(shopUI){closeShop();return;}if(currentView==='map'&&(armed||dockFn)){armed=dockFn=null;weaveSel=[];weaveAsk=null;updateHint();syncDock();return;}if(currentView==='map')toggleMenu();return;}
   if(menuOpen||shopUI)return;
   if(e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return; // typing in the Tune panel's filter
-  if(e.code==='Backquote'||e.code==='KeyH'){document.body.classList.toggle('ui-hidden');neb({cmd:'ui',hidden:document.body.classList.contains('ui-hidden')});return;}
+  if(e.code==='Backquote'||e.code==='KeyH'){if(currentView==='level'){neb({cmd:'ui',step:1});return;}document.body.classList.toggle('ui-hidden');neb({cmd:'ui',hidden:document.body.classList.contains('ui-hidden')});return;}
   if(e.code==='Space'){e.preventDefault();if(currentView!=='map')return;mapPress({space:1});}
   if(currentView==='map'&&(e.key==='+'||e.key==='='))zoomUser(1.15);if(currentView==='map'&&(e.key==='-'||e.key==='_'))zoomUser(1/1.15);
 });
