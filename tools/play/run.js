@@ -15,7 +15,7 @@ const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoo
   const C0=await cat(),ONCE=C0.filter(i=>i.once),onceN=ONCE.length;
   const progress=async m=>{const C=await cat(),own=C.filter(i=>i.once&&i.own);const by={};for(const i of C.filter(i=>i.once)){by[i.shop]=by[i.shop]||[0,0];by[i.shop][1]++;if(i.own)by[i.shop][0]++;}
     return `owned ${own.length}/${onceN} · `+Object.entries(by).map(([k,v])=>k+' '+v[0]+'/'+v[1]).join(' ');};
-  let dives=0,clears={bright:0,dark:0},lastDay=0,lastInv='',boughtLog=[],stuck=0,lastSig='';
+  let dayV={},dives=0,clears={bright:0,dark:0},lastDay=0,lastInv='',boughtLog=[],stuck=0,lastSig='';
   say(`start · ${onceN} things to own for good`);
   while(Date.now()-t0<HOURS*3600e3){
     let m=await M();
@@ -25,7 +25,7 @@ const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoo
     if(m.day!==lastDay){lastDay=m.day;say(`DAY ${m.day} · ${await progress(m)} · purse ${JSON.stringify(m.inv)}`);}
     if(m.ended){say('the run has ended: '+m.phase);break;}
     if(m.view==='level'){ // under: play it to a clear, then wait to be back on the map
-      dives++;const cell=m.buoy+'';say(`dive #${dives} at ${cell} (day ${m.day}, ${m.clock}:00)`);
+      dives++;const cell=m.buoy+'';{const hc=m.cells.find(x=>x.q===m.buoy[0]&&x.r===m.buoy[1]);say(`dive #${dives} at ${cell} (day ${m.day}, ${m.clock}:00, hex value ${hc?hc.v:'?'} of the day's best ${dayV[m.day]||'?'})`);}
       if(LOG)process.env.SIGHT=require('path').dirname(LOG)+`/sightings_day${m.day}_dive${dives}_${cell.replace(',','_')}.jsonl`; // what the bot saw and collected, line by line
       const st=await playSurface(c,Number(process.env.DIVE_SECS||1500),0,'');
       say(`  surface: ${st.cleared?'cleared '+JSON.stringify(st.clear):'not cleared'} · shines ${st.shines||0} (missed ${st.miss||0}) · points ${st.points} · taken ${st.collect} (${['white','brown','neutron','magnetic','pulsing'].map(k=>k+' '+(st[k]||0)).join(', ')})`);
@@ -40,8 +40,11 @@ const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoo
     const want=await wanted(m);
     const at=want.map(w=>m.shops.find(s=>s.id===w.shop&&s.lit&&s.here&&s.spot)).find(Boolean); // the shop of the most wanted thing that is open and beside you
     if(at&&!(shopTried.get(at.key)>=m.day*24+m.clock)){shopTried.set(at.key,m.day*24+m.clock);say(`  into ${at.id} for ${want.filter(w=>w.shop===at.id).map(w=>w.id).join(', ')} (wanted: ${want.slice(0,6).map(w=>w.id).join(', ')})`);await click(...at.spot);await sleep(1500);continue;}
-    const here=m.cells.find(x=>x.q===m.buoy[0]&&x.r===m.buoy[1]);
-    if(here&&!here.cap&&here.v>0&&!m.tired&&!gaveUp.has(m.buoy+'')){await p.keyboard.press('Space');await sleep(6000);continue;} // the hex you float on is not yet cleared: over the side
+    const here=m.cells.find(x=>x.q===m.buoy[0]&&x.r===m.buoy[1]),best=Math.max(0,...m.cells.filter(x=>!x.cap&&!x.rift).map(x=>x.v));dayV[m.day]=Math.max(dayV[m.day]||0,best);
+    const shopFirst=want.length&&m.shops.some(s=>s.lit&&want.some(w=>w.shop===s.id)); // something wanted is affordable and its shop is open: buy it before diving again (an upgrade bought now pays on every dive after)
+    const reach=[here,...m.moves.map(k=>m.cells.find(x=>x.q===k[0]&&x.r===k[1]))].filter(x=>x&&!x.cap&&!x.rift&&!x.ice),nearBest=Math.max(0,...reach.map(x=>x.v)),thin=nearBest<dayV[m.day]*(+process.env.VFRAC||0.3); // the day spreads the light thinner each time of day: once a hex holds under 30% of the day's best, a dive there is little; the night's rest brings a full day back
+    if(thin&&m.canRest&&!m.tired&&!shopFirst){say(`rest early: hexes in reach are thin now (${nearBest} of the day's best ${dayV[m.day]}) at ${m.clock}:00`);await click(...boxC(m.restBox));await sleep(4000);continue;}
+    if(here&&!here.cap&&here.v>0&&!m.tired&&!gaveUp.has(m.buoy+'')&&!shopFirst&&!thin){await p.keyboard.press('Space');await sleep(6000);continue;} // the hex you float on is not yet cleared: over the side
     if(m.canRest&&(m.tired||m.dry||!m.moves.length)){say(`rest (${m.tired?'Midnight':m.dry?'out of water':'nowhere to go'}) at ${m.clock}:00`);await click(...boxC(m.restBox));await sleep(4000);continue;}
     // sail: toward a shop that has what is wanted and is open, else to the richest uncleared hex in reach
     if(m.ring>1&&m.clock+3*(m.ring-1)>=24){const hd0=k=>(Math.abs(k[0])+Math.abs(k[1])+Math.abs(k[0]+k[1]))/2,home=m.moves.slice().sort((a,b)=>hd0(a)-hd0(b))[0]; // late: back beside the light before Midnight (docked there, nothing on the mounts goes overboard)
