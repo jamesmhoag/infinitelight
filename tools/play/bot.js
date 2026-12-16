@@ -1,7 +1,7 @@
 // An automated player for the surface. It reads the surface as data (?sense=1: playSense, read only)
 // and acts only as a player would: left clicks to wake/shine, a right click to stop shining.
 // Run (game served on :8765): node tools/play/bot.js [seconds]   env SHOTS=<dir> for a screenshot every 15 s
-// NET=dim: only Dim remnants are netted (Bright ones are left for the clear). NET=0: remnants are left lying: a bright clear counts each one left at 10 × its energy, where the net (without Bright processing) takes it as 1.
+// Every remnant is netted as it appears (NET=dim: only Dim ones). NET=0: remnants are left lying: a bright clear counts each one left at 10 × its energy, where the net (without Bright processing) takes it as 1.
 // GATHER=1: once a point stands, a THROW grain is woken just behind a remnant or pigment, on the far side from the heaviest point, so it is pushed in.
 // Strategy (what the colours do): THROW/FLING grains woken where the dust is thick send pigments flying through it;
 // a moving pigment takes in the dust it crosses (unshined, it costs no life); a moving puller (WHIRL/CATCH/ORBIT)
@@ -29,7 +29,7 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();let la
   while(Date.now()-t0<SECS*1000){
     s=await S();const now=Date.now();if(s.cleared){say('CLEARED '+JSON.stringify(s.clear));stat.cleared=1;stat.clear=s.clear;break;}if(s.dark&&!stat.dark){stat.dark=1;say('*** DARK REMNANT');}
     const th=s.things,pig=th.filter(t=>t.kind==='pigment');
-    {const k=s.dormant+'|'+pig.length+'|'+th.length;if(k!==stat._pk){stat._pk=k;stat._pkAt=now;}else if(now-stat._pkAt>180000&&s.dormant<dust0*0.12){say(`  giving up: nothing has changed for 3 minutes (${s.dormant} grains, ${pig.length} pigments, ${th.length-pig.length} remnants)`);stat.gaveUp=1;for(const t of (await S()).things.filter(t=>t.kind!=='pigment'&&t.kind!=='point')){await tapClear(t.x+s.ox,t.y+s.oy);await sleep(300);}break;}} // the endgame stalled
+    {const k=s.dormant+'|'+pig.length+'|'+th.length;if(k!==stat._pk){stat._pk=k;stat._pkAt=now;}else if(now-stat._pkAt>60000&&s.dormant<dust0*0.12){say(`  giving up: nothing has changed for a minute (${s.dormant} grains, ${pig.length} pigments, ${th.length-pig.length} remnants)`);stat.gaveUp=1;for(const t of (await S()).things.filter(t=>t.kind!=='pigment'&&t.kind!=='point')){await tapClear(t.x+s.ox,t.y+s.oy);await sleep(300);}break;}} // the endgame stalled
     for(const t of th){const k=seen.get(t.id);if(k!==t.kind){if(t.kind==='point'){stat.points++;say(`** POINT #${t.id} mass ${t.mass}${t.mass>15000?' (bright fusion)':''}`);}else if(/neutron|magnetic|pulsing/.test(t.kind)){say(`exotic ${t.kind} #${t.id} m${t.mass}`);}else if(t.kind==='brown'){stat.dims++;say(`dim remnant #${t.id} m${t.mass}`);}seen.set(t.id,t.kind);}if(t.kind==='pigment')stat.peak=Math.max(stat.peak,t.mass);}
     // remnants lying about (not points): take them, whatever is shining (a click on a remnant takes it, it wakes nothing)
     const rem=!GATHER&&process.env.NET!=='0'&&th.find(t=>t.kind!=='pigment'&&t.kind!=='point'&&(process.env.NET!=='dim'||t.kind==='brown')&&!((stat._nt||{})[t.id]>=3)&&!(rest.get('r'+t.id)>now-4000));
@@ -43,23 +43,15 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();let la
       if(s.shining){await tap(400,250,{button:'right'});await sleep(150);}await p.mouse.move(r.x+s.ox,r.y+s.oy);await p.mouse.down();const h0=Date.now();
       while(Date.now()-h0<15000){await sleep(200);const t=(await S()).things.find(x=>x.id===r.id);if(!t||t.kind!=='point')break;await p.mouse.move(t.x+s.ox,t.y+s.oy);}
       await p.mouse.up();stat.mopped=(stat.mopped||0)+1;say(`mopped Point #${r.id} m${r.mass} (risk ${(s.risk[0]||{}).risk||'?'})`);job=null;continue;}}
-    const cur=job&&th.find(t=>t.id===job.id);
-    if(job&&!cur){say(`  #${job.id} is gone (taken in / collapsed)`);job=null;}
-    if(cur){ // tend what is shining
-      if(cur.kind!=='pigment'){job=null;continue;}
-      if(cur.life<1000&&!cur.ready&&job.kind!=='finish'){await stop(`life ${cur.life}, m${cur.mass} tri${cur.tri}`);continue;}
-      if(job.kind==='ride'&&sp(cur)<0.15&&now-job.since>1500){await stop(`stalled m${cur.mass}`);continue;}
-      if(job.kind==='herd'){const o=th.find(t=>t.id===job.tgt),h=th.find(t=>t.id===job.to);if(!o||!h||now-job.since>1800||(sp(o)>1&&now-job.since>600)){await stop(`herded #${job.tgt}${o?' v'+sp(o).toFixed(1):' (taken in)'}`);continue;}}
-      if(job.kind==='scatter'){const busy=s.dust.filter(d=>near(d,cur.x,cur.y,40)).length;if(now-job.since>2500&&busy<2){await stop(`pushed clear, m${cur.mass}`);continue;}}
-    }
-    if(!cur){
+    job=null;const cur=null; // never waits on what it shone: every pass clicks something new (the nib's oldest shine gives way when it is full; what burns out is a remnant, netted)
+    {
       // endgame: little dust left, so a lopsided pigment will never balance; shine it out (a dim remnant, taken in the net) so the surface can clear
       if(!GATHER&&s.dormant<dust0*(+process.env.FINISH_AT||0.12)){const F=pig.filter(t=>!t.on&&!((stat._tries||{})[t.id]>=3)&&(s.dormant===0||!(t.tri>=0.15&&t.mass>120))).sort((a,b)=>b.mass-a.mass).slice(0,s.shineMax); // as many as the nib can shine at once
         if(F.length){const ids=[];stat._tries=stat._tries||{};for(const f of F){stat._tries[f.id]=(stat._tries[f.id]||0)+1;if(await shine(f,'finish'))ids.push(f.id);}stat.finish=(stat.finish||0)+ids.length;say(`finish: shine out ${F.map(f=>'#'+f.id+' '+f.fx+' m'+f.mass+' @'+f.x+','+f.y).join(', ')}`);
           await sleep(200);const lt=F[F.length-1],l2=(await S()).things.find(x=>x.id===lt.id);if(l2)await p.mouse.move(l2.x+s.ox,l2.y+s.oy);await p.mouse.down(); // a hold while they shine mops their life away (every one shining)
-          const h0=Date.now();while(Date.now()-h0<12000){await sleep(150);const T=(await S()).things;if(!ids.some(id=>{const t=T.find(x=>x.id===id);return t&&t.kind==='pigment';}))break;}
+          const h0=Date.now();while(Date.now()-h0<4000){await sleep(150);const T=(await S()).things;if(!ids.some(id=>{const t=T.find(x=>x.id===id);return t&&t.kind==='pigment';}))break;}
           await p.mouse.up();
-          {const h1=Date.now();while(Date.now()-h1<90000){const T=(await S()).things;if(!ids.some(id=>{const t=T.find(x=>x.id===id);return t&&t.kind==='pigment'&&t.on;}))break;await sleep(500);}} // the hold no longer drains (an overheated nib): let them shine out on their own
+          {const h1=Date.now();while(Date.now()-h1<0){const T=(await S()).things;if(!ids.some(id=>{const t=T.find(x=>x.id===id);return t&&t.kind==='pigment'&&t.on;}))break;await sleep(500);}} // the hold no longer drains (an overheated nib): let them shine out on their own
           job=null;await sleep(300);continue;}
         if(!pig.some(t=>t.on)&&s.dust.length){const vis=s.dust.filter(g=>!hidden(g[0]+s.ox,g[1]+s.oy)),hid=s.dust.filter(g=>hidden(g[0]+s.ox,g[1]+s.oy));
           let gs=vis.slice(0,Math.max(1,s.shineMax));
@@ -110,8 +102,10 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();let la
             await sleep(300);await tap(400,250,{button:'right'});await sleep(150);}
           continue;}}
       // a) ride: shine the heaviest moving puller (it gathers along its path)
-      const ride=pig.filter(t=>PULL.has(t.fx)&&sp(t)>0.4&&t.life>2500&&!(rest.get(t.id)>now-4000)).sort((a,b)=>b.mass*sp(b)-a.mass*sp(a))[0];
-      if(ride&&await shine(ride,'ride')){stat.ride++;say(`ride #${ride.id} ${ride.fx} m${ride.mass} v${sp(ride).toFixed(1)} tri${ride.tri} life${ride.life}`);continue;}
+      const ride=pig.filter(t=>!t.on&&PULL.has(t.fx)&&sp(t)>0.4&&t.life>2500&&!(rest.get(t.id)>now-4000)).sort((a,b)=>b.mass*sp(b)-a.mass*sp(a))[0];
+      if(ride&&await shine(ride,'ride')){rest.set(ride.id,now);stat.ride++;say(`ride #${ride.id} ${ride.fx} m${ride.mass} v${sp(ride).toFixed(1)} tri${ride.tri} life${ride.life}`);continue;}
+      const idle=pig.filter(t=>!t.on&&t.life>1500&&!(rest.get(t.id)>now-3000)&&!hidden(t.x+s.ox,t.y+s.oy)).sort((a,b)=>b.mass-a.mass)[0];
+      if(idle&&s.shining<s.shineMax&&await shine(idle,'idle')){rest.set(idle.id,now);stat.idle=(stat.idle||0)+1;say(`shine #${idle.id} ${idle.fx} m${idle.mass}`);continue;}
       // c) scatter: wake a pushing grain in the thickest, most mixed dust
       const cand=s.dust.filter(d=>PUSH.has(s.fxOrder[d[2]])&&d[0]>30&&d[0]<s.W-30&&d[1]>30&&d[1]<s.H-110);
       let best=null;for(let i=0;i<cand.length;i+=Math.max(1,Math.floor(cand.length/150))){const d=cand[i],around=s.dust.filter(e=>near(e,d[0],d[1],60)),n=around.length;

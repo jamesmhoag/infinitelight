@@ -31,7 +31,7 @@ const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoo
       if(st.gaveUp){await p.keyboard.press('Escape');await sleep(800);const fr=p.frames().find(f=>/chromatic/.test(f.url()));const b=await fr.evaluate(()=>{const e=document.getElementById('gmMap');if(!e)return null;const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];});if(b)await p.mouse.click(b[0],b[1]);say('  rose to the surface (left unfinished)');gaveUp.add(cell);}
       for(let i=0;i<60;i++){await sleep(1000);if(st.cleared&&i%5===1)await p.mouse.click(400,250,{button:'right'});m=await M();if(m.view!=='level')break;} // (a cleared surface: a right click goes back up)
       await sleep(4000);m=await M();const inv=JSON.stringify(m.inv);if(inv!==lastInv){say(`  purse ${inv}`);lastInv=inv;} // (the purse reaches the map a moment after the clear)
-      continue;}
+      if(process.env.ONE_DIVE)break;continue;} // ONE_DIVE=1: stop after the dive (a video a dive, with VIDEO=<dir>)
     if(m.view==='overlay'||m.view==='cabin'||m.menu){await p.keyboard.press('Escape');await sleep(1500);continue;} // the Journal at a day's end, below deck, a menu: close it
     if(m.shop){await shopHere(m);continue;}
     if(m.phase==='collapse'||m.asleep){await sleep(2000);continue;}

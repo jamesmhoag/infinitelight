@@ -6,8 +6,8 @@ const serve=()=>new Promise(res=>{const http=require('http'),fs=require('fs'),pa
   s.on('error',()=>res(false));s.listen(8765,()=>res(true));});
 module.exports=async(url='http://localhost:8765/Surface_Map_HUB.html?sense=1')=>{await serve();
   const vp={width:+(process.env.VW||1280),height:+(process.env.VH||800)},args=(process.env.GLARGS||'').split(' ').filter(Boolean);
-  let b,p;if(process.env.PROFILE){b=await chromium.launchPersistentContext(process.env.PROFILE,{viewport:vp,args});p=b.pages()[0]||await b.newPage();} // PROFILE=<dir>: the browser keeps its save there, so a run picks up where the last one stopped
-  else{b=await chromium.launch({args});p=await(await b.newContext({viewport:vp})).newPage();}
+  let b,p;if(process.env.PROFILE){b=await chromium.launchPersistentContext(process.env.PROFILE,{viewport:vp,args,...(process.env.VIDEO?{recordVideo:{dir:process.env.VIDEO,size:vp}}:{})});p=b.pages()[0]||await b.newPage();} // PROFILE=<dir>: the browser keeps its save there, so a run picks up where the last one stopped
+  else{b=await chromium.launch({args});p=await(await b.newContext({viewport:vp,...(process.env.VIDEO?{recordVideo:{dir:process.env.VIDEO,size:vp}}:{})})).newPage();}
   p.on('pageerror',e=>console.log('PAGEERR',e.message));await p.goto(url,{waitUntil:'load'});
   const view=()=>p.evaluate(()=>window.mapSense?mapSense().view:'');
   for(let i=0;i<60;i++){const v=await view(); // whatever the game asks first: a name below deck, the ladder up, then Space dives the hex you float on
