@@ -4,7 +4,7 @@
 const start=require('./start.js'),playSurface=require('./bot.js'),fs=require('fs');
 const VH=+(process.env.VH||800),HOURS=+(process.argv[2]||2),LOG=process.env.LOG||'',SHOTS=process.env.SHOTS||'';
 // what to buy first (the rest: cheapest first). Money first: room for Bright, then what makes each Bright worth more, then more shine and speed.
-const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoop','hoop1','chest_bright2','act15','spd2','proc_magnetic','proc_neutron','proc_pulsing','chest_bright3','act30','spd8','proc_relic','spd0'];
+const FIRST=['act5','strainer','mesh','fence','chest_bright','proc_bright','swoop','hoop1','chest_bright2','act15','spd2','proc_magnetic','proc_neutron','proc_pulsing','chest_bright3','act30','spd8','proc_relic','spd0'];
 (async()=>{
   const V0=Date.now(),c=await start(),{p,sleep}=c,t0=Date.now(); // V0: the video's start (the browser opens inside start)
   const say=m=>{const l=`${new Date().toISOString().slice(11,19)} +${((Date.now()-t0)/60000).toFixed(1)}m v${Math.round((Date.now()-V0)/1000)}s ${m}`;console.log(l);if(LOG)fs.appendFileSync(LOG,l+'\n');};
@@ -60,7 +60,7 @@ const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoo
   // ── helpers ──
   async function wanted(m){const C=await cat(),own=new Set(C.filter(i=>i.own).map(i=>i.id));
     const goal=FIRST.map(id=>C.find(i=>i.id===id)).find(i=>i&&!i.own&&(!i.req||own.has(i.req))&&!(notShown.get(i.id)===m.day)),reserve=goal&&goal.cur==='bright'?goal.cost:0; // save toward the next upgrade that matters
-    const w=C.filter(i=>i.once&&!i.own&&i.cur!=='gift'&&(!i.req||own.has(i.req))&&(m.inv[i.cur]||0)>=i.cost&&!(notShown.get(i.id)===m.day)&&(i.cur!=='bright'||FIRST.includes(i.id)||(m.inv.bright||0)-i.cost>=reserve));
+    const w=C.filter(i=>i.once&&!i.own&&i.cur!=='gift'&&(!i.req||own.has(i.req))&&(m.inv[i.cur]||0)>=i.cost+(i.shop==='dim'&&i.id!=='admission'?((C.find(x=>x.id==='admission')||{}).cost||0):0)&&!(notShown.get(i.id)===m.day)&&(i.cur!=='bright'||FIRST.includes(i.id)||(m.inv.bright||0)-i.cost>=reserve));
     for(const k of SELL)if((m.inv[k]||0)>=(k==='dim'?DIM_KEEP+100:100))w.push({id:'xs_'+k+'_100',shop:'xact',cost:100,cur:k,sell:1}); // exotics sell at XACT change for 8.5 Bright each (Dim for a tenth of one, so only what is beyond what Dim's shelves need)
     return w.sort((a,b)=>(b.sell||0)-(a.sell||0)||((FIRST.indexOf(a.id)+1||999)-(FIRST.indexOf(b.id)+1||999))||a.cost-b.cost);}
   async function shopHere(m){ // a shop is open: buy what is wanted on each tab, cheapest first, then leave
