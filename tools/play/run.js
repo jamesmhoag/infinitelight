@@ -6,8 +6,8 @@ const VH=+(process.env.VH||800),HOURS=+(process.argv[2]||2),LOG=process.env.LOG|
 // what to buy first (the rest: cheapest first). Money first: room for Bright, then what makes each Bright worth more, then more shine and speed.
 const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoop','hoop1','chest_bright2','act15','spd2','proc_magnetic','proc_neutron','proc_pulsing','chest_bright3','act30','spd8','proc_relic','spd0'];
 (async()=>{
-  const c=await start(),{p,sleep}=c,t0=Date.now();
-  const say=m=>{const l=`${new Date().toISOString().slice(11,19)} +${((Date.now()-t0)/60000).toFixed(1)}m ${m}`;console.log(l);if(LOG)fs.appendFileSync(LOG,l+'\n');};
+  const V0=Date.now(),c=await start(),{p,sleep}=c,t0=Date.now(); // V0: the video's start (the browser opens inside start)
+  const say=m=>{const l=`${new Date().toISOString().slice(11,19)} +${((Date.now()-t0)/60000).toFixed(1)}m v${Math.round((Date.now()-V0)/1000)}s ${m}`;console.log(l);if(LOG)fs.appendFileSync(LOG,l+'\n');};
   const M=()=>p.evaluate(()=>{const s=mapSense();delete s.screen;return s;}),scr=k=>p.evaluate(k=>mapSense().screen(k),k);
   const cat=()=>p.evaluate(()=>mapCatalog());
   const click=async(x,y,o)=>{if(Number.isFinite(x)&&Number.isFinite(y))await p.mouse.click(x,y,o);};
@@ -25,8 +25,8 @@ const FIRST=['act5','chest_bright','strainer','mesh','fence','proc_bright','swoo
     if(m.day!==lastDay){lastDay=m.day;say(`DAY ${m.day} · ${await progress(m)} · purse ${JSON.stringify(m.inv)}`);}
     if(m.ended){say('the run has ended: '+m.phase);break;}
     if(m.view==='level'){ // under: play it to a clear, then wait to be back on the map
-      dives++;dived[m.day]=(dived[m.day]||0)+1;const cell=m.buoy+'';{const hc=m.cells.find(x=>x.q===m.buoy[0]&&x.r===m.buoy[1]);say(`dive #${dives} at ${cell} (day ${m.day}, ${m.clock}:00, hex value ${hc?hc.v:'?'} of the day's best ${dayV[m.day]||'?'})`);}
-      if(LOG)process.env.SIGHT=require('path').dirname(LOG)+`/sightings_day${m.day}_dive${dives}_${cell.replace(',','_')}.jsonl`; // what the bot saw and collected, line by line
+      dives++;dived[m.day]=(dived[m.day]||0)+1;const cell=m.buoy+'',DN=(()=>{const f=require('path').dirname(LOG||'.')+'/dive_count',n=(+(fs.existsSync(f)&&fs.readFileSync(f,'utf8'))||0)+1;fs.writeFileSync(f,String(n));return n;})();{const hc=m.cells.find(x=>x.q===m.buoy[0]&&x.r===m.buoy[1]);say(`DIVE ${DN} (session dive #${dives}) at ${cell} (day ${m.day}, ${m.clock}:00, hex value ${hc?hc.v:'?'} of the day's best ${dayV[m.day]||'?'})`);}
+      if(LOG)process.env.SIGHT=require('path').dirname(LOG)+`/dive${DN}_day${m.day}_${cell.replace(',','_')}.jsonl`; // what the bot saw and collected, line by line
       const st=await playSurface(c,Number(process.env.DIVE_SECS||1500),0,'');
       say(`  surface: ${st.cleared?'cleared '+JSON.stringify(st.clear):'not cleared'} · shines ${st.shines||0} (missed ${st.miss||0}) · points ${st.points} · taken ${st.collect} (${['white','brown','neutron','magnetic','pulsing'].map(k=>k+' '+(st[k]||0)).join(', ')})`);
       if(st.gaveUp){await p.keyboard.press('Escape');await sleep(800);const fr=p.frames().find(f=>/chromatic/.test(f.url()));const b=await fr.evaluate(()=>{const e=document.getElementById('gmMap');if(!e)return null;const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];});if(b)await p.mouse.click(b[0],b[1]);say('  rose to the surface (left unfinished)');gaveUp.add(cell);}
