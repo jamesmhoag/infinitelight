@@ -53,7 +53,7 @@ const FIRST=['act5','strainer','mesh','fence','chest_bright','proc_bright','swoo
     if(m.ring>1&&m.clock+3*(m.ring-1)>=21&&await goHome('late'))continue; // late: back beside the light before Midnight
     if(m.clock>=21&&m.ring<=1&&m.canRest&&!(here&&!here.cap&&here.v>0)){say(`rest docked beside the light at ${m.clock}:00`);await click(...boxC(m.restBox));await sleep(4000);continue;}
     const mv=pickMove(m,want);
-    if(mv){say(`  sail to ${mv.join(',')} (${m.clock}:00, ring ${m.ring})`);const xy=await scr(mv.join(','));await click(xy[0],xy[1]);await sleep(2500);continue;}
+    if(mv){say(`  sail to ${mv.join(',')} (${m.clock}:00, ring ${m.ring})`);let xy=await scr(mv.join(','));for(let i=0;i<10;i++){await sleep(300);const x2=await scr(mv.join(','));if(Math.hypot(x2[0]-xy[0],x2[1]-xy[1])<2){xy=x2;break;}xy=x2;} /* (the camera still gliding after a dive or a sail: the hex is clicked once it stands still) */await click(xy[0],xy[1]);await sleep(2500);const m2=await M();if(m2.buoy+''!==mv+'')say(`    landed at ${m2.buoy.join(',')} (ring ${m2.ring}, ${m2.clock}:00), not ${mv.join(',')}`);continue;}
     if(m.ring>1&&!m.tired&&await goHome('nothing better'))continue;
     if(m.canRest){say('rest (nothing better)');await click(...boxC(m.restBox));await sleep(4000);continue;}
     await sleep(1500);
@@ -77,8 +77,8 @@ const FIRST=['act5','strainer','mesh','fence','chest_bright','proc_bright','swoo
       if(pick){const L=m.shop.list,b=pick.box;
         const top=Math.max(L?L[1]:0,0),bot=Math.min(L?L[1]+L[3]:VH,VH)-4,cy=b[1]+b[3]/2;
         if(L&&(cy-20<top||cy+20>bot)){await p.mouse.move(L[0]+L[2]/2,(top+bot)/2);await p.mouse.wheel(0,cy<top+20?-150:150);await sleep(300);continue;} // scroll the shelf to it
-        await click(b[0]+b[2]/2,Math.min(Math.max(cy,top+20),bot-20));await sleep(1500);const m2=await M(),it=(m2.shop&&m2.shop.items.find(i=>i.id===pick.id));
-        const ok=(sell||admit)?(m2.inv[pick.cur]||0)<(m.inv[pick.cur]||0):!!((await cat()).find(i=>i.id===pick.id)||{}).own; /* owned by the game's own record, not by how the row looks */say(`  ${ok?'BOUGHT':'tried'} ${pick.id} (${pick.text}) for ${pick.cost} ${pick.cur}${ok?'':' · the feed says: '+await p.evaluate(()=>((document.getElementById('hfeed')||{}).innerText||'').replace(/\s+/g,' ').slice(0,160))}`);if(ok)boughtLog.push(pick.id);else break;continue;}
+        await p.evaluate(()=>{if(!window._bh){window._bh=1;addEventListener('message',e=>{if(e.data&&e.data.type==='bought')window._lastBuy=e.data;});}window._lastBuy=null;}); /* (the surface's answer to a purchase, with its reason when it says no) */await click(b[0]+b[2]/2,Math.min(Math.max(cy,top+20),bot-20));await sleep(1500);const m2=await M(),it=(m2.shop&&m2.shop.items.find(i=>i.id===pick.id));
+        const ok=(sell||admit)?(m2.inv[pick.cur]||0)<(m.inv[pick.cur]||0):!!((await cat()).find(i=>i.id===pick.id)||{}).own; /* owned by the game's own record, not by how the row looks */say(`  ${ok?'BOUGHT':'tried'} ${pick.id} (${pick.text}) for ${pick.cost} ${pick.cur}${ok?'':' · the game answered: '+await p.evaluate(()=>window._lastBuy?JSON.stringify({ok:window._lastBuy.ok,msg:window._lastBuy.msg}):'nothing (the click did not reach the row)')}`);if(ok)boughtLog.push(pick.id);else break;continue;}
       const tabs=m.shop.tabs.filter(t=>t.t!==m.shop.tab&&!shopTabs.has(m.shop.id+t.t));if(tabs.length){shopTabs.add(m.shop.id+tabs[0].t);await click(...boxC(tabs[0].box));await sleep(800);continue;}
       break;}
     {const C=await cat(),seen=new Set(shopSeen);for(const i of C)if(i.shop===m0.id&&!seen.has(i.id)&&!i.own)notShown.set(i.id,m0.day);shopSeen.length=0;} // (what this shop did not show today: not wanted from it again today)
