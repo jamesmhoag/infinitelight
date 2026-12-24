@@ -87,7 +87,7 @@ const FIRST=['act5','strainer','mesh','fence','chest_bright','proc_bright','swoo
     const cell=k=>m.cells.find(x=>x.q===k[0]&&x.r===k[1]),hd=(a,b)=>(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[0]+a[1]-b[0]-b[1]))/2;
     const goShop=want.length&&m.shops.some(s=>s.lit&&want.some(w=>w.shop===s.id));
     if(goShop){const s=want.map(w=>m.shops.find(s=>s.lit&&s.id===w.shop)).find(Boolean),h=[s.hex.q,s.hex.r];const best=m.moves.slice().sort((a,b)=>hd(a,h)-hd(b,h))[0];if(best&&hd(best,h)<hd(m.buoy,h))return best;}
-    const open=m.moves.map(k=>({k,c:cell(k)})).filter(o=>o.c&&!o.c.cap&&o.c.v>0&&!o.c.rift&&!o.c.ice&&(m.clock<15||hd(o.k,[0,0])<=Math.max(1,m.ring))).sort((a,b)=>b.c.v-a.c.v);
+    const open=m.moves.map(k=>({k,c:cell(k)})).filter(o=>o.c&&!o.c.cap&&o.c.v>0&&!o.c.rift&&!o.c.ice&&(hd(o.k,[0,0])<=Math.max(1,m.ring)||m.clock+3*hd(o.k,[0,0])<=21)).sort((a,b)=>b.c.v-a.c.v);
     if(open.length)return open[0].k;
     return null;}
 })();
