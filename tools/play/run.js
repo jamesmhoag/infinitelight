@@ -48,6 +48,7 @@ const FIRST=['act5','strainer','mesh','fence','chest_bright','proc_bright','swoo
     // thin but no way in (a slide over cleared hexes): never rest out there; keep diving what is in reach until the late rule or 21:00 brings you in
     if(thin&&m.canRest&&!m.tired&&!shopFirst&&m.ring<=1){say(`rest early: hexes in reach are thin now (${nearBest} of the day's best ${dayV[m.day]}) at ${m.clock}:00`);await click(...boxC(m.restBox));await sleep(4000);continue;}
     if(here&&!here.cap&&here.v>0&&!m.tired&&!gaveUp.has(m.buoy+'')&&!shopFirst&&(!thin||m.ring>1)){await p.keyboard.press('Space');await sleep(6000);continue;} // the hex you float on is not yet cleared: over the side
+    {const k=m.day+'|'+m.clock+'|'+m.buoy;if(noDive!==k){noDive=k;say(`    no dive at ${m.buoy} (${m.clock}:00): ${!here?'hex not on the map':JSON.stringify({v:here.v,cap:here.cap,tired:m.tired,gaveUp:gaveUp.has(m.buoy+''),shopFirst:!!shopFirst,thin,ring:m.ring,want:want.slice(0,3).map(w=>w.id)})}`);}} // (sails that passed hexes without diving them: why, from the game's own record)
     if(m.canRest&&(m.tired||m.dry||!m.moves.length)){say(`rest (${m.tired?'Midnight':m.dry?'out of water':'nowhere to go'}) at ${m.clock}:00${m.dry?' · water '+m.drinks+', weather '+await p.evaluate(()=>JSON.stringify(wx)):''}`);await click(...boxC(m.restBox));await sleep(4000);continue;}
     // sail: toward a shop that has what is wanted and is open, else to the richest uncleared hex in reach
     if(m.ring>1&&m.clock+3*(m.ring-1)>=21&&await goHome('late'))continue; // late: back beside the light before Midnight
@@ -96,4 +97,4 @@ const FIRST=['act5','strainer','mesh','fence','chest_bright','proc_bright','swoo
     if(open.length)return open[0].k;
     return null;}
 })();
-const gaveUp=new Set(),shopTried=new Map(),shopTabs=new Set(),notShown=new Map(),shopSeen=[],SELL=['neutron','magnetic','pulsing','dim'],DIM_KEEP=+(process.env.DIM_KEEP||3200);
+let noDive='';const gaveUp=new Set(),shopTried=new Map(),shopTabs=new Set(),notShown=new Map(),shopSeen=[],SELL=['neutron','magnetic','pulsing','dim'],DIM_KEEP=+(process.env.DIM_KEEP||3200);
