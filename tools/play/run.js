@@ -43,12 +43,13 @@ const FIRST=['act5','strainer','mesh','fence','chest_bright','proc_bright','swoo
     const here=m.cells.find(x=>x.q===m.buoy[0]&&x.r===m.buoy[1]);
     const shopFirst=want.length&&m.shops.some(s=>s.lit&&want.some(w=>w.shop===s.id)); // something wanted is affordable and its shop is open: buy it before diving again (an upgrade bought now pays on every dive after)
     const reach=[here,...m.moves.map(k=>m.cells.find(x=>x.q===k[0]&&x.r===k[1]))].filter(x=>x&&!x.cap&&!x.rift&&!x.ice),nearBest=Math.max(0,...reach.map(x=>x.v));dayV[m.day]=Math.max(dayV[m.day]||0,nearBest);const thin=(dived[m.day]||0)>0&&nearBest<dayV[m.day]*(+process.env.VFRAC||0.45); // (measured on what is in reach today, and never before the day's first dive) // the day spreads the light thinner each time of day: once a hex holds under 45% of the day's best, a dive there is little; the night's rest brings a full day back
+    const hd0=k=>(Math.abs(k[0])+Math.abs(k[1])+Math.abs(k[0]+k[1]))/2,home=m.moves.slice().sort((a,b)=>hd0(a)-hd0(b))[0],goHome=async why=>{if(!(home&&hd0(home)<m.ring))return false;say(`  heading in to dock (${why}, ring ${m.ring}, ${m.clock}:00)`);const xy=await scr(home.join(','));await click(xy[0],xy[1]);await sleep(2500);return true;}; // docked (ring 0-1) at Midnight nothing on the mounts goes overboard; further out each piece may (ring x 12%)
+    if(thin&&!m.tired&&!shopFirst&&m.ring>1&&await goHome('to rest'))continue;
     if(thin&&m.canRest&&!m.tired&&!shopFirst){say(`rest early: hexes in reach are thin now (${nearBest} of the day's best ${dayV[m.day]}) at ${m.clock}:00`);await click(...boxC(m.restBox));await sleep(4000);continue;}
     if(here&&!here.cap&&here.v>0&&!m.tired&&!gaveUp.has(m.buoy+'')&&!shopFirst&&!thin){await p.keyboard.press('Space');await sleep(6000);continue;} // the hex you float on is not yet cleared: over the side
     if(m.canRest&&(m.tired||m.dry||!m.moves.length)){say(`rest (${m.tired?'Midnight':m.dry?'out of water':'nowhere to go'}) at ${m.clock}:00`);await click(...boxC(m.restBox));await sleep(4000);continue;}
     // sail: toward a shop that has what is wanted and is open, else to the richest uncleared hex in reach
-    if(m.ring>1&&m.clock+3*(m.ring-1)>=24){const hd0=k=>(Math.abs(k[0])+Math.abs(k[1])+Math.abs(k[0]+k[1]))/2,home=m.moves.slice().sort((a,b)=>hd0(a)-hd0(b))[0]; // late: back beside the light before Midnight (docked there, nothing on the mounts goes overboard)
-      if(home&&hd0(home)<m.ring){say(`  heading in to dock (ring ${m.ring}, ${m.clock}:00)`);const xy=await scr(home.join(','));await click(xy[0],xy[1]);await sleep(2500);continue;}}
+    if(m.ring>1&&m.clock+3*(m.ring-1)>=24&&await goHome('late'))continue; // late: back beside the light before Midnight
     if(m.clock>=21&&m.ring<=1&&m.canRest&&!(here&&!here.cap&&here.v>0)){say(`rest docked beside the light at ${m.clock}:00`);await click(...boxC(m.restBox));await sleep(4000);continue;}
     const mv=pickMove(m,want);
     if(mv){const xy=await scr(mv.join(','));await click(xy[0],xy[1]);await sleep(2500);continue;}
