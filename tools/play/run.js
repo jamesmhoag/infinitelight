@@ -44,7 +44,8 @@ const FIRST=['act5','strainer','mesh','fence','chest_bright','proc_bright','swoo
     const buy=want.filter(w=>!w.sell),shopFirst=buy.length&&m.shops.some(s=>s.lit&&buy.some(w=>w.shop===s.id)); // (a Dim or exotic sale is only made when already beside XACT: it never holds back a dive or steers a sail, which cost whole afternoons for 10 Bright) // something wanted is affordable and its shop is open: buy it before diving again (an upgrade bought now pays on every dive after)
     const reach=[here,...m.moves.map(k=>m.cells.find(x=>x.q===k[0]&&x.r===k[1]))].filter(x=>x&&!x.cap&&!x.rift&&!x.ice),nearBest=Math.max(0,...reach.map(x=>x.v));dayV[m.day]=Math.max(dayV[m.day]||0,nearBest);const thin=(dived[m.day]||0)>0&&nearBest<dayV[m.day]*(+process.env.VFRAC||0.45); // (measured on what is in reach today, and never before the day's first dive) // the day spreads the light thinner each time of day: once a hex holds under 45% of the day's best, a dive there is little; the night's rest brings a full day back
     const hd0=k=>(Math.abs(k[0])+Math.abs(k[1])+Math.abs(k[0]+k[1]))/2,home=m.moves.slice().sort((a,b)=>hd0(a)-hd0(b))[0],goHome=async why=>{if(!(home&&hd0(home)<m.ring))return false;say(`  heading in to dock (${why}, ring ${m.ring}, ${m.clock}:00)`);const xy=await scr(home.join(','));await click(xy[0],xy[1]);await sleep(2500);return true;}; // docked (ring 0-1) at Midnight nothing on the mounts goes overboard; further out each piece may (ring x 12%)
-    if(thin&&!m.tired&&!shopFirst&&m.ring>1&&await goHome('to rest'))continue;
+    const diveHere=here&&!here.cap&&here.v>0&&!gaveUp.has(m.buoy+''); // (a dive spends no hours: the hex sailed to is dived before heading in, even if the day has thinned it on the way)
+    if(thin&&!diveHere&&!m.tired&&!shopFirst&&m.ring>1&&await goHome('to rest'))continue;
     // thin but no way in (a slide over cleared hexes): never rest out there; keep diving what is in reach until the late rule or 21:00 brings you in
     if(thin&&m.canRest&&!m.tired&&!shopFirst&&m.ring<=1){say(`rest early: hexes in reach are thin now (${nearBest} of the day's best ${dayV[m.day]}) at ${m.clock}:00`);await click(...boxC(m.restBox));await sleep(4000);continue;}
     if(here&&!here.cap&&here.v>0&&!m.tired&&!gaveUp.has(m.buoy+'')&&!shopFirst&&(!thin||m.ring>1)){await p.keyboard.press('Space');await sleep(6000);continue;} // the hex you float on is not yet cleared: over the side
@@ -74,7 +75,7 @@ const FIRST=['act5','strainer','mesh','fence','chest_bright','proc_bright','swoo
       const C=await cat(),once=new Set(C.filter(i=>i.once).map(i=>i.id));
       const sell=items.find(i=>/^xs_(neutron|magnetic|pulsing|dim)_100$/.test(i.id)&&(m.inv[i.cur]||0)>=(i.cur==='dim'?DIM_KEEP+100:100));
       const admit=items.find(i=>i.id==='admission'); // Dim's: in through the gate first (its shelves show only once admitted for the day)
-      const pick=admit||sell||items.filter(i=>once.has(i.id)).sort((a,b)=>((FIRST.indexOf(a.id)+1||999)-(FIRST.indexOf(b.id)+1||999))||a.cost-b.cost)[0];
+      const okIds=new Set((await wanted(m)).map(w=>w.id)),pick=admit||sell||items.filter(i=>once.has(i.id)&&okIds.has(i.id)).sort((a,b)=>((FIRST.indexOf(a.id)+1||999)-(FIRST.indexOf(b.id)+1||999))||a.cost-b.cost)[0];
       if(pick){const L=m.shop.list,b=pick.box;
         const top=Math.max(L?L[1]:0,0),bot=Math.min(L?L[1]+L[3]:VH,VH)-4,cy=b[1]+b[3]/2;
         if(L&&(cy-20<top||cy+20>bot)){await p.mouse.move(L[0]+L[2]/2,(top+bot)/2);await p.mouse.wheel(0,cy<top+20?-150:150);await sleep(300);continue;} // scroll the shelf to it
