@@ -49,7 +49,7 @@ const FIRST=['act5','strainer','mesh','fence','chest_bright','proc_bright','swoo
     if(here&&!here.cap&&here.v>0&&!m.tired&&!gaveUp.has(m.buoy+'')&&!shopFirst&&!thin){await p.keyboard.press('Space');await sleep(6000);continue;} // the hex you float on is not yet cleared: over the side
     if(m.canRest&&(m.tired||m.dry||!m.moves.length)){say(`rest (${m.tired?'Midnight':m.dry?'out of water':'nowhere to go'}) at ${m.clock}:00`);await click(...boxC(m.restBox));await sleep(4000);continue;}
     // sail: toward a shop that has what is wanted and is open, else to the richest uncleared hex in reach
-    if(m.ring>1&&m.clock+3*(m.ring-1)>=24&&await goHome('late'))continue; // late: back beside the light before Midnight
+    if(m.ring>1&&m.clock+3*(m.ring-1)>=21&&await goHome('late'))continue; // late: back beside the light before Midnight
     if(m.clock>=21&&m.ring<=1&&m.canRest&&!(here&&!here.cap&&here.v>0)){say(`rest docked beside the light at ${m.clock}:00`);await click(...boxC(m.restBox));await sleep(4000);continue;}
     const mv=pickMove(m,want);
     if(mv){const xy=await scr(mv.join(','));await click(xy[0],xy[1]);await sleep(2500);continue;}
