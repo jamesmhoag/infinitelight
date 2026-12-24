@@ -48,7 +48,7 @@ const FIRST=['act5','strainer','mesh','fence','chest_bright','proc_bright','swoo
     // thin but no way in (a slide over cleared hexes): never rest out there; keep diving what is in reach until the late rule or 21:00 brings you in
     if(thin&&m.canRest&&!m.tired&&!shopFirst&&m.ring<=1){say(`rest early: hexes in reach are thin now (${nearBest} of the day's best ${dayV[m.day]}) at ${m.clock}:00`);await click(...boxC(m.restBox));await sleep(4000);continue;}
     if(here&&!here.cap&&here.v>0&&!m.tired&&!gaveUp.has(m.buoy+'')&&!shopFirst&&(!thin||m.ring>1)){await p.keyboard.press('Space');await sleep(6000);continue;} // the hex you float on is not yet cleared: over the side
-    if(m.canRest&&(m.tired||m.dry||!m.moves.length)){say(`rest (${m.tired?'Midnight':m.dry?'out of water':'nowhere to go'}) at ${m.clock}:00`);await click(...boxC(m.restBox));await sleep(4000);continue;}
+    if(m.canRest&&(m.tired||m.dry||!m.moves.length)){say(`rest (${m.tired?'Midnight':m.dry?'out of water':'nowhere to go'}) at ${m.clock}:00${m.dry?' · water '+m.drinks+', weather '+await p.evaluate(()=>JSON.stringify(wx)):''}`);await click(...boxC(m.restBox));await sleep(4000);continue;}
     // sail: toward a shop that has what is wanted and is open, else to the richest uncleared hex in reach
     if(m.ring>1&&m.clock+3*(m.ring-1)>=21&&await goHome('late'))continue; // late: back beside the light before Midnight
     if(m.clock>=21&&m.ring<=1&&m.canRest&&!(here&&!here.cap&&here.v>0)){say(`rest docked beside the light at ${m.clock}:00`);await click(...boxC(m.restBox));await sleep(4000);continue;}
@@ -78,7 +78,7 @@ const FIRST=['act5','strainer','mesh','fence','chest_bright','proc_bright','swoo
         const top=Math.max(L?L[1]:0,0),bot=Math.min(L?L[1]+L[3]:VH,VH)-4,cy=b[1]+b[3]/2;
         if(L&&(cy-20<top||cy+20>bot)){await p.mouse.move(L[0]+L[2]/2,(top+bot)/2);await p.mouse.wheel(0,cy<top+20?-150:150);await sleep(300);continue;} // scroll the shelf to it
         await click(b[0]+b[2]/2,Math.min(Math.max(cy,top+20),bot-20));await sleep(1500);const m2=await M(),it=(m2.shop&&m2.shop.items.find(i=>i.id===pick.id));
-        const ok=(sell||admit)?(m2.inv[pick.cur]||0)<(m.inv[pick.cur]||0):!!((await cat()).find(i=>i.id===pick.id)||{}).own; /* owned by the game's own record, not by how the row looks */say(`  ${ok?'BOUGHT':'tried'} ${pick.id} (${pick.text}) for ${pick.cost} ${pick.cur}`);if(ok)boughtLog.push(pick.id);else break;continue;}
+        const ok=(sell||admit)?(m2.inv[pick.cur]||0)<(m.inv[pick.cur]||0):!!((await cat()).find(i=>i.id===pick.id)||{}).own; /* owned by the game's own record, not by how the row looks */say(`  ${ok?'BOUGHT':'tried'} ${pick.id} (${pick.text}) for ${pick.cost} ${pick.cur}${ok?'':' · the feed says: '+await p.evaluate(()=>((document.getElementById('hfeed')||{}).innerText||'').replace(/\s+/g,' ').slice(0,160))}`);if(ok)boughtLog.push(pick.id);else break;continue;}
       const tabs=m.shop.tabs.filter(t=>t.t!==m.shop.tab&&!shopTabs.has(m.shop.id+t.t));if(tabs.length){shopTabs.add(m.shop.id+tabs[0].t);await click(...boxC(tabs[0].box));await sleep(800);continue;}
       break;}
     {const C=await cat(),seen=new Set(shopSeen);for(const i of C)if(i.shop===m0.id&&!seen.has(i.id)&&!i.own)notShown.set(i.id,m0.day);shopSeen.length=0;} // (what this shop did not show today: not wanted from it again today)
