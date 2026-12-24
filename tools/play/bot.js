@@ -32,6 +32,10 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();let la
     return true;};
   while(Date.now()-t0<SECS*1000){
     s=await S();const now=Date.now();if(s.cleared){say('CLEARED '+JSON.stringify(s.clear));stat.cleared=1;stat.clear=s.clear;break;}if(s.dark&&!stat.dark){stat.dark=1;say('*** DARK REMNANT');}
+    if(s.paused||s.speed<SPEED){const sc=s.dock.find(d=>d.k==='speedctl'); // paused (the speed button cycles round to Pause, or Esc): the speed button plays on (Pause → 1× → 2× → 4×)
+      if(s.paused&&!stat._pz){stat._pz=1;say('  paused: playing on');}
+      if(sc&&!(stat._spAt>now-600)){stat._spAt=now;await tap(sc.box[0]+sc.box[2]/2,sc.box[1]+sc.box[3]/2);await sleep(250);continue;}
+      if(!sc&&s.paused&&!s.dark&&!(stat._escAt>now-3000)){stat._escAt=now;await p.keyboard.press('Escape');await sleep(500);continue;}}else stat._pz=0; // (no speed button: a Dark Remnant hides the dock; Esc at most every 3 s, so a menu it opened is closed again, never toggled forever)
     const th=s.things,pig=th.filter(t=>t.kind==='pigment');
     {const k=s.dormant+'|'+pig.length+'|'+th.length;if(k!==stat._pk){stat._pk=k;stat._pkAt=now;}else if(now-stat._pkAt>60000&&(s.dormant<dust0*0.12||!pig.length)){say(`  giving up: nothing has changed for a minute (${s.dormant} grains, ${pig.length} pigments, ${th.length-pig.length} remnants)`);stat.gaveUp=1;for(const t of (await S()).things.filter(t=>t.kind!=='pigment'&&t.kind!=='point')){await tapClear(t.x+s.ox,t.y+s.oy);await sleep(300);}break;}} // the endgame stalled
     {const ids=new Set(th.map(t=>t.id)),d={};for(const k in s.inv){const v=(s.inv[k]||0)-(inv0[k]||0);if(v)d[k]=+v.toFixed(2);}inv0=s.inv;const gone=[...last.values()].filter(t=>!ids.has(t.id));
@@ -130,10 +134,6 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();let la
     { // frozen? (nothing woken moves, nothing shines, for a while): say what is up, screenshot it, and try Esc
       const sig=th.slice(0,12).map(t=>t.x+','+t.y).join(';')+'|'+s.dormant;if(sig!==stat._sig){stat._sig=sig;stat._sigAt=now;}
       else if(now-stat._sigAt>8000&&th.length){stat._sigAt=now;stat.frozen=(stat.frozen||0)+1;say(`  FROZEN? paused ${s.paused} ts ${s.ts} shown ${JSON.stringify(s.shown)}`);if(SHOTS||process.env.FROZE)await p.screenshot({path:`${SHOTS||process.env.FROZE}/frozen_${Date.now()}.png`});}}
-    if(s.paused||s.speed<SPEED){const sc=s.dock.find(d=>d.k==='speedctl'); // paused (the speed button cycles round to Pause, or Esc): the speed button plays on (Pause → 1× → 2× → 4×)
-      if(s.paused&&!stat._pz){stat._pz=1;say('  paused: playing on');}
-      if(sc&&!(stat._spAt>now-600)){stat._spAt=now;await tap(sc.box[0]+sc.box[2]/2,sc.box[1]+sc.box[3]/2);await sleep(250);continue;}
-      if(!sc&&s.paused&&!s.dark&&!(stat._escAt>now-3000)){stat._escAt=now;await p.keyboard.press('Escape');await sleep(500);continue;}}else stat._pz=0; // (no speed button: a Dark Remnant hides the dock; Esc at most every 3 s, so a menu it opened is closed again, never toggled forever)
     if(SHOTS&&now-t0>shot*15000){await p.screenshot({path:`${SHOTS}/bot${String(shot).padStart(2,'0')}.png`});shot++;}
     await sleep(100);
   }
