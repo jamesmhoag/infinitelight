@@ -64,8 +64,8 @@ const FIRST=['act5','strainer','mesh','fence','chest_bright','proc_bright','swoo
   await p.close().catch(()=>{});await Promise.race([c.b.close(),sleep(20000)]);process.exit(0); // (the page closed first: its video is finished; a browser that will not close is left)
   // ── helpers ──
   async function wanted(m){const C=await cat(),own=new Set(C.filter(i=>i.own).map(i=>i.id));
-    const goal=FIRST.map(id=>C.find(i=>i.id===id)).find(i=>i&&!i.own&&(!i.req||own.has(i.req))&&!(notShown.get(i.id)===m.day)),reserve=goal&&goal.cur==='bright'?goal.cost:0; // save toward the next upgrade that matters
-    const w=C.filter(i=>i.once&&!i.own&&i.cur!=='gift'&&(!i.req||own.has(i.req))&&(m.inv[i.cur]||0)>=i.cost+(i.shop==='dim'&&i.id!=='admission'?((C.find(x=>x.id==='admission')||{}).cost||0):0)&&!(notShown.get(i.id)===m.day)&&(i.rank||1)<=Math.max(...m.shops.filter(s=>s.id===i.shop).map(s=>s.rank))&&(i.cur!=='bright'||FIRST.includes(i.id)||(m.inv.bright||0)-i.cost>=reserve));
+    const goal=FIRST.map(id=>C.find(i=>i.id===id)).find(i=>i&&!i.own&&i.shelf&&(!i.req||own.has(i.req))&&!(notShown.get(i.id)===m.day)),reserve=goal&&goal.cur==='bright'?goal.cost:0; // save toward the next upgrade that matters
+    const w=C.filter(i=>i.once&&!i.own&&i.shelf&&i.cur!=='gift'&&(!i.req||own.has(i.req))&&(m.inv[i.cur]||0)>=i.cost+(i.shop==='dim'&&i.id!=='admission'?((C.find(x=>x.id==='admission')||{}).cost||0):0)&&!(notShown.get(i.id)===m.day)&&(i.rank||1)<=Math.max(...m.shops.filter(s=>s.id===i.shop).map(s=>s.rank))&&(i.cur!=='bright'||FIRST.includes(i.id)||(m.inv.bright||0)-i.cost>=reserve));
     for(const k of SELL)if((m.inv[k]||0)>=(k==='dim'?DIM_KEEP+100:100)&&notShown.get('xs_'+k+'_100')!==m.day)w.push({id:'xs_'+k+'_100',shop:'xact',cost:100,cur:k,sell:1}); // exotics sell at XACT change for 8.5 Bright each (Dim for a tenth of one, so only what is beyond what Dim's shelves need)
     return w.sort((a,b)=>(b.sell||0)-(a.sell||0)||((FIRST.indexOf(a.id)+1||999)-(FIRST.indexOf(b.id)+1||999))||a.cost-b.cost);}
   async function shopHere(m){ // a shop is open: buy what is wanted on each tab, cheapest first, then leave
