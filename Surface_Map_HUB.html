@@ -1636,7 +1636,7 @@ window.addEventListener('message',e=>{
   else if(m.type==='testRestored')testRestored();
   else if(m.type==='testMode')testMode();
   else if(m.type==='coll'){nebEl.classList.add('see');if(!statusCam)statusCam={w:m.w,z:Math.min((T.mapZoomMax||1.8)*2,viewZoom*1.8),back:{x:camTX,y:camTY,z:viewZoom,follow:buoy.follow,auto:zoomAuto}};else statusCam.w=m.w;} /* Status: the map shows to its left, framing your buoy */
-  else if(m.type==='overlayDone'){nebEl.classList.remove('see');if(statusCam){const B=statusCam.back;statusCam=null;zoomT=null;camV.z=0;camTween={t0:performance.now(),dur:800*(T.mapCamSlow||1.8),a:{x:camX,y:camY,z:viewZoom},b:{x:B.x,y:B.y,z:B.z}};buoy.follow=B.follow;zoomAuto=B.auto;} /* and back to your own view */
+  else if(m.type==='overlayDone'||m.type==='collDone'){nebEl.classList.remove('see');if(statusCam){const B=statusCam.back;statusCam=null;zoomT=null;camV.z=0;camTween={t0:performance.now(),dur:800*(T.mapCamSlow||1.8),a:{x:camX,y:camY,z:viewZoom},b:{x:B.x,y:B.y,z:B.z}};buoy.follow=B.follow;zoomAuto=B.auto;} /* and back to your own view (collDone: Status closed or turned to the Journal, however it was opened) */
     if(currentView==='overlay'){currentView='map';showNeb(false);if(shopUI)renderShop();cabinBack();evPump();}if(restWait){const r=restWait;restWait=null;eyesClose(()=>sleepUntil(r.h,r.note,true));}else if(nightSleep!=null){const h=nightSleep,ts=nightSing;nightSleep=nightSing=null;sleepUntil(h);setTimeout(()=>singDraw(ts),900);}}
   else if(m.type==='hint')feed(m.a,m.b,'hint'); // something pointed at in the Guide / Status over the map: said in the map's feed
   else if(m.type==='buoy')buoyLoad(); // its name or colour changed (Status & collections → Buoy)
