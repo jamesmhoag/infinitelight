@@ -96,7 +96,7 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();let la
     {
       // endgame: little dust left, so a lopsided pigment will never balance; shine it out (a dim remnant, taken in the net) so the surface can clear
       if(!GATHER&&(s.dormant<dust0*(+process.env.FINISH_AT||0.12)||!pig.length)){ // (or no pigment awake at all: only grains are left to wake, however many)
-        const F=pig.filter(t=>!t.on&&!((stat._tries||{})[t.id]>=3)&&(s.dormant===0||!(t.tri>=0.15&&t.mass>120))).sort((a,b)=>b.mass-a.mass).slice(0,s.shineMax); // as many as the nib can shine at once
+        const F=pig.filter(t=>!t.on&&!((stat._tries||{})[t.id]>=3)&&(s.dormant===0||s.dust.length<=5&&now-stat._pkAt>30000||!(t.tri>=0.15&&t.mass>120))).sort((a,b)=>b.mass-a.mass).slice(0,s.shineMax); // as many as the nib can shine at once
         if(F.length){const ids=[];stat._tries=stat._tries||{};for(const f of F){stat._tries[f.id]=(stat._tries[f.id]||0)+1;if(await shine(f,'finish'))ids.push(f.id);}stat.finish=(stat.finish||0)+ids.length;say(`finish: shine out ${F.map(f=>'#'+f.id+' '+f.fx+' m'+f.mass+' @'+f.x+','+f.y).join(', ')}`);
           await sleep(200);const lt=F[F.length-1],l2=(await S()).things.find(x=>x.id===lt.id);if(l2)await p.mouse.move(l2.x+s.ox,l2.y+s.oy);await p.mouse.down(); // a hold while they shine mops their life away (every one shining)
           const h0=Date.now();while(Date.now()-h0<4000){await sleep(150);const T=(await S()).things;if(!ids.some(id=>{const t=T.find(x=>x.id===id);return t&&t.kind==='pigment';}))break;}
