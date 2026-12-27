@@ -103,8 +103,8 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();let la
           await p.mouse.up();
           {const h1=Date.now();while(Date.now()-h1<0){const T=(await S()).things;if(!ids.some(id=>{const t=T.find(x=>x.id===id);return t&&t.kind==='pigment'&&t.on;}))break;await sleep(500);}} // the hold no longer drains (an overheated nib): let them shine out on their own
           job=null;await sleep(300);continue;}
-        if(!pig.some(t=>t.on)&&s.dust.length){const vis=s.dust.filter(g=>!hidden(g[0]+s.ox,g[1]+s.oy)),hid=s.dust.filter(g=>hidden(g[0]+s.ox,g[1]+s.oy));
-          let gs=vis.slice(0,Math.max(1,s.shineMax));
+        const onN=pig.filter(t=>t.on).length;if(onN<Math.max(1,s.shineMax)&&s.dust.length){const vis=s.dust.filter(g=>!hidden(g[0]+s.ox,g[1]+s.oy)),hid=s.dust.filter(g=>hidden(g[0]+s.ox,g[1]+s.oy));
+          let gs=vis.slice(0,Math.max(1,s.shineMax-onN)); // session 39: a shining pigment no longer blocks the sweep (dive 251 sat ~100 s per pigment while 30 grains waited)
           if(!gs.length){ // every grain left is under the dock or the feed: wake what is beside one (its effect reaches it), else give the surface up for now
             const g=hid[0],nb=th.filter(t=>!hidden(t.x+s.ox,t.y+s.oy)&&Math.hypot(t.x-g[0],t.y-g[1])<60).sort((a,b)=>Math.hypot(a.x-g[0],a.y-g[1])-Math.hypot(b.x-g[0],b.y-g[1]))[0];
             if((stat.flips||0)<2){await flip();stat.flips=(stat.flips||0)+1;await sleep(600);continue;} // the dock moves to the other edge
