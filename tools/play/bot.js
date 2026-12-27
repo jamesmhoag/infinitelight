@@ -95,7 +95,7 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();let la
     job=null;const cur=null; // never waits on what it shone: every pass clicks something new (the nib's oldest shine gives way when it is full; what burns out is a remnant, netted)
     {
       // endgame: little dust left, so a lopsided pigment will never balance; shine it out (a dim remnant, taken in the net) so the surface can clear
-      if(!GATHER&&(s.dormant<dust0*(+process.env.FINISH_AT||0.12)||!pig.length)){ // (or no pigment awake at all: only grains are left to wake, however many)
+      const endG=s.dormant<dust0*(+process.env.FINISH_AT||0.12)||!pig.length;if(!GATHER&&(endG||!stat._cry&&!pig.some(t=>!t.on))){ // (session 43: dive 278 sat ~90 s at a time with 48 grains and every pigment already shining: now a few grains are woken then too) // (or no pigment awake at all: only grains are left to wake, however many)
         const F=pig.filter(t=>!t.on&&!((stat._tries||{})[t.id]>=3)&&(s.dormant===0||s.dust.length<=5&&now-stat._pkAt>30000||!(t.tri>=0.15&&t.mass>120))).sort((a,b)=>b.mass-a.mass).slice(0,s.shineMax); // as many as the nib can shine at once
         if(F.length){const ids=[];stat._tries=stat._tries||{};for(const f of F){stat._tries[f.id]=(stat._tries[f.id]||0)+1;if(await shine(f,'finish'))ids.push(f.id);}stat.finish=(stat.finish||0)+ids.length;say(`finish: shine out ${F.map(f=>'#'+f.id+' '+f.fx+' m'+f.mass+' @'+f.x+','+f.y).join(', ')}`);
           await sleep(200);const lt=F[F.length-1],l2=(await S()).things.find(x=>x.id===lt.id);if(l2)await p.mouse.move(l2.x+s.ox,l2.y+s.oy);await p.mouse.down(); // a hold while they shine mops their life away (every one shining)
@@ -103,14 +103,15 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();let la
           await p.mouse.up();
           {const h1=Date.now();while(Date.now()-h1<0){const T=(await S()).things;if(!ids.some(id=>{const t=T.find(x=>x.id===id);return t&&t.kind==='pigment'&&t.on;}))break;await sleep(500);}} // the hold no longer drains (an overheated nib): let them shine out on their own
           job=null;await sleep(300);continue;}
-        const onN=pig.filter(t=>t.on).length;if(onN<Math.max(1,s.shineMax)&&s.dust.length){const vis=s.dust.filter(g=>!hidden(g[0]+s.ox,g[1]+s.oy)),hid=s.dust.filter(g=>hidden(g[0]+s.ox,g[1]+s.oy));
-          let gs=vis.slice(0,Math.max(1,s.shineMax-onN)); // session 39: a shining pigment no longer blocks the sweep (dive 251 sat ~100 s per pigment while 30 grains waited)
+        const onN=pig.filter(t=>t.on).length,swK=g=>Math.round(g[0]/10)+','+Math.round(g[1]/10),swN=stat._swN=stat._swN||{},vis0=s.dust.filter(g=>!hidden(g[0]+s.ox,g[1]+s.oy));if(onN<Math.max(1,s.shineMax)&&s.dust.length&&!(vis0.length&&vis0.every(g=>swN[swK(g)]>=6))){const vis=vis0.filter(g=>!(swN[swK(g)]>=6)), // (session 43: dive 273 tapped one grain @290,54 40+ times and it never woke: a spot tapped 6 times is skipped)
+          hid=s.dust.filter(g=>hidden(g[0]+s.ox,g[1]+s.oy));
+          let gs=vis.slice(0,endG?Math.max(1,s.shineMax-onN):3); // session 39: a shining pigment no longer blocks the sweep (dive 251 sat ~100 s per pigment while 30 grains waited)
           if(!gs.length){ // every grain left is under the dock or the feed: wake what is beside one (its effect reaches it), else give the surface up for now
             const g=hid[0],nb=th.filter(t=>!hidden(t.x+s.ox,t.y+s.oy)&&Math.hypot(t.x-g[0],t.y-g[1])<60).sort((a,b)=>Math.hypot(a.x-g[0],a.y-g[1])-Math.hypot(b.x-g[0],b.y-g[1]))[0];
             if((stat.flips||0)<2){await flip();stat.flips=(stat.flips||0)+1;await sleep(600);continue;} // the dock moves to the other edge
             if(nb){await tap(nb.x+s.ox,nb.y+s.oy);await sleep(1500);continue;}
             stat.hiddenLeft=(stat.hiddenLeft||0)+1;await sleep(500);if(stat.hiddenLeft>40){say(`  giving up: ${hid.length} grain(s) only under the panels, e.g. ${JSON.stringify(hid[0])}`);stat.gaveUp=1;for(const t of (await S()).things.filter(t=>t.kind!=='pigment'&&t.kind!=='point')){await tapClear(t.x+s.ox,t.y+s.oy);await sleep(300);}break;}}
-          for(const g of gs)await tapClear(g[0]+s.ox,g[1]+s.oy);stat.sweep=(stat.sweep||0)+1;
+          for(const g of gs){swN[swK(g)]=(swN[swK(g)]||0)+1;await tapClear(g[0]+s.ox,g[1]+s.oy);}stat.sweep=(stat.sweep||0)+1;
           if(stat.sweep%20===0){say(`  sweep #${stat.sweep}: ${s.dust.length} grains left, e.g. ${JSON.stringify(gs)}; heat-blocked? ${s.hot} paused ${s.paused} shown ${JSON.stringify(s.shown)}`);if(process.env.SHOTS)await p.screenshot({path:`${process.env.SHOTS}/sweep_${stat.sweep}.png`});}
           await sleep(250);continue;}} // nothing left to shine out but a few grains: wake them (they are shone out next)
       // herd: GATHER pushes the heaviest loose thing (exotic remnants first: a point meeting one fuses) into the heaviest point;
@@ -172,7 +173,7 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();let la
     await sleep(100);
   }
   s=await S();const k={},top=s.things.filter(t=>t.kind==='pigment').sort((a,b)=>b.mass-a.mass).slice(0,5).map(t=>`${t.fx} m${t.mass} tri${t.tri}`);for(const t of s.things)k[t.kind]=(k[t.kind]||0)+1;
-  delete stat._gt;delete stat._gs;delete stat._m;delete stat._sig;delete stat._pz;delete stat._unw;delete stat._tries;delete stat._spAt;delete stat._strAt;delete stat._wvAt;delete stat._nt;delete stat._escAt;delete stat._pk;delete stat._pkAt;delete stat._sigAt;say(`SIGHTINGS seen ${JSON.stringify(seenN)} · collected ${JSON.stringify(gotN)} · gone otherwise ${JSON.stringify(goneN)} · purse gained ${JSON.stringify(gain)}`);sight({ev:'end',seen:seenN,collected:gotN,gone:goneN,gained:gain});stat.sightings={seen:seenN,collected:gotN,gained:gain};say(`END ${JSON.stringify(stat)}\n   dust left ${s.dormant}, things ${JSON.stringify(k)}, heaviest: ${top.join(' | ')}`);
+  delete stat._gt;delete stat._gs;delete stat._m;delete stat._sig;delete stat._pz;delete stat._unw;delete stat._tries;delete stat._swN;delete stat._spAt;delete stat._strAt;delete stat._wvAt;delete stat._nt;delete stat._escAt;delete stat._pk;delete stat._pkAt;delete stat._sigAt;say(`SIGHTINGS seen ${JSON.stringify(seenN)} · collected ${JSON.stringify(gotN)} · gone otherwise ${JSON.stringify(goneN)} · purse gained ${JSON.stringify(gain)}`);sight({ev:'end',seen:seenN,collected:gotN,gone:goneN,gained:gain});stat.sightings={seen:seenN,collected:gotN,gained:gain};say(`END ${JSON.stringify(stat)}\n   dust left ${s.dormant}, things ${JSON.stringify(k)}, heaviest: ${top.join(' | ')}`);
   if(SHOTS)await p.screenshot({path:`${SHOTS}/bot_end.png`});
   return stat;}
 module.exports=playSurface;
