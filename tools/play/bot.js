@@ -164,8 +164,8 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();let la
       let best=null;for(let i=0;i<cand.length;i+=Math.max(1,Math.floor(cand.length/150))){const d=cand[i],around=s.dust.filter(e=>near(e,d[0],d[1],60)),n=around.length;
         const c=[0,0,0];for(const e of around)c[[0,0,1,2,2,0][e[2]]]++; // (rough primaries: red-ish / yellow-ish / blue-ish)
         const sc=n*(0.5+Math.min(...c)/Math.max(1,...c));if(!best||sc>best.sc)best={d,sc,n};}
-      if(best){await tap(best.d[0]+s.ox,best.d[1]+s.oy);await sleep(150);const s2=await S(),w=s2.things.find(t=>t.on);
-        if(w){job={id:w.id,kind:'scatter',since:Date.now()};stat.scatter++;say(`scatter: woke ${w.fx} #${w.id} in dust ${best.n}`);}}
+      if(best){await tap(best.d[0]+s.ox,best.d[1]+s.oy);await sleep(150);const s2=await S(),w=s2.things.find(t=>t.on&&!th.some(o=>o.id===t.id&&o.on)); // only what newly shines (session 46: dive 292 logged "woke THROW #14" 16 times for one pigment already shining)
+        if(!w)stat.scatterMiss=(stat.scatterMiss||0)+1;if(w){job={id:w.id,kind:'scatter',since:Date.now()};stat.scatter++;say(`scatter: woke ${w.fx} #${w.id} in dust ${best.n}`);}}
     }
     { // frozen? (nothing woken moves, nothing shines, for a while): say what is up, screenshot it, and try Esc
       const sig=th.slice(0,12).map(t=>t.x+','+t.y).join(';')+'|'+s.dormant;if(sig!==stat._sig){stat._sig=sig;stat._sigAt=now;}
