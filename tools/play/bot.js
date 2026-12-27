@@ -106,7 +106,7 @@ async function playSurface({p,S,sleep},SECS,GATHER,SHOTS){let s=await S();let la
           job=null;await sleep(300);continue;}
         const onN=pig.filter(t=>t.on).length,swK=g=>Math.round(g[0]/10)+','+Math.round(g[1]/10),swN=stat._swN=stat._swN||{},vis0=s.dust.filter(g=>!hidden(g[0]+s.ox,g[1]+s.oy));if(onN<Math.max(1,s.shineMax)&&s.dust.length&&!(vis0.length&&vis0.every(g=>swN[swK(g)]>=6))){const vis=vis0.filter(g=>!(swN[swK(g)]>=6)), // (session 43: dive 273 tapped one grain @290,54 40+ times and it never woke: a spot tapped 6 times is skipped)
           hid=s.dust.filter(g=>hidden(g[0]+s.ox,g[1]+s.oy));
-          let gs=vis.slice(0,endG?Math.max(1,s.shineMax-onN):3); // session 39: a shining pigment no longer blocks the sweep (dive 251 sat ~100 s per pigment while 30 grains waited)
+          let gs=vis.slice(0,3); // 3 a pass, endgame or not (session 45: up to 30 a pass, each behind the 400-5000 ms dab gap, held the loop ~80 s with nothing else seen or done)
           if(!gs.length){ // every grain left is under the dock or the feed: wake what is beside one (its effect reaches it), else give the surface up for now
             const g=hid[0],nb=th.filter(t=>!hidden(t.x+s.ox,t.y+s.oy)&&Math.hypot(t.x-g[0],t.y-g[1])<60).sort((a,b)=>Math.hypot(a.x-g[0],a.y-g[1])-Math.hypot(b.x-g[0],b.y-g[1]))[0];
             if((stat.flips||0)<2){await flip();stat.flips=(stat.flips||0)+1;await sleep(600);continue;} // the dock moves to the other edge
